@@ -1,0 +1,134 @@
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronLeft, ChevronRight, Delete, Minus, Plus, X } from 'lucide-react'
+import { asks, back, closePad, pad, toasts, useStore, type Pad } from './store'
+import { clock, fromDisp, num, parseNum, toDisp, unitLabel } from '../lib/format'
+
+export function Header({ title, right, left, onBack }: { title?: ReactNode; right?: ReactNode; left?: ReactNode; onBack?: () => void }) {
+  return createPortal(<><div className="head-fade" /><header className="head"><div className="flex items-center gap-3 min-w-0 max-w-[560px] w-full mx-auto">
+    {left !== undefined ? left : <button className="pill press" aria-label="Zurück" onClick={onBack ?? (() => back())}><ChevronLeft size={21} strokeWidth={1.7} className="-ml-0.5" /></button>}
+    <div className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-[-.015em]">{title}</div>{right}
+  </div></header></>, document.body)
+}
+export const Page = ({ children, docked }: { children: ReactNode; docked?: boolean }) => <main className={`page ${docked ? 'docked' : ''}`}>{children}</main>
+export const Section = ({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) => <section><div className="sect"><h2 className="h3">{title}</h2>{action}</div>{children}</section>
+export const Card = ({ children, className = '', ...p }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) => <div className={`glass overflow-hidden ${className}`} {...p}>{children}</div>
+export const Rows = ({ children, className = '' }: { children: ReactNode; className?: string }) => <Card className={`rows ${className}`}>{children}</Card>
+export function Row({ icon, label, sub, value, onClick, chevron, danger }: { icon?: ReactNode; label: ReactNode; sub?: ReactNode; value?: ReactNode; onClick?: () => void; chevron?: boolean; danger?: boolean }) {
+  const T = onClick ? 'button' : 'div'
+  return <T className="row" onClick={onClick} style={danger ? { color: 'var(--rust-ink)' } : undefined}>{icon && <span className="shrink-0 w-6 grid place-items-center opacity-80">{icon}</span>}<span className="flex-1 min-w-0"><span className="block">{label}</span>{sub != null && sub !== '' && <span className="sub block">{sub}</span>}</span>{value != null && <span className="shrink-0 text-right text-[var(--ink-2)]">{value}</span>}{(chevron ?? (!!onClick && value == null && !danger)) && <ChevronRight size={17} strokeWidth={1.6} className="shrink-0 opacity-45 -mr-1" />}</T>
+}
+export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="switch" onClick={e => { e.stopPropagation(); set(!on) }} />
+export const ToggleRow = ({ label, sub, on, set }: { label: string; sub?: ReactNode; on: boolean; set: (v: boolean) => void }) => <div className="row"><span className="flex-1"><span className="block">{label}</span>{sub && <span className="sub block">{sub}</span>}</span><Switch on={on} set={set} label={label} /></div>
+export function Seg<T extends string>({ value, set, options, label }: { value: T; set: (v: T) => void; options: [T, string][]; label?: string }) {
+  const i = Math.max(0, options.findIndex(o => o[0] === value))
+  return <div className="seg" role="group" aria-label={label}><span className="mark" style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${i * 100}%)` }} />{options.map(([v, l]) => <button key={v} aria-pressed={v === value} onClick={() => set(v)}>{l}</button>)}</div>
+}
+export function Chips<T extends string>({ value, set, options, wrap, label }: { value: T | T[] | null; set: (v: T) => void; options: readonly (T | [T, string])[]; wrap?: boolean; label?: string }) {
+  return <div role="group" aria-label={label} className={wrap ? 'flex flex-wrap gap-[7px]' : 'scroller'}>{options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <button key={v} className="chip press shrink-0" aria-pressed={Array.isArray(value) ? value.includes(v) : value === v} onClick={() => set(v)}>{l}</button> })}</div>
+}
+export const Btn = ({ kind = 'main', sm, className = '', ...p }: { kind?: 'main' | 'soft' | 'acc' | 'rust'; sm?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} className={`btn btn-${kind} ${sm ? 'btn-sm' : ''} press ${className}`} />
+export const IconBtn = ({ label, children, className = '', ...p }: { label: string; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) => <button aria-label={label} title={label} {...p} className={`w-11 h-11 grid place-items-center rounded-full press shrink-0 ${className}`}>{children}</button>
+export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => <div className="glass px-6 py-8"><p className="h3">{title}</p><div className="sub mt-1.5 max-w-[34ch]">{children}</div></div>
+export const Label = ({ children }: { children: ReactNode }) => <div className="sub mb-1.5 mt-5 ml-1">{children}</div>
+export function Text({ value, set, area, label, ...p }: { value: string; set: (v: string) => void; area?: boolean; label: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value'>) {
+  // Eigener Zwischenstand: asynchrones Speichern darf den Cursor nicht verschieben
+  const [v, sv] = useState(value); const f = useRef(false); useEffect(() => { if (!f.current) sv(value) }, [value])
+  const on = (x: string) => { sv(x); set(x) }
+  return area ? <textarea className="field" aria-label={label} placeholder={p.placeholder} value={v} onFocus={() => (f.current = true)} onBlur={() => (f.current = false)} onChange={e => on(e.target.value)} /> : <input {...p} className="field" aria-label={label} value={v} onFocus={() => (f.current = true)} onBlur={() => (f.current = false)} onChange={e => on(e.target.value)} />
+}
+
+/* ---------- Zahlenfelder ---------- */
+type NumProps = { label: string; value: number | null | undefined; set: (v: number | null) => void; unit?: string; mode?: Pad['mode']; step?: number; weight?: boolean; placeholder?: string; className?: string }
+export function Num({ label, value, set, unit, mode, step, weight, placeholder = '–', className = '' }: NumProps) {
+  const p = useStore(pad); const u = weight ? unitLabel() : unit
+  const shown = value == null ? null : mode === 'clock' ? clock(value) : num(weight ? Math.round(toDisp(value) * 100) / 100 : value, 2)
+  const open = () => pad.set({ id: label, label, unit: u, mode, step: step ?? (weight ? 2.5 : 1), value: value == null ? null : weight ? Math.round(toDisp(value) * 100) / 100 : value, onChange: v => set(v == null ? null : weight ? fromDisp(v) : v) })
+  return <button className={`num press ${p?.id === label ? 'act' : ''} ${className}`} aria-label={`${label}: ${shown ?? 'leer'}`} onClick={open}>{shown ?? <span className="dim">{placeholder}</span>}{u && shown != null && <span className="sub ml-1">{u}</span>}</button>
+}
+export const NumRow = ({ sub, ...p }: NumProps & { sub?: ReactNode }) => <div className="row"><span className="flex-1"><span className="block">{p.label}</span>{sub && <span className="sub block">{sub}</span>}</span><Num {...p} /></div>
+
+export function Keypad() {
+  const p = useStore(pad)
+  return p ? createPortal(<PadBody key={p.id} p={p} />, document.body) : null
+}
+function PadBody({ p }: { p: Pad }) {
+  const fmt = (v: number | null) => (v == null ? '' : p.mode === 'clock' ? clock(v) : num(v, 2).replace(/\./g, ''))
+  const [s, setS] = useState(fmt(p.value)); const fresh = useRef(true); const ref = useRef<HTMLDivElement>(null)
+  const push = (t: string) => { setS(t); p.onChange(p.mode === 'clock' ? clockVal(t) : parseNum(t)) }
+  const clockVal = (t: string) => { const d = t.replace(/\D/g, ''); return d ? Number(d.slice(0, -4) || 0) * 3600 + Number(d.slice(-4, -2) || 0) * 60 + Number(d.slice(-2)) : null }
+  const key = (k: string) => {
+    navigator.vibrate?.(4)
+    if (k === 'del') { const n = fresh.current ? '' : s.slice(0, -1); fresh.current = false; return push(p.mode === 'clock' ? shape(n) : n) }
+    const b = fresh.current ? '' : s; fresh.current = false
+    if (p.mode === 'clock') return push(shape(b + k))
+    if (k === ',') { if (p.mode === 'int' || b.includes(',')) return; return push((b || '0') + ',') }
+    if (b.replace(/\D/g, '').length >= 6 || /,\d\d$/.test(b)) return
+    push(b === '0' ? k : b + k)
+  }
+  const shape = (t: string) => { const d = t.replace(/\D/g, '').replace(/^0+/, '').slice(-6); if (!d) return ''; const q = d.padStart(3, '0'); return q.length > 4 ? `${q.slice(0, -4)}:${q.slice(-4, -2)}:${q.slice(-2)}` : `${q.slice(0, -2)}:${q.slice(-2)}` }
+  const bump = (d: number) => { const v = Math.max(0, Math.round(((p.mode === 'clock' ? clockVal(s) : parseNum(s)) ?? 0) * 100 + d * (p.step ?? 1) * 100) / 100); fresh.current = true; push(fmt(v)) }
+  const next = () => { closePad(); p.next?.() }
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName)) return
+      if (/^\d$/.test(e.key)) key(e.key); else if (e.key === ',' || e.key === '.') key(','); else if (e.key === 'Backspace') key('del'); else if (e.key === 'Enter' || e.key === 'Tab') next(); else if (e.key === 'Escape') closePad(); else if (e.key === 'ArrowUp') bump(1); else if (e.key === 'ArrowDown') bump(-1); else return
+      e.preventDefault()
+    }
+    addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true)
+  })
+  useEffect(() => {
+    const out = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!ref.current?.contains(t) && !t.closest('[data-pad]') && !t.closest('.num')) closePad() }
+    addEventListener('pointerdown', out, true); document.documentElement.style.setProperty('--pad', `${ref.current?.offsetHeight ?? 0}px`)
+    return () => { removeEventListener('pointerdown', out, true); document.documentElement.style.setProperty('--pad', '0px') }
+  }, [])
+  const K = ['1', '2', '3', '+', '4', '5', '6', '-', '7', '8', '9', 'del', ',', '0']
+  return <div className="pad" ref={ref} role="dialog" aria-label={p.label}>
+    <div className="flex items-end justify-between px-2 pb-2"><div className="min-w-0"><div className="sub truncate">{p.label}</div>{p.hint && <div className="text-[13px] text-[var(--ink-3)]">{p.hint}</div>}</div><div className="mono text-[30px] leading-none font-medium pr-1" data-testid="pad-value">{s || <span className="dim">0</span>}{p.unit && <span className="font-sans text-[14px] text-[var(--ink-2)] ml-1.5">{p.unit}</span>}</div></div>
+    {!!p.chips?.length && <div className="scroller !mx-0 !px-1 pb-2">{p.chips.map(c => <button key={c.label} className="chip press shrink-0" onClick={() => { if (c.run) c.run(); else { fresh.current = true; push(fmt(c.value!)) } }}>{c.label}</button>)}</div>}
+    <div className="keys">{K.map(k => k === '+' || k === '-' ? <button key={k} className="alt" aria-label={k === '+' ? 'Erhöhen' : 'Verringern'} onClick={() => bump(k === '+' ? 1 : -1)}><span className="flex items-center gap-1">{k === '+' ? <Plus size={15} /> : <Minus size={15} />}{p.mode === 'clock' ? `${p.step ?? 1} s` : num(p.step ?? 1)}</span></button> : k === 'del' ? <button key={k} className="alt" aria-label="Ziffer löschen" onClick={() => key('del')}><Delete size={21} strokeWidth={1.6} /></button> : <button key={k} disabled={k === ',' && (p.mode === 'int' || p.mode === 'clock')} onClick={() => key(k)}>{k}</button>)}<button className="go col-span-2" onClick={next}>{p.nextLabel ?? 'Fertig'}</button></div>
+  </div>
+}
+
+/* ---------- Bottom Sheet ---------- */
+export function Sheet({ title, sub, onClose, children, footer, over }: { title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean }) {
+  const el = useRef<HTMLDivElement>(null); const y0 = useRef<number | null>(null); const closing = useRef(false)
+  const close = useCallback(() => {
+    if (closing.current) return; closing.current = true; closePad()
+    const e = el.current; if (!e || matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    e.style.transition = 'transform .2s'; e.style.transform = 'translateY(105%)'; setTimeout(onClose, 190)
+  }, [onClose])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !pad.get()) close() }
+    addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; const f = document.activeElement as HTMLElement | null; el.current?.focus({ preventScroll: true })
+    return () => { removeEventListener('keydown', k); document.body.style.overflow = o; f?.focus?.({ preventScroll: true }) }
+  }, [close])
+  const move = { onPointerDown: (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; y0.current = e.clientY; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) }, onPointerMove: (e: React.PointerEvent) => { if (y0.current != null && el.current) el.current.style.transform = `translateY(${Math.max(0, e.clientY - y0.current)}px)` }, onPointerUp: (e: React.PointerEvent) => { if (y0.current == null) return; const d = e.clientY - y0.current; y0.current = null; if (d > 90) close(); else if (el.current) { el.current.style.transition = 'transform .2s'; el.current.style.transform = '' } } }
+  return createPortal(<><div className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''}`}>
+    <div className="shrink-0 touch-none" {...move}><div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/20" /><div className="flex items-start gap-3 px-[18px] pt-3 pb-3"><div className="flex-1 min-w-0 pt-1.5"><div className="h2">{title}</div>{sub && <div className="sub mt-0.5">{sub}</div>}</div><IconBtn label="Schließen" onClick={close} className="bg-white/[.07] !w-9 !h-9 mt-1"><X size={17} strokeWidth={1.8} /></IconBtn></div></div>
+    <div className="body">{children}{footer && <div className="sticky bottom-0 pt-4 -mb-1">{footer}</div>}<div style={{ height: 'var(--pad, 0px)' }} /></div>
+  </div></>, document.body)
+}
+export function AskHost() {
+  const a = useStore(asks); if (!a) return null
+  return <Sheet over title={a.title} onClose={() => a.done(null)}><div className="sub text-[15px] -mt-1 mb-5">{a.text}</div><div className="grid gap-2">{a.actions.map(x => <Btn key={x.value} kind={x.kind ?? 'soft'} onClick={() => a.done(x.value)}>{x.label}</Btn>)}</div></Sheet>
+}
+export function ToastHost() {
+  const t = useStore(toasts); if (!t) return null
+  return <div className="toast" role="status" key={t.id}><span className="py-2">{t.text}</span>{t.undo && <button className="font-medium px-4 h-10 rounded-full bg-black/8 shrink-0" onClick={() => { void t.undo!(); toasts.set(null) }}>{t.label ?? 'Rückgängig'}</button>}</div>
+}
+/** Auswahl aus einer Liste */
+export function PickRow<T extends string>({ label, value, options, set, sub }: { label: string; value: T; options: [T, string][]; set: (v: T) => void; sub?: ReactNode }) {
+  const [o, so] = useState(false)
+  return <><Row label={label} sub={sub} value={options.find(x => x[0] === value)?.[1] ?? '–'} chevron onClick={() => so(true)} />{o && <Sheet title={label} onClose={() => so(false)}><div className="rows -mx-[18px]">{options.map(([v, l]) => <button key={v} className="row" onClick={() => { set(v); so(false) }}><span className="flex-1">{l}</span>{v === value && <span className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />}</button>)}</div></Sheet>}</>
+}
+/** Wischgeste nach links gibt eine Aktion frei */
+export function Swipe({ children, onDelete, label = 'Löschen' }: { children: ReactNode; onDelete: () => void; label?: string }) {
+  const el = useRef<HTMLDivElement>(null); const s = useRef<{ x: number; y: number; on: boolean } | null>(null); const [dx, sdx] = useState(0)
+  return <div className="relative overflow-hidden"><button tabIndex={dx < 0 ? 0 : -1} aria-hidden={dx === 0} aria-label={label} className="absolute inset-y-0 right-0 w-[92px] text-[14px] text-[#e8b7a5] bg-[rgba(153,94,73,.34)]" style={{ visibility: dx < 0 ? 'visible' : 'hidden' }} onClick={() => { sdx(0); onDelete() }}>{label}</button>
+    <div ref={el} style={{ transform: `translateX(${dx}px)`, transition: s.current?.on ? 'none' : 'transform .22s var(--ease)', touchAction: 'pan-y', background: dx ? 'rgba(38,42,36,.96)' : undefined }}
+      onPointerDown={e => { s.current = { x: e.clientX - dx, y: e.clientY, on: false } }}
+      onPointerMove={e => { const q = s.current; if (!q || !e.buttons) return; const d = e.clientX - q.x; if (!q.on && Math.abs(d - dx) > 9 && Math.abs(d - dx) > Math.abs(e.clientY - q.y) * 1.4) { q.on = true; el.current?.setPointerCapture(e.pointerId) } if (q.on) sdx(Math.min(0, Math.max(-170, d))) }}
+      onPointerUp={() => { const q = s.current; s.current = null; if (q?.on) { if (dx < -150) { sdx(0); onDelete() } else sdx(dx < -44 ? -92 : 0) } else if (dx) sdx(0) }} onPointerCancel={() => { s.current = null; sdx(0) }}
+      onClickCapture={e => { if (dx) { e.stopPropagation(); e.preventDefault() } }}>{children}</div></div>
+}

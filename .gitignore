@@ -1,0 +1,8 @@
+node_modules
+dist
+public/ocr
+.env
+.env.local
+supabase/.env
+supabase/.temp
+demo

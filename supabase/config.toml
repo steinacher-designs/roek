@@ -1,0 +1,14 @@
+project_id = "roek"
+
+# Die Funktionen prüfen das Benutzerkonto selbst. Die Rückruf-Adressen von Strava und
+# Garmin müssen ohne Anmeldung erreichbar sein.
+[functions.strava]
+verify_jwt = false
+[functions.garmin]
+verify_jwt = false
+[functions.garmin-partner]
+verify_jwt = false
+[functions.scan]
+verify_jwt = false
+[functions.account]
+verify_jwt = false
