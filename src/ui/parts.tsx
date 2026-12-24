@@ -4,7 +4,7 @@ import { expectedDuration } from '../lib/stats'
 import { useData, type Data } from '../lib/data'
 import { ago, dayKey, plural } from '../lib/format'
 import { active, makeSession } from '../lib/active'
-import { ask, go, toast } from './store'
+import { asset, ask, go, toast } from './store'
 import type { ReactNode } from 'react'
 
 /** Farbstich je Hintergrund, damit Foto und Oberfläche zusammengehören */
@@ -14,7 +14,7 @@ const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >
 /** Detailfoto je Trainingsart. Kraftvorlagen wechseln zwischen Stahl, Stein und Beton, der Ausschnitt hängt am Namen. */
 export const photo = (sport: string, name = '', color = '#747c63'): React.CSSProperties => {
   const h = hash(name); const f = sport === 'run' ? 't-run' : sport === 'ride' ? 't-ride' : ['t-strength', 't-concrete', 't-iron', 't-stone'][h % 4]
-  return { backgroundImage: `url(${import.meta.env.BASE_URL}bg/${f}.webp)`, backgroundPosition: `${h % 100}% ${sport === 'strength' ? (h >> 5) % 100 : 40}%`, backgroundSize: sport === 'ride' ? 'cover' : '150%', ['--c' as string]: color }
+  return { backgroundImage: `url(${asset(`bg/${f}.webp`)})`, backgroundPosition: `${h % 100}% ${sport === 'strength' ? (h >> 5) % 100 : 40}%`, backgroundSize: sport === 'ride' ? 'cover' : '150%', ['--c' as string]: color }
 }
 /** Letzter Einsatz einer Vorlage */
 export const lastUse = (t: Template, d: Data) => Math.max(0, ...d.sessions.filter(s => s.templateId === t.id).map(s => s.startedAt), ...d.activities.filter(a => a.templateId === t.id).map(a => a.startedAt)) || null

@@ -5,7 +5,7 @@ import { active, useActive } from './lib/active'
 import { db, seed } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
-import { go, pad, route, useNow, useStore } from './ui/store'
+import { asset, go, pad, route, useNow, useStore } from './ui/store'
 import { AskHost, Btn, Keypad, ToastHost } from './ui/kit'
 import { Mark } from './ui/brand'
 import { bgLayers } from './ui/parts'
@@ -62,7 +62,7 @@ function Backdrop() {
   const { settings: { appearance: a } } = useData(); const [own, setOwn] = useState<string | null>(null)
   useEffect(() => { if (a.bg !== 'custom') return setOwn(null); let u = ''; void db.media.get('background').then(m => { if (m) { u = URL.createObjectURL(m.blob); setOwn(u) } }); return () => { if (u) URL.revokeObjectURL(u) } }, [a.bg])
   useEffect(() => { const s = document.documentElement.style; s.setProperty('--bg-bright', String(a.brightness / 100)); s.setProperty('--bg-blur', `${a.blur}px`); s.setProperty('--bg-sat', String(a.sat / 100)); s.setProperty('--glass-a', String(a.glass / 100)); s.setProperty('--accent', a.accent) }, [a])
-  const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : `${import.meta.env.BASE_URL}bg/${a.bg}.webp`
+  const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : asset(`bg/${a.bg}.webp`)
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 function Shell() {
