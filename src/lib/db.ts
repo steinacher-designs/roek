@@ -28,7 +28,7 @@ class RoekDB extends Dexie {
   tombstones!: Table<Tombstone, string>
   meta!: Table<{ id: string; value: unknown }, string>
   constructor() {
-    super('roek')
+    super(import.meta.env.VITE_DEMO === '1' ? 'roek-demo' : 'roek')  // Demo und App liegen auf derselben Adresse
     // Weitere Schemaänderungen als version(2).stores(…).upgrade(…) anhängen, nie diese Zeile ändern.
     this.version(1).stores({
       settings: 'id', exercises: 'id, primary, equipment', templates: 'id, order', warmups: 'id', percents: 'id',
@@ -80,7 +80,11 @@ export async function seed() {
     }
   })
 }
-export async function wipe() { await db.delete(); try { localStorage.clear() } catch { /* nicht verfügbar */ } await db.open(); await seed() }
+// Eigene Schlüssel: Auf derselben Adresse können andere Seiten liegen, deren Daten bleiben unberührt
+const SPACE = import.meta.env.VITE_DEMO === '1' ? 'roek-demo' : 'roek'
+export const MIRROR = `${SPACE}-live`
+export const AUTH = `${SPACE}-auth`
+export async function wipe() { await db.delete(); try { for (const k of Object.keys(localStorage)) if (k === MIRROR || k.startsWith(AUTH)) localStorage.removeItem(k) } catch { /* nicht verfügbar */ } await db.open(); await seed() }
 /** Browser bitten, die Daten nicht automatisch zu verwerfen */
 export async function persistStorage(): Promise<boolean> { try { return (await navigator.storage?.persist?.()) ?? false } catch { return false } }
 export const patchSettings = (p: Partial<Settings>) => db.settings.update('main', p as never)

@@ -25,7 +25,7 @@ npm run dev
    git push -u origin main
    ```
 3. Unter **Actions** warten, bis der Ablauf grün ist.
-4. **Settings → Pages**: Source **Deploy from a branch**, Branch **gh-pages**, **Save**. Kurz danach steht die App unter `https://DEIN-NAME.github.io/roek/`.
+4. **Settings → Pages**: Source **Deploy from a branch**, Branch **gh-pages**, **Save**. Kurz danach steht die App unter `https://DEIN-NAME.github.io/roek/` und die Demo mit Beispieldaten unter `https://DEIN-NAME.github.io/roek/demo/`. Beide speichern getrennt.
 
 Die Pfade sind relativ, der Name des Repositorys ist frei wählbar. Jeder weitere Push testet, baut und veröffentlicht neu. In der App erscheint dann „Eine neue Version ist da“.
 

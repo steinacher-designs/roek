@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Exercise, Location, Session, SessionExercise, Settings, Template, TemplateItem, WSet } from './types'
-import { db } from './db'
+import { MIRROR, db } from './db'
 import { uid } from './format'
 import { buildWarmup, isWork, pctFrom, r2, recalcWarmup, resolveRef, restLeft, roundTo, suggestProgression, typeIndex } from './calc'
 import { exercisePoints, ghosts, ghostSet, maxesOf } from './stats'
@@ -98,7 +98,6 @@ const subs = new Set<() => void>()
 const emit = () => subs.forEach(f => f())
 let queue: Promise<unknown> = Promise.resolve()
 // Zusätzliche Sofortkopie: IndexedDB schreibt asynchron, localStorage nicht. So überlebt auch die letzte Ziffer vor einem Absturz.
-const MIRROR = 'roek-live'
 const mirror = (s: Session | null) => { try { if (s) localStorage.setItem(MIRROR, JSON.stringify({ at: Date.now(), s })); else localStorage.removeItem(MIRROR) } catch { /* Speicher gesperrt oder voll, IndexedDB bleibt maßgeblich */ } }
 const readMirror = (): { at: number; s: Session } | null => { try { const m = JSON.parse(localStorage.getItem(MIRROR) ?? 'null'); return m?.s?.id && m.s.status === 'active' ? m : null } catch { return null } }
 const persist = (s: Session) => { const c = structuredClone(s); if (s.status === 'active') mirror(c); queue = queue.then(() => db.sessions.put(c)).catch(e => console.error('Speichern fehlgeschlagen', e)); return queue }

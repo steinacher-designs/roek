@@ -1,6 +1,6 @@
 import type { SupabaseClient, Session as Auth } from '@supabase/supabase-js'
 import type { Activity, Settings } from './types'
-import { asRemote, db, SYNC_TABLES, type SyncTable } from './db'
+import { AUTH, asRemote, db, SYNC_TABLES, type SyncTable } from './db'
 import { dayKey } from './format'
 import { findDuplicate, linkPlan } from './plan'
 import { parseFile, sportOf, derive, thin } from './importers'
@@ -12,7 +12,7 @@ let client: SupabaseClient | null = null; let sig = ''
 export async function getClient(s: Pick<Settings, 'supabaseUrl' | 'supabaseKey'>): Promise<SupabaseClient | null> {
   const c = cloudConfig(s); if (!c) return null
   if (/^sb_secret_|service_role/.test(c.key) || isServiceJwt(c.key)) throw new Error('Das ist ein geheimer Schlüssel. In die App gehört nur der Publishable Key.')
-  if (!client || sig !== c.url + c.key) { const { createClient } = await import('@supabase/supabase-js'); client = createClient(c.url, c.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'roek-auth' } }); sig = c.url + c.key }
+  if (!client || sig !== c.url + c.key) { const { createClient } = await import('@supabase/supabase-js'); client = createClient(c.url, c.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: AUTH } }); sig = c.url + c.key }
   return client
 }
 const isServiceJwt = (k: string) => { try { return JSON.parse(atob(k.split('.')[1])).role === 'service_role' } catch { return false } }

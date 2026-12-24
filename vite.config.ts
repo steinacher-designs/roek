@@ -21,7 +21,7 @@ export default defineConfig({
       shortcuts: [{ name: 'Training wählen', url: './#/training' }, { name: 'Wochenplan', url: './#/plan' }],
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'], globIgnores: ['ocr/**', 'icons/splash-*', '**/trocr*', '**/ort*', '**/html2canvas*', '**/purify*', '**/index.es-*', '**/*.woff'], maximumFileSizeToCacheInBytes: 4e6, cleanupOutdatedCaches: true, clientsClaim: true,
+      globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'], globIgnores: ['ocr/**', 'icons/splash-*', '**/trocr*', '**/ort*', '**/html2canvas*', '**/purify*', '**/index.es-*', '**/*.woff'], maximumFileSizeToCacheInBytes: 4e6, cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\/demo(\/|$)/],
       // Texterkennung erst bei der ersten Nutzung ablegen, danach auch offline verfügbar
       runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/ocr\/|trocr|ort-/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'roek-ocr', expiration: { maxEntries: 20 } } }],
     },
