@@ -1,13 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useState } from 'react'
 import { ChartNoAxesColumn, CalendarDays, Dumbbell, House, UserRound, Play, Pause } from 'lucide-react'
 import { DataProvider, useData, checkAwards } from './lib/data'
 import { active, useActive } from './lib/active'
 import { db, seed } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
-import { asset, go, pad, route, useNow, useStore } from './ui/store'
+import { asset, go, pad, route, useHour, useNow, useStore } from './ui/store'
 import { AskHost, Btn, Keypad, ToastHost } from './ui/kit'
+import { calm } from './ui/motion'
 import { Mark } from './ui/brand'
+import { UpdateHint } from './ui/update'
 import { bgLayers } from './ui/parts'
 import { RestDock } from './ui/rest'
 import { useEffects } from './lib/effects'
@@ -18,14 +20,17 @@ import SessionScreen from './screens/Session'
 import Onboarding from './screens/Onboarding'
 import { AwardReveal } from './ui/plaque'
 
-const TemplateView = lazy(() => import('./screens/TemplateView')); const TemplateEdit = lazy(() => import('./screens/TemplateEdit')); const ExerciseView = lazy(() => import('./screens/ExerciseView'))
-const LogView = lazy(() => import('./screens/LogView')); const Plan = lazy(() => import('./screens/Plan')); const Analyse = lazy(() => import('./screens/Analyse')); const Year = lazy(() => import('./screens/Year'))
-const Routine = lazy(() => import('./screens/Routine')); const Recap = lazy(() => import('./screens/Recap')); const Profil = lazy(() => import('./screens/Profil')); const SettingsView = lazy(() => import('./screens/SettingsView')); const Awards = lazy(() => import('./screens/Awards')); const Activity = lazy(() => import('./screens/Activity')); const Scanner = lazy(() => import('./screens/Scanner')); const Connect = lazy(() => import('./screens/Connect'))
+const LATER = {
+  TemplateView: () => import('./screens/TemplateView'), TemplateEdit: () => import('./screens/TemplateEdit'), ExerciseView: () => import('./screens/ExerciseView'), LogView: () => import('./screens/LogView'), Plan: () => import('./screens/Plan'), Analyse: () => import('./screens/Analyse'), Year: () => import('./screens/Year'), Routine: () => import('./screens/Routine'), Recap: () => import('./screens/Recap'), Profil: () => import('./screens/Profil'), SettingsView: () => import('./screens/SettingsView'), Awards: () => import('./screens/Awards'), Activity: () => import('./screens/Activity'), Scanner: () => import('./screens/Scanner'), Connect: () => import('./screens/Connect'),
+}
+const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.TemplateEdit); const ExerciseView = lazy(LATER.ExerciseView); const LogView = lazy(LATER.LogView); const Plan = lazy(LATER.Plan); const Analyse = lazy(LATER.Analyse); const Year = lazy(LATER.Year); const Routine = lazy(LATER.Routine); const Recap = lazy(LATER.Recap); const Profil = lazy(LATER.Profil); const SettingsView = lazy(LATER.SettingsView); const Awards = lazy(LATER.Awards); const Activity = lazy(LATER.Activity); const Scanner = lazy(LATER.Scanner); const Connect = lazy(LATER.Connect)
+/** Übrige Seiten nach dem Start nachladen, damit kein Wechsel wartet */
+const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 700) }
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
 const tabOf = (p: string) => (p === '/' ? 0 : /^\/(training|vorlage|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
 
-function Screen({ path }: { path: string }) {
+const Screen = memo(function Screen({ path }: { path: string }) {
   const [, a = '', id = '', x = ''] = path.split('?')[0].split('/').map(decodeURIComponent)
   switch (a) {
     case '': return <Home />
@@ -47,10 +52,12 @@ function Screen({ path }: { path: string }) {
     case 'verbindungen': return <Connect />
     default: return <Home />
   }
-}
+})
+/** Eigene Komponente, damit der Sekundentakt nicht die ganze Oberfläche neu zeichnet */
+function Effects() { useEffects(useData().settings); useHour(); return null }
 function Nav({ path }: { path: string }) {
   const i = tabOf(path); const p = useStore(pad)
-  return <nav className={`nav ${p ? 'hide' : ''}`} aria-label="Hauptnavigation"><span className="mark" style={{ transform: `translateX(${i * 100}%)` }} />{TABS.map(([to, label, Icon], n) => <a key={to} href={`#${to}`} aria-current={n === i ? 'page' : undefined} className="press"><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
+  return <nav className={`nav ${p ? 'away' : ''}`} aria-label="Hauptnavigation"><span className="mark" style={{ transform: `translateX(${i * 100}%)` }} />{TABS.map(([to, label, Icon], n) => <a key={to} href={`#${to}`} aria-current={n === i ? 'page' : undefined} className="press" onClick={() => { if (path === to && scrollY > 0) scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }) }}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
 }
 /** Kompakter Hinweis auf die laufende Einheit in allen anderen Bereichen */
 function LiveDock() {
@@ -67,13 +74,14 @@ function Backdrop() {
   const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : asset(`bg/${a.bg}.webp`)
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
+/** Reiter innerhalb einer Seite behalten ihre Seite, damit die Markierung gleiten kann */
+const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : `${a}/${b}` }
 function Shell() {
   const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session'); const story = path.startsWith('/rueckblick/')
-  useEffects(d.settings)
   useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession && !!s); document.documentElement.classList.toggle('big', d.settings.bigNumbers) }, [inSession, !!s, d.settings.bigNumbers])
   useEffect(() => { const f = () => { if (!document.hidden) void autoSync(d.settings) }; const t = setTimeout(f, 2500); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [d.settings.supabaseUrl, d.settings.supabaseKey]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
-  return <><Backdrop /><div key={path.split('/').slice(0, 3).join('/')} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal /><Keypad /><AskHost /><ToastHost /></>
+  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal /><Keypad /><UpdateHint quiet={!!s || story} /><AskHost /><ToastHost /></>
 }
 export default function App() {
   const [state, setState] = useState<'load' | 'ok' | 'error'>('load'); const [msg, setMsg] = useState('')
@@ -83,11 +91,11 @@ export default function App() {
         await db.open(); await seed(); if (import.meta.env.VITE_DEMO === '1') await (await import('./lib/demo')).seedDemo(); await active.load()
         // Smart Resume: läuft ein Training, geht es direkt zur zuletzt bearbeiteten Übung
         if (active.get() && route.get() === '/') go('/session', true)
-        setState('ok'); void checkAwards()
+        setState('ok'); preload(); void checkAwards()
       } catch (e) { setMsg(String((e as Error)?.message ?? e)); setState('error') }
     })()
   }, [])
   useEffect(() => { if (state !== 'load') { const n = document.getElementById('splash'); n?.classList.add('out'); setTimeout(() => n?.remove(), 420) } }, [state])
-  if (state === 'error') return <div className="page"><Mark size={44} /><h1 className="h2 mt-6">Der Speicher ist nicht erreichbar.</h1><p className="sub mt-2">RØK speichert alles lokal auf diesem Gerät. Im privaten Modus oder bei vollem Speicher blockiert der Browser den Zugriff. Öffne die App in einem normalen Fenster und versuche es erneut.</p><p className="mono text-[12px] dim mt-4">{msg}</p><Btn className="mt-6" onClick={() => location.reload()}>Neu laden</Btn></div>
+  if (state === 'error') return <div className="page"><Mark size={44} /><h1 className="h2 mt-6">Der Speicher ist nicht erreichbar.</h1><p className="sub mt-2">Im privaten Modus oder bei vollem Speicher blockiert der Browser den Zugriff. Öffne RØK in einem normalen Fenster und versuche es erneut.</p><p className="mono text-[12px] dim mt-4">{msg}</p><Btn className="mt-6" onClick={() => location.reload()}>Neu laden</Btn></div>
   return state === 'ok' ? <DataProvider fallback={null}><Shell /></DataProvider> : null
 }

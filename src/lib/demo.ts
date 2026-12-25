@@ -15,5 +15,5 @@ export async function seedDemo() {
   t.recurring = t.recurring.map(r => ({ ...r, from: addDays(r.from as string, shift) }))
   await restoreBackup(b, 'merge'); await db.exercises.update('bankdruecken', { refManual: 100, warmup: { enabled: true, round: true, auto: true, steps: [{ pct: 30, reps: 12, rest: 60 }, { pct: 60, reps: 8, rest: 60 }] } })
   await db.templates.update('tpl-push', { warmId: 'rt-push' }); await db.templates.update('tpl-legs', { warmId: 'rt-legs', coolId: 'rt-cool-lower' }); await db.locations.update('loc-gym', { setup: { beinpresse: 'Rückenlehne 3', beinstrecker: 'Sitzhöhe 4', 'kh-schraegbank': 'Bank auf Stufe 2' } })
-  await patchSettings({ onboarded: true, name: 'Max' }); await materialize(weekStart(today), addDays(weekStart(today), 6)); await (await import('./data')).checkAwards(); await db.meta.put({ id: 'demo', value: Date.now() })
+  await patchSettings({ onboarded: true, name: 'Max', goal: 'Hybrid', experience: 'Fortgeschritten', daysPerWeek: 6, prefDays: [0, 1, 2, 3, 4, 5] }); await materialize(weekStart(today), addDays(weekStart(today), 6)); await (await import('./data')).checkAwards(); await db.meta.put({ id: 'demo', value: Date.now() })
 }

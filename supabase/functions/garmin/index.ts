@@ -57,7 +57,7 @@ serve(async req => {
   const u = await user(req); const b = await req.json()
   switch (b.action) {
     case 'connect': { const key = String(b.key ?? '').trim(); if (key.length < 10 || key.length > 4000 || /\s/.test(key)) throw new Fail('Das sieht nicht nach einem vollständigen Schlüssel aus.'); const t = await exchange(key); await get(t.token, '/activitylist-service/activities/search/activities?start=0&limit=1'); await saveToken(u.id, 'garmin', t, { expires_at: new Date(t.until).toISOString() }); return json({ ok: true }) }
-    case 'status': { const t = await loadToken<Tok>(u.id, 'garmin'); return json({ configured: !!TOKEN_KEY, connected: !!t }) }
+    case 'status': { const t = await loadToken<Tok>(u.id, 'garmin'); return json({ configured: !!TOKEN_KEY, connected: !!t, partner: !!Deno.env.get('GARMIN_CLIENT_ID') }) }
     case 'sync': {
       const per = 50; const start = Math.max(0, Math.min(200, Number(b.page) || 0)) * per; const q = new URLSearchParams({ start: String(start), limit: String(per) }); if (b.after) q.set('startDate', new Date(Number(b.after) * 1000).toISOString().slice(0, 10))
       const l = await (await get(await access(u.id), `/activitylist-service/activities/search/activities?${q}`)).json(); if (!Array.isArray(l)) throw new Fail('Garmin hat unerwartet geantwortet.', 502)

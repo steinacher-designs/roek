@@ -30,5 +30,6 @@ export const tidy = (s: string) => s.trim().replace(/\s+([.,;:])/g, '$1').replac
 export async function keepOffline() {
   if (!('caches' in window)) return
   const { relaxedSimd, simd } = await import('wasm-feature-detect'); const core = (await relaxedSimd()) ? 'relaxedsimd-' : (await simd()) ? 'simd-' : ''
-  const c = await caches.open('roek-ocr'); for (const f of ['worker.min.js', 'deu.traineddata.gz', `tesseract-core-${core}lstm.wasm.js`]) if (!(await c.match(base() + f))) await c.add(base() + f)
+  for (const k of await caches.keys()) if (k.startsWith('roek-ocr') && k !== __OCR_CACHE__) await caches.delete(k)
+  const c = await caches.open(__OCR_CACHE__); for (const f of ['worker.min.js', 'deu.traineddata.gz', `tesseract-core-${core}lstm.wasm.js`]) if (!(await c.match(base() + f))) await c.add(base() + f)
 }

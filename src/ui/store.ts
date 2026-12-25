@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
+import { turn, type Way } from './motion'
 
-function store<T>(init: T) { let v = init; const s = new Set<() => void>(); return { get: () => v, set: (n: T) => { v = n; s.forEach(f => f()) }, sub: (f: () => void) => { s.add(f); return () => { s.delete(f) } } } }
+export function store<T>(init: T) { let v = init; const s = new Set<() => void>(); return { get: () => v, set: (n: T) => { v = n; s.forEach(f => f()) }, sub: (f: () => void) => { s.add(f); return () => { s.delete(f) } } } }
 export function useStore<T>(st: { get: () => T; sub: (f: () => void) => () => void }) { return useSyncExternalStore(st.sub, st.get) }
 
 export const DEMO = import.meta.env.VITE_DEMO === '1'
@@ -11,16 +12,37 @@ export const asset = (p: string): string => (DEMO && (window as unknown as { ROE
    Die Demo läuft in einem Rahmen ohne eigene Adresse und merkt sich den Weg selbst. */
 export const route = store(DEMO ? '/' : location.hash.slice(1) || '/')
 let depth = 0
-const trail: string[] = ['/']
-const show = (p: string) => { route.set(p); scrollTo(0, 0) }
+const trail: string[] = [DEMO ? '/' : route.get()]
+const TOP = /^\/(training|plan|analyse|profil)?$/
+const page = (p: string) => p.split('?')[0]; const root = (p: string) => p.split('/')[1] ?? ''
+/** Letzte Scrollposition je Seite. Zurück und Tabwechsel landen dort, wo man war, neue Unterseiten beginnen oben. */
+const spots = new Map<string, number>()
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+function wayTo(from: string, to: string, back: boolean): Way {
+  const a = page(from); const b = page(to)
+  if (a === b || (root(a) === root(b) && /^(training|analyse|auszeichnungen)$/.test(root(a)))) return 'none'
+  return TOP.test(b) && (TOP.test(a) || !back) ? 'tab' : back ? 'back' : 'in'
+}
+const show = (p: string, back = false, plain = false) => {
+  const from = route.get(); if (from === p) return
+  spots.set(page(from), scrollY); const way = wayTo(from, p, back); turn(plain ? 'none' : way); route.set(p)
+  const y = way !== 'none' && (back || TOP.test(page(p))) ? spots.get(page(p)) ?? 0 : 0; scrollTo(0, y)
+  // Nachgeladene Inhalte: einmal nachziehen, sobald die Seite hoch genug ist
+  if (y && Math.abs(scrollY - y) > 2) { let n = 0; const f = () => { if (route.get() !== p || n++ > 12) return; scrollTo(0, y); if (Math.abs(scrollY - y) > 2) requestAnimationFrame(f) }; requestAnimationFrame(f) }
+}
 if (DEMO) document.addEventListener('click', e => { const a = (e.target as HTMLElement).closest?.('a[href^="#/"]'); if (a) { e.preventDefault(); go(a.getAttribute('href')!.slice(1)) } })
-else addEventListener('hashchange', () => show(location.hash.slice(1) || '/'))
+else {
+  // Die Wischgeste von iOS bringt ihre eigene Bewegung mit, dann bleibt RØK ruhig
+  let own = false; addEventListener('popstate', e => { own = !!(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition })
+  addEventListener('hashchange', () => { const p = location.hash.slice(1) || '/'; const back = trail.length > 1 && trail[trail.length - 2] === p; if (back) trail.pop(); else if (swap) trail[trail.length - 1] = p; else trail.push(p); swap = false; show(p, back, own); own = false })
+}
+let swap = false
 export const go = (p: string, replace = false) => {
   if (DEMO) { if (replace) trail[trail.length - 1] = p; else trail.push(p); return show(p) }
-  if (replace) location.replace(`#${p}`); else { depth++; location.hash = p }
+  if (replace) { if (route.get() !== p) swap = true; location.replace(`#${p}`) } else { depth++; location.hash = p }
 }
 export const back = (fallback = '/') => {
-  if (DEMO) { if (trail.length > 1) { trail.pop(); show(trail[trail.length - 1]) } else go(fallback, true); return }
+  if (DEMO) { if (trail.length > 1) { trail.pop(); show(trail[trail.length - 1], true) } else go(fallback, true); return }
   if (depth > 0) { depth--; history.back() } else go(fallback, true)
 }
 
@@ -46,3 +68,7 @@ export const clockStore = store(Date.now())
 setInterval(() => { if (!document.hidden) clockStore.set(Date.now()) }, 250)
 document.addEventListener('visibilitychange', () => clockStore.set(Date.now()))
 export const useNow = () => useStore(clockStore)
+/** Wechselt nur um Mitternacht oder zur vollen Stunde. Für Ansichten, die keine Sekunden brauchen. */
+const hourStore = store(new Date().toDateString() + new Date().getHours())
+clockStore.sub(() => { const n = new Date(clockStore.get()); const h = n.toDateString() + n.getHours(); if (h !== hourStore.get()) hourStore.set(h) })
+export const useHour = () => useStore(hourStore)

@@ -38,8 +38,8 @@ export const LOCATIONS: Location[] = [
 ]
 
 export const DEFAULT_SETTINGS: Settings = {
-  id: 'main', onboarded: false, name: '', height: null, goal: 'Hybrid', experience: 'Fortgeschritten',
-  daysPerWeek: 6, prefDays: [0, 1, 2, 3, 4, 5], sports: { strength: true, run: true, ride: true },
+  id: 'main', onboarded: false, name: '', height: null, goal: '', experience: '',
+  daysPerWeek: 3, prefDays: [], sports: { strength: true, run: true, ride: true },
   equipment: ['Langhantel', 'Kurzhantel', 'Maschine', 'Kabelzug', 'Körpergewicht', 'Kettlebell', 'SZ-Stange', 'Multipresse', 'Trap-Bar', 'Band', 'Sonstiges'],
   unit: 'kg', defaultSets: 3, rest: { W: 60, A: 120, H: 180, D: 0, F: 180, B: 120 }, heavyPct: 85, autoRest: true,
   rounding: 'nearest', steps: { barbell: 2.5, dumbbell: 2, machine: 5 },

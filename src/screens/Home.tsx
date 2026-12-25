@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, CalendarPlus, Camera, Check, ChevronRight, Watch, Disc3, FileUp, Menu, Percent, Play, Plus, Repeat } from 'lucide-react'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
-import type { PlanEntry } from '../lib/types'
+import type { PlanEntry, Session } from '../lib/types'
 import { elapsed, sessionStats } from '../lib/calc'
 import { planState, records, streak, summarize } from '../lib/stats'
 import { addDays, ago, dateLong, dayKey, DAYS2, fromKey, hm, hms, isoWeek, kg, num, plural, weekStart } from '../lib/format'
@@ -12,7 +12,7 @@ import { materialize, moveEntry } from '../lib/plan'
 import { db } from '../lib/db'
 import { freshRecap } from '../lib/recap'
 import { Btn, Card, Header, Page, Row, Rows, Sheet } from '../ui/kit'
-import { go, toast, useNow } from '../ui/store'
+import { go, toast, useHour, useNow } from '../ui/store'
 import { SportIcon, Wordmark } from '../ui/brand'
 import { actualText, describe, photo, startSession, targetText } from '../ui/parts'
 import { PercentSheet, PlateSheet } from '../ui/tools'
@@ -21,7 +21,7 @@ export const DASH: [string, string][] = [['sessions', 'Einheiten'], ['time', 'Tr
 const FIG = ['sessions', 'time', 'km', 'volume', 'strength', 'endurance', 'streak', 'weight']
 
 export default function Home() {
-  const d = useData(); const s = useActive(); const now = useNow(); const today = dayKey(); const mon = weekStart(today); const [menu, setMenu] = useState(false); const [tool, setTool] = useState<'pct' | 'plates' | null>(null)
+  const d = useData(); const s = useActive(); useHour(); const today = dayKey(); const mon = weekStart(today); const [menu, setMenu] = useState(false); const [tool, setTool] = useState<'pct' | 'plates' | null>(null)
   useEffect(() => { void materialize(mon, addDays(mon, 6)) }, [mon])
   const sum = useMemo(() => summarize(d.sessions, d.activities, mon, addDays(mon, 6), d.settings.bwVolume), [d.sessions, d.activities, mon, d.settings.bwVolume]); const goal = d.goal(mon)
   const [pick, setPick] = useState<string | null>(null); const sel = pick && pick >= mon && pick <= addDays(mon, 6) ? pick : today; const pr = useMemo(() => records(d.sessions).pop(), [d.sessions]); const cw = isoWeek(today).week
@@ -31,20 +31,22 @@ export default function Home() {
     sessions: [`${sum.total}/${goal}`, 'Einheiten'], time: [hm(sum.time), 'h Trainingszeit'], km: [num(sum.km, 1), 'km Ausdauer'], volume: [num(sum.volume / 1000, 1), 't Volumen'], strength: [String(sum.strength), 'Kraft'], endurance: [String(sum.endurance), 'Ausdauer'],
     streak: [String(show.includes('streak') ? streak(d.sessions, d.activities, d.breaks, d.goal) : 0), 'Wochen Serie'], weight: [d.bodyWeight ? kg(d.bodyWeight) : '–', 'Körpergewicht'],
   }
-  const figs = show.filter(k => FIG.includes(k)); const lines = show.filter(k => ['last', 'goal', 'record'].includes(k))
+  const any = !!lastS || !!lastA; const cardio = d.activities.some(a => a.distance)
+  // Nullen, die noch nichts bedeuten, bleiben weg. Eine leere Woche zeigt weiterhin 0 von n.
+  const figs = any ? show.filter(k => FIG.includes(k) && !(k === 'km' && !cardio) && !(k === 'endurance' && !d.activities.length) && !((k === 'volume' || k === 'strength') && !d.sessions.length) && !(k === 'weight' && !d.bodyWeight)) : []; const lines = show.filter(k => ['last', 'goal', 'record'].includes(k))
   const run = (f: () => void) => { setMenu(false); f() }
   return <Page docked={!!s}>
     <Header left={<button className="pill press" aria-label="Menü" onClick={() => setMenu(true)}><Menu size={20} strokeWidth={1.6} /></button>} title={<Wordmark height={18} />} right={<button className="pill press !px-4" onClick={() => go('/plan')} aria-label={`Kalenderwoche ${cw}, Plan öffnen`}><span className="text-[var(--ink-2)]">KW {cw}</span></button>} />
-    <p className="text-[17px] text-[var(--ink-2)] mt-1 ml-1">{dateLong(sel)}</p>
-    <div className="grid grid-cols-7 mt-5 mb-6" role="group" aria-label="Diese Woche">{Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map((k, i) => {
+    <div className="ml-1 -mt-1"><p className="text-[22px] leading-tight font-medium tracking-[-.025em] truncate" lang="en" data-testid="hello">{hello(d.settings.name)}</p><p className="text-[17px] text-[var(--ink-2)] mt-0.5">{dateLong(sel)}</p></div>
+    <div className="grid grid-cols-7 mt-4 mb-6" role="group" aria-label="Diese Woche">{Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map((k, i) => {
       const p = d.plan.filter(x => x.date === k); const extra = [...d.sessions.filter(x => dayKey(x.startedAt) === k && !p.some(q => q.sessionId === x.id)).map(x => x.color), ...d.activities.filter(x => x.day === k && !p.some(q => q.activityId === x.id)).map(() => '#82988B')]; const t = k === today; const on = k === sel
       return <button key={k} aria-pressed={on} className="press flex flex-col items-center gap-2 py-2.5 rounded-[20px]" style={on ? { background: 'rgba(233,232,225,.115)' } : undefined} onClick={() => setPick(k)} aria-label={`${DAYS2[i]}, ${[...p.map(x => `${x.name} ${STATE[dayState(x)]}`), ...(extra.length ? [`${extra.length} weitere erledigt`] : [])].join(', ') || 'frei'}`}><span className={`text-[13px] ${t ? 'font-semibold' : 'text-[var(--ink-2)]'}`}>{DAYS2[i]}</span><span className="flex gap-[3px] h-[26px] items-center">{!p.length && !extra.length ? <span className="w-[3px] h-[3px] rounded-full bg-white/40" /> : <>{p.map(x => <Bead key={x.id} c={x.color} st={dayState(x)} />)}{extra.map((c, n) => <Bead key={n} c={c} st="done" />)}</>}</span></button> })}</div>
 
-    {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><p className="mono text-[28px] mt-4">{hms(elapsed(s, now))}</p><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <DayCard key={sel} day={sel} today={today} />}
+    {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><LiveClock s={s} /><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <div key={sel} className={pick ? 'swap' : ''}><DayCard day={sel} today={today} /></div>}
     <RecapHint />
 
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
-    {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch kein Training" sub="Dein erstes erscheint hier" />
+    {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />
       : k === 'goal' ? nextGoal ? <Row key={k} label={`${nextGoal.b.name}, ${fmtBench(nextGoal.b, nextGoal.m)}`} sub={nextGoal.v == null ? 'Nächstes Ziel' : `Nächstes Ziel, aktuell ${fmtBench(nextGoal.b, nextGoal.v)}`} chevron onClick={() => go('/auszeichnungen/ziele')} /> : <Row key={k} label="Ziel festlegen" sub="Zum Beispiel 100 kg Bankdrücken" onClick={() => go('/auszeichnungen/ziele')} />
         : pr ? <Row key={k} label={`${pr.name}, ${pr.kind === 'weight' ? kg(pr.value) : `${pr.value} Wdh.`}`} sub={`Letzter Rekord, ${ago(pr.at)}`} chevron onClick={() => go(`/uebung/${pr.exerciseId}`)} /> : null)}</Rows>}
 
@@ -62,13 +64,20 @@ export default function Home() {
     {tool === 'pct' && <PercentSheet onClose={() => setTool(null)} />}{tool === 'plates' && <PlateSheet onClose={() => setTool(null)} />}
   </Page>
 }
+/** Kurze Begrüßung aus dem Vornamen im Profil, morgens und abends leicht angepasst */
+export function hello(name: string, h = new Date().getHours()) {
+  const n = name.trim().split(/\s+/)[0]?.toLocaleLowerCase('de') ?? ''; if (!n) return 'hello :)'
+  const w = n.length > 12 ? 'hello' : h >= 5 && h < 10 ? 'good morning' : h >= 18 || h < 4 ? 'good evening' : 'hello'
+  return `${w}, ${n} :)`
+}
+function LiveClock({ s }: { s: Session }) { const now = useNow(); return <p className="mono text-[28px] mt-4">{hms(elapsed(s, now))}</p> }
 type DayState = 'done' | 'open' | 'moved' | 'missed' | 'rest'
 const dayState = (p: PlanEntry): DayState => { const s = p.rest ? 'rest' : planState(p); return s === 'open' && p.movedFrom ? 'moved' : s }
 const STATE: Record<DayState, string> = { done: 'erledigt', open: 'geplant', moved: 'verschoben', missed: 'nicht gemacht', rest: '' }
 /** Erledigt: gefüllt. Geplant: Kontur. Verschoben: Kontur mit Punkt. Nicht gemacht: blass. */
 export function Bead({ c, st }: { c: string; st: string }) {
   const b = `color-mix(in srgb, ${c} 74%, #e9e8e1)`
-  return <span className="w-[7px] h-[24px] rounded-full grid place-items-center" style={st === 'rest' ? { height: 3, width: 9, background: 'rgba(233,232,225,.4)' } : st === 'done' ? { background: b } : { boxShadow: `inset 0 0 0 1.5px ${b}`, opacity: st === 'missed' ? 0.42 : 1, borderRadius: 99 }}>{st === 'moved' && <span className="w-[3px] h-[3px] rounded-full" style={{ background: b }} />}</span>
+  return <span className="w-[7px] h-[24px] rounded-full grid place-items-center" style={st === 'rest' ? { height: 3, width: 9, background: 'rgba(233,232,225,.4)' } : st === 'done' ? { background: b, transition: 'background-color .2s, opacity .2s' } : { boxShadow: `inset 0 0 0 1.5px ${b}`, opacity: st === 'missed' ? 0.42 : 1, borderRadius: 99 }}>{st === 'moved' && <span className="w-[3px] h-[3px] rounded-full" style={{ background: b }} />}</span>
 }
 /** Vorschau für den gewählten Tag. Immer nur eine Hauptaktion. */
 function DayCard({ day, today }: { day: string; today: string }) {

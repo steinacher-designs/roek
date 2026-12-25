@@ -46,6 +46,13 @@ Supabase, Garmin, Strava: **[docs/ZUGANGSDATEN.md](docs/ZUGANGSDATEN.md)**, ohne
 - **Trainingserinnerungen** kommen nur, solange RØK läuft. Zuverlässig ist der Kalenderexport unter **Plan → In den Kalender übernehmen**.
 - **Browserdaten können verloren gehen**, etwa beim Löschen der Website-Daten. Sichere regelmäßig unter **Profil → Sichern, Export und Löschen** oder melde dich für den Abgleich an.
 
+## Updates
+
+- Jede Veröffentlichung über GitHub bekommt von selbst eine eigene Nummer: `2.1` aus `package.json`, dahinter die laufende Nummer des Builds. Für einen größeren Schritt nur `version` in `package.json` ändern.
+- RØK sucht beim Öffnen und nach mindestens 30 Minuten Pause nach einer neuen Version, lädt sie im Hintergrund und übernimmt sie beim nächsten Start. Während eines Trainings passiert nichts.
+- Jede Version hat einen eigenen Cache. Er wird erst aktiv, wenn alle Dateien vollständig geladen sind. Schlägt das fehl, läuft die bisherige Version weiter.
+- App-Dateien liegen im Cache, Trainingsdaten in IndexedDB. Ein Update berührt nur den Cache. Die Logik steht in `src/lib/update.ts`.
+
 ## Tests
 
 ```bash

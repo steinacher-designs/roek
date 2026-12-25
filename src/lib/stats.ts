@@ -1,6 +1,6 @@
 import type { Activity, Break, PlanEntry, Session, SessionExercise, Settings, Template, WeekGoal, WSet } from './types'
 import { elapsed, epley, isWork, r2, sessionStats, setVolume, type Maxes } from './calc'
-import { addDays, dayKey, weekStart } from './format'
+import { addDays, dayKey, num, weekStart } from './format'
 
 /** Eigenständige Mobility- und Stretching-Einheiten zählen als Einheit, nicht als Ausdauer */
 export const MOBILITY = 'Mobility'
@@ -41,7 +41,7 @@ export function maxesOf(points: ExPoint[]): Maxes {
   const o: Maxes = { rm1: null, e1rm: null, max: null }
   for (const p of points) {
     if (p.rm1 != null && (o.rm1 == null || p.rm1 > o.rm1)) o.rm1 = p.rm1
-    if (p.e1rm != null && (o.e1rm == null || p.e1rm > o.e1rm)) { o.e1rm = p.e1rm; o.e1rmFrom = p.best ? `${p.best.weight} × ${p.best.reps}` : undefined }
+    if (p.e1rm != null && (o.e1rm == null || p.e1rm > o.e1rm)) { o.e1rm = p.e1rm; const b = p.ex.sets.filter(x => x.done && isWork(x) && x.weight != null && x.reps).sort((x, y) => epley(y.weight!, y.reps!) - epley(x.weight!, x.reps!))[0]; o.e1rmFrom = b ? `${num(b.weight!)} × ${b.reps}` : undefined }
     if (p.max != null && (o.max == null || p.max > o.max)) o.max = p.max
   }
   return o

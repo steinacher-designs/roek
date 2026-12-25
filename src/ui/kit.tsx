@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Delete, Minus, Plus, X } from 'lucide-react'
-import { asks, back, closePad, pad, toasts, useStore, type Pad } from './store'
+import { asks, back, closePad, pad, toasts, useStore, type Pad, type Toast } from './store'
+import { calm, EASE, leave, useLeave } from './motion'
 import { clock, fromDisp, num, parseNum, toDisp, unitLabel } from '../lib/format'
 
 export function Header({ title, right, left, onBack }: { title?: ReactNode; right?: ReactNode; left?: ReactNode; onBack?: () => void }) {
@@ -50,11 +51,21 @@ export const NumRow = ({ sub, ...p }: NumProps & { sub?: ReactNode }) => <div cl
 
 export function Keypad() {
   const p = useStore(pad)
-  return p ? createPortal(<PadBody key={p.id} p={p} />, document.body) : null
+  return p ? createPortal(<PadShell p={p} />, document.body) : null
+}
+/** Bleibt beim Wechsel zwischen zwei Feldern stehen, nur der Inhalt wechselt */
+function PadShell({ p }: { p: Pad }) {
+  const ref = useLeave<HTMLDivElement>({ transform: 'translateY(100%)' }, 200, 79)
+  useEffect(() => {
+    const out = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!ref.current?.contains(t) && !t.closest('[data-pad]') && !t.closest('.num')) closePad() }
+    addEventListener('pointerdown', out, true); return () => { removeEventListener('pointerdown', out, true); document.documentElement.style.setProperty('--pad', '0px') }
+  }, [ref])
+  useEffect(() => { document.documentElement.style.setProperty('--pad', `${ref.current?.offsetHeight ?? 0}px`) }, [p.id, ref])
+  return <div className="pad" ref={ref} role="dialog" aria-label={p.label}><PadBody key={p.id} p={p} /></div>
 }
 function PadBody({ p }: { p: Pad }) {
   const fmt = (v: number | null) => (v == null ? '' : p.mode === 'clock' ? clock(v) : num(v, 2).replace(/\./g, ''))
-  const [s, setS] = useState(fmt(p.value)); const fresh = useRef(true); const ref = useRef<HTMLDivElement>(null)
+  const [s, setS] = useState(fmt(p.value)); const fresh = useRef(true)
   const push = (t: string) => { setS(t); p.onChange(p.mode === 'clock' ? clockVal(t) : parseNum(t)) }
   const clockVal = (t: string) => { const d = t.replace(/\D/g, ''); return d ? Number(d.slice(0, -4) || 0) * 3600 + Number(d.slice(-4, -2) || 0) * 60 + Number(d.slice(-2)) : null }
   const key = (k: string) => {
@@ -77,34 +88,38 @@ function PadBody({ p }: { p: Pad }) {
     }
     addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true)
   })
-  useEffect(() => {
-    const out = (e: PointerEvent) => { const t = e.target as HTMLElement; if (!ref.current?.contains(t) && !t.closest('[data-pad]') && !t.closest('.num')) closePad() }
-    addEventListener('pointerdown', out, true); document.documentElement.style.setProperty('--pad', `${ref.current?.offsetHeight ?? 0}px`)
-    return () => { removeEventListener('pointerdown', out, true); document.documentElement.style.setProperty('--pad', '0px') }
-  }, [])
   const K = ['1', '2', '3', '+', '4', '5', '6', '-', '7', '8', '9', 'del', ',', '0']
-  return <div className="pad" ref={ref} role="dialog" aria-label={p.label}>
+  return <>
     <div className="flex items-end justify-between px-2 pb-2"><div className="min-w-0"><div className="sub truncate">{p.label}</div>{p.hint && <div className="text-[13px] text-[var(--ink-3)]">{p.hint}</div>}</div><div className="mono text-[30px] leading-none font-medium pr-1" data-testid="pad-value">{s || <span className="dim">0</span>}{p.unit && <span className="font-sans text-[14px] text-[var(--ink-2)] ml-1.5">{p.unit}</span>}</div></div>
     {!!p.chips?.length && <div className="scroller !mx-0 !px-1 pb-2">{p.chips.map(c => <button key={c.label} className="chip press shrink-0" onClick={() => { if (c.run) c.run(); else { fresh.current = true; push(fmt(c.value!)) } }}>{c.label}</button>)}</div>}
     <div className="keys">{K.map(k => k === '+' || k === '-' ? <button key={k} className="alt" aria-label={k === '+' ? 'Erhöhen' : 'Verringern'} onClick={() => bump(k === '+' ? 1 : -1)}><span className="flex items-center gap-1">{k === '+' ? <Plus size={15} /> : <Minus size={15} />}{p.mode === 'clock' ? `${p.step ?? 1} s` : num(p.step ?? 1)}</span></button> : k === 'del' ? <button key={k} className="alt" aria-label="Ziffer löschen" onClick={() => key('del')}><Delete size={21} strokeWidth={1.6} /></button> : <button key={k} disabled={k === ',' && (p.mode === 'int' || p.mode === 'clock')} onClick={() => key(k)}>{k}</button>)}<button className="go col-span-2" onClick={next}>{p.nextLabel ?? 'Fertig'}</button></div>
-  </div>
+  </>
 }
 
 /* ---------- Bottom Sheet ---------- */
 export function Sheet({ title, sub, onClose, children, footer, over }: { title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean }) {
-  const el = useRef<HTMLDivElement>(null); const y0 = useRef<number | null>(null); const closing = useRef(false)
-  const close = useCallback(() => {
-    if (closing.current) return; closing.current = true; closePad()
-    const e = el.current; if (!e || matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
-    e.style.transition = 'transform .2s'; e.style.transform = 'translateY(105%)'; setTimeout(onClose, 190)
-  }, [onClose])
+  const el = useRef<HTMLDivElement>(null); const dim = useRef<HTMLDivElement>(null); const fn = useRef(onClose); fn.current = onClose
+  /* Ziehen: folgt dem Finger, schließt bei genug Weg oder Schwung und federt sonst zurück */
+  const g = useRef<{ y0: number; d: number; t: number; y: number; v: number } | null>(null)
+  const settle = () => { const e = el.current; if (!e) return; const from = e.style.transform; e.style.transform = ''; if (dim.current) { dim.current.style.opacity = ''; dim.current.style.transition = 'opacity .24s' } if (from && !calm()) e.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: EASE }) }
+  const close = () => { closePad(); fn.current(); setTimeout(() => { if (el.current?.style.transform) settle() }, 60) }
+  const grab = (y: number) => { const e = el.current; if (!e) return; const m = new DOMMatrix(getComputedStyle(e).transform).m42; e.style.animation = 'none'; e.style.transform = m > 1 ? `translateY(${m}px)` : ''; g.current = { y0: y - m, d: m, t: performance.now(), y, v: 0 } }
+  const drag = (y: number) => { const q = g.current; const e = el.current; if (!q || !e) return; const n = performance.now(); q.v = 0.6 * ((y - q.y) / Math.max(1, n - q.t)) + 0.4 * q.v; q.t = n; q.y = y; q.d = Math.max(0, y - q.y0); e.style.transform = `translateY(${q.d}px)`; if (dim.current) { dim.current.style.transition = 'none'; dim.current.style.opacity = String(Math.max(0, 1 - q.d / e.offsetHeight)) } }
+  const drop = () => { const q = g.current; g.current = null; if (!q) return; if (performance.now() - q.t > 90) q.v = 0; if (q.d > 110 || (q.v > 0.5 && q.d > 16)) close(); else settle() }
+  useLayoutEffect(() => { const e = el.current; const s = dim.current; return () => { leave(s, { opacity: 0 }, 240, over ? 69 : 59); leave(e, { transform: 'translateY(103%)' }, 260, over ? 70 : 60) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !pad.get()) close() }
-    addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; const f = document.activeElement as HTMLElement | null; el.current?.focus({ preventScroll: true })
+    addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; const f = document.activeElement as HTMLElement | null; const n = el.current; n?.focus({ preventScroll: true })
+    // Auch der Inhalt lässt sich nach unten ziehen, solange er ganz oben steht
+    const b = n?.querySelector<HTMLElement>('.body'); let a: { x: number; y: number } | null = null
+    const ts = (e: TouchEvent) => { const t = e.target as HTMLElement; a = e.touches.length === 1 && (b?.scrollTop ?? 1) <= 0 && !t.closest('input, textarea, select, .touch-none, [data-nodrag]') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null }
+    const tm = (e: TouchEvent) => { if (g.current && a) { if (e.cancelable) e.preventDefault(); return drag(e.touches[0].clientY) } if (!a) return; const dy = e.touches[0].clientY - a.y; const dx = Math.abs(e.touches[0].clientX - a.x); if (dy > 5 && dy > dx * 1.4 && b!.scrollTop <= 0 && e.cancelable) { e.preventDefault(); grab(e.touches[0].clientY) } else if (dy < -3 || dx > 8) a = null }
+    const te = () => { if (a && g.current) drop(); a = null }
+    b?.addEventListener('touchstart', ts, { passive: true }); b?.addEventListener('touchmove', tm, { passive: false }); b?.addEventListener('touchend', te); b?.addEventListener('touchcancel', te)
     return () => { removeEventListener('keydown', k); document.body.style.overflow = o; f?.focus?.({ preventScroll: true }) }
-  }, [close])
-  const move = { onPointerDown: (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; y0.current = e.clientY; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) }, onPointerMove: (e: React.PointerEvent) => { if (y0.current != null && el.current) el.current.style.transform = `translateY(${Math.max(0, e.clientY - y0.current)}px)` }, onPointerUp: (e: React.PointerEvent) => { if (y0.current == null) return; const d = e.clientY - y0.current; y0.current = null; if (d > 90) close(); else if (el.current) { el.current.style.transition = 'transform .2s'; el.current.style.transform = '' } } }
-  return createPortal(<><div className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''}`}>
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const move = { onPointerDown: (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); grab(e.clientY) }, onPointerMove: (e: React.PointerEvent) => drag(e.clientY), onPointerUp: drop, onPointerCancel: drop }
+  return createPortal(<><div ref={dim} className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''}`}>
     <div className="shrink-0 touch-none" {...move}><div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/20" /><div className="flex items-start gap-3 px-[18px] pt-3 pb-3"><div className="flex-1 min-w-0 pt-1.5"><div className="h2">{title}</div>{sub && <div className="sub mt-0.5">{sub}</div>}</div><IconBtn label="Schließen" onClick={close} className="bg-white/[.07] !w-9 !h-9 mt-1"><X size={17} strokeWidth={1.8} /></IconBtn></div></div>
     <div className="body">{children}{footer && <div className="sticky bottom-0 pt-4 -mb-1">{footer}</div>}<div style={{ height: 'var(--pad, 0px)' }} /></div>
   </div></>, document.body)
@@ -113,9 +128,10 @@ export function AskHost() {
   const a = useStore(asks); if (!a) return null
   return <Sheet over title={a.title} onClose={() => a.done(null)}><div className="sub text-[15px] -mt-1 mb-5">{a.text}</div><div className="grid gap-2">{a.actions.map(x => <Btn key={x.value} kind={x.kind ?? 'soft'} onClick={() => a.done(x.value)}>{x.label}</Btn>)}</div></Sheet>
 }
-export function ToastHost() {
-  const t = useStore(toasts); if (!t) return null
-  return <div className="toast" role="status" key={t.id}><span className="py-2">{t.text}</span>{t.undo && <button className="font-medium px-4 h-10 rounded-full bg-black/8 shrink-0" onClick={() => { void t.undo!(); toasts.set(null) }}>{t.label ?? 'Rückgängig'}</button>}</div>
+export function ToastHost() { const t = useStore(toasts); return t ? <ToastView key={t.id} t={t} /> : null }
+function ToastView({ t }: { t: Toast }) {
+  const ref = useLeave<HTMLDivElement>({ opacity: 0, transform: 'translateY(8px)' }, 170, 89)
+  return <div className="toast" role="status" ref={ref}><span className="py-2">{t.text}</span>{t.undo && <button className="font-medium px-4 h-10 rounded-full bg-black/8 shrink-0" onClick={() => { void t.undo!(); toasts.set(null) }}>{t.label ?? 'Rückgängig'}</button>}</div>
 }
 /** Auswahl aus einer Liste */
 export function PickRow<T extends string>({ label, value, options, set, sub }: { label: string; value: T; options: [T, string][]; set: (v: T) => void; sub?: ReactNode }) {
@@ -124,11 +140,12 @@ export function PickRow<T extends string>({ label, value, options, set, sub }: {
 }
 /** Wischgeste nach links gibt eine Aktion frei */
 export function Swipe({ children, onDelete, label = 'Löschen' }: { children: ReactNode; onDelete: () => void; label?: string }) {
-  const el = useRef<HTMLDivElement>(null); const s = useRef<{ x: number; y: number; on: boolean } | null>(null); const [dx, sdx] = useState(0)
-  return <div className="relative overflow-hidden"><button tabIndex={dx < 0 ? 0 : -1} aria-hidden={dx === 0} aria-label={label} className="absolute inset-y-0 right-0 w-[92px] text-[14px] text-[#e8b7a5] bg-[rgba(153,94,73,.34)]" style={{ visibility: dx < 0 ? 'visible' : 'hidden' }} onClick={() => { sdx(0); onDelete() }}>{label}</button>
+  const el = useRef<HTMLDivElement>(null); const box = useRef<HTMLDivElement>(null); const s = useRef<{ x: number; y: number; on: boolean } | null>(null); const [dx, sdx] = useState(0)
+  const out = () => { const b = box.current; if (!b || calm()) return onDelete(); void b.animate([{ height: `${b.offsetHeight}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 170, easing: EASE }).finished.then(onDelete, onDelete) }
+  return <div ref={box} className="relative overflow-hidden"><button tabIndex={dx < 0 ? 0 : -1} aria-hidden={dx === 0} aria-label={label} className="absolute inset-y-0 right-0 w-[92px] text-[14px] text-[#e8b7a5] bg-[rgba(153,94,73,.34)]" style={{ visibility: dx < 0 ? 'visible' : 'hidden' }} onClick={() => { sdx(0); out() }}>{label}</button>
     <div ref={el} style={{ transform: `translateX(${dx}px)`, transition: s.current?.on ? 'none' : 'transform .22s var(--ease)', touchAction: 'pan-y', background: dx ? 'rgba(38,42,36,.96)' : undefined }}
       onPointerDown={e => { s.current = { x: e.clientX - dx, y: e.clientY, on: false } }}
       onPointerMove={e => { const q = s.current; if (!q || !e.buttons) return; const d = e.clientX - q.x; if (!q.on && Math.abs(d - dx) > 9 && Math.abs(d - dx) > Math.abs(e.clientY - q.y) * 1.4) { q.on = true; el.current?.setPointerCapture(e.pointerId) } if (q.on) sdx(Math.min(0, Math.max(-170, d))) }}
-      onPointerUp={() => { const q = s.current; s.current = null; if (q?.on) { if (dx < -150) { sdx(0); onDelete() } else sdx(dx < -44 ? -92 : 0) } else if (dx) sdx(0) }} onPointerCancel={() => { s.current = null; sdx(0) }}
+      onPointerUp={() => { const q = s.current; s.current = null; if (q?.on) { if (dx < -150) { sdx(0); out() } else sdx(dx < -44 ? -92 : 0) } else if (dx) sdx(0) }} onPointerCancel={() => { s.current = null; sdx(0) }}
       onClickCapture={e => { if (dx) { e.stopPropagation(); e.preventDefault() } }}>{children}</div></div>
 }

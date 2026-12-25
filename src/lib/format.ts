@@ -56,6 +56,6 @@ export const dateShort = (d: number | string) => new Date(typeof d === 'string' 
 export const monthName = (d: Date) => d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
 export function ago(d: number | string): string {
   const n = diffDays(dayKey(), typeof d === 'string' ? d : dayKey(d))
-  return n === 0 ? 'heute' : n === 1 ? 'gestern' : n < 0 ? `in ${-n} ${n === -1 ? 'Tag' : 'Tagen'}` : n < 14 ? `vor ${n} Tagen` : n < 60 ? `vor ${Math.round(n / 7)} Wochen` : `vor ${Math.round(n / 30.4)} Monaten`
+  return n === 0 ? 'heute' : n === 1 ? 'gestern' : n === -1 ? 'morgen' : n < 0 ? `in ${-n} Tagen` : n < 14 ? `vor ${n} Tagen` : n < 60 ? `vor ${Math.round(n / 7)} Wochen` : `vor ${Math.round(n / 30.4)} Monaten`
 }
 export const plural = (n: number, one: string, many: string) => `${num(n, 0)} ${n === 1 ? one : many}`
