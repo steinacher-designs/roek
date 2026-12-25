@@ -206,7 +206,8 @@ export interface Location extends Row {
   steps: { barbell: number; dumbbell: number; machine: number }
   setup: Record<string, string>
 }
-export interface Media { id: string; blob: Blob; at: number }
+/** Bilder liegen als reine Bytes, weil Safari in manchen Fällen keine Blobs speichert. Ältere Einträge sind noch Blobs. */
+export interface Media { id: string; blob: Blob | ArrayBuffer; at: number }
 
 export interface ScanSet { type: SetType; weight: number | null; reps: number | null; pct: number | null; rest: number | null; unsure: string[]; raw?: string }
 export interface ScanExercise { name: string; exerciseId: string | null; sets: ScanSet[]; note: string; unsure: string[] }

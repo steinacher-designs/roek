@@ -107,3 +107,5 @@ export async function wipe() { await db.delete(); try { for (const k of Object.k
 /** Browser bitten, die Daten nicht automatisch zu verwerfen */
 export async function persistStorage(): Promise<boolean> { try { return (await navigator.storage?.persist?.()) ?? false } catch { return false } }
 export const patchSettings = (p: Partial<Settings>) => db.settings.update('main', p as never)
+/** Adresse zum Anzeigen, vom Aufrufer wieder freizugeben */
+export const mediaUrl = (m: Media) => URL.createObjectURL(new Blob([m.blob], { type: 'image/jpeg' }))

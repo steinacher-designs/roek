@@ -2,7 +2,7 @@ import { lazy, memo, Suspense, useEffect, useState } from 'react'
 import { ChartNoAxesColumn, CalendarDays, Dumbbell, House, UserRound, Play, Pause } from 'lucide-react'
 import { DataProvider, useData, checkAwards } from './lib/data'
 import { active, useActive } from './lib/active'
-import { db, seed, START } from './lib/db'
+import { db, mediaUrl, seed, START } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
 import { asset, go, route, useHour, useNow, usePadId, useStore } from './ui/store'
@@ -74,7 +74,7 @@ function LiveDock() {
 }
 function Backdrop() {
   const { settings: { appearance: a, intro } } = useData(); const [own, setOwn] = useState<string | null>(null)
-  useEffect(() => { if (a.bg !== 'custom') return setOwn(null); let u = ''; void db.media.get('background').then(m => { if (m) { u = URL.createObjectURL(m.blob); setOwn(u) } }); return () => { if (u) URL.revokeObjectURL(u) } }, [a.bg])
+  useEffect(() => { if (a.bg !== 'custom') return setOwn(null); let u = ''; void db.media.get('background').then(m => { if (m) { u = mediaUrl(m); setOwn(u) } }); return () => { if (u) URL.revokeObjectURL(u) } }, [a.bg])
   useEffect(() => { const s = document.documentElement.style; s.setProperty('--bg-bright', String(a.brightness / 100)); s.setProperty('--bg-blur', `${a.blur}px`); s.setProperty('--bg-sat', String(a.sat / 100)); s.setProperty('--glass-a', String(a.glass / 100)); s.setProperty('--accent', a.accent) }, [a])
   const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : asset(`bg/${a.bg}.webp`)
   // Für die Startanimation: winzige Fassung des Hintergrunds. Vergrößert wirkt sie von selbst weichgezeichnet und kostet beim Start nichts.

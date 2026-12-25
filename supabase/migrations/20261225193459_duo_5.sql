@@ -1,0 +1,2 @@
+-- Löschen ohne Bedingung lehnt der Server ab
+create or replace function public.push_take() returns jsonb language sql security definer set search_path = '' as $$ with x as (delete from soc.notices where id > 0 returning user_id, body, url, at) select coalesce(jsonb_agg(jsonb_build_object('body', x.body, 'url', x.url, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth)), '[]') from x join soc.push_subs s using (user_id) where x.at > now() - interval '1 hour' $$;

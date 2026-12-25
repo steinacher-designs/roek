@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
 
@@ -8,7 +8,7 @@ let pg: PGlite
 export const STUB = `create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users (id uuid primary key);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid', true), '')::uuid $$; grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to anon, authenticated;
   create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]); create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text, metadata jsonb); alter table storage.objects enable row level security; grant usage on schema storage to authenticated; grant select, insert, delete on storage.objects to authenticated;`
-beforeAll(async () => { pg = new PGlite(); await pg.exec(STUB); for (const f of ['20261225112327_roek', '20261225112348_verbindungen', '20261225200000_duo']) await pg.exec(readFileSync(`supabase/migrations/${f}.sql`, 'utf8')) })
+beforeAll(async () => { pg = new PGlite(); await pg.exec(STUB); for (const f of readdirSync('supabase/migrations').sort()) await pg.exec(readFileSync(`supabase/migrations/${f}`, 'utf8')) })
 const as = async <R>(uid: string | null, sql: string, p: unknown[] = []): Promise<R[]> => pg.transaction(async tx => { await tx.query(`select set_config('app.uid', $1, true)`, [uid ?? '']); await tx.exec(`set local role ${uid ? 'authenticated' : 'anon'}`); return (await tx.query<R>(sql, p)).rows }) as Promise<R[]>
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const rpc = async (uid: string, fn: string, a: Record<string, unknown> = {}): Promise<any> => { const k = Object.keys(a); return (await as<{ r: any }>(uid, `select public.${fn}(${k.map((x, i) => `${x} => $${i + 1}`).join(', ')}) as r`, k.map(x => (a[x] && typeof a[x] === 'object' ? JSON.stringify(a[x]) : a[x]))))[0].r }

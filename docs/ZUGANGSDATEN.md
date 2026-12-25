@@ -23,7 +23,17 @@ Warum keine Bestätigungsmail: Der kostenlose Maildienst von Supabase stellt nur
 
 Empfohlen, je eine Minute:
 - **Passwort vergessen einschalten:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration>, bei **Site URL** `https://steinacher-designs.github.io/roek/` eintragen und speichern. Ohne diesen Schritt führt der Link in der Mail ins Leere. Die Mail kommt nur an, wenn dein RØK-Konto dieselbe Adresse hat wie dein Supabase-Zugang. Für andere Adressen braucht es einen eigenen Mailversand (SMTP).
-- **Fremde Konten sperren:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>, nach deiner eigenen Registrierung **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
+- **Fremde Konten sperren:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>, nach deiner Registrierung **und der deiner Duo- oder Battle-Partner** **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
+
+### DUO, BATTLE und FOR YOU.
+Am Server ist nichts mehr zu tun. So verbindet ihr euch:
+1. Beide legen in RØK ein Konto an, siehe oben.
+2. Beide schalten unter **Profil → Erweiterungen** ein, was sie nutzen möchten.
+3. Eine Person tippt auf der Startseite oben auf das Symbol, dann **Person einladen**, und schickt den Code.
+4. Die andere Person trägt den Code ein. Am iPhone in der installierten App, nicht in Safari.
+5. Die erste Person bestätigt. Beide wählen, was die andere sehen darf.
+
+Hinweise auf dem Sperrbildschirm sind freiwillig. Am iPhone gehen sie nur, wenn RØK auf dem Home-Bildschirm liegt.
 
 ### Eigener Server an anderer Stelle
 Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein neues Projekt dort beide Werte tauschen, `APP_URL` als Secret setzen und die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` in GitHub anlegen. **Actions → Backend einrichten** erledigt den Rest.

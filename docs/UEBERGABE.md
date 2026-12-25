@@ -1,3 +1,45 @@
+# RØK 2.3: DUO, BATTLE und FOR YOU.
+
+Stand: 25. Dezember 2026. Frühere Fassungen stehen darunter.
+
+## Was neu ist
+| Punkt | Umsetzung |
+|---|---|
+| Erweiterungen | Profil → Erweiterungen. Alles ist am Anfang aus. Ausgeschaltet sieht RØK aus wie vorher |
+| RØK DUO | Einladung per Code, QR-Code oder Link, beide bestätigen. Gemeinsames Training live mit eigenen Gewichten, auf Wunsch abwechselnd. Gemeinsame Ziele, Rückblick für Monat und Jahr |
+| RØK BATTLE | auch ohne Duo. 7, 14, 30 oder eigene Tage, fünf Kategorien, Einsatz ohne Geld, Ergebnis, Revanche, Archiv |
+| FOR YOU. | Text, Foto, Sprache, Video, Gutschein. Als Überraschung oder versiegelt, Bedingung kann verborgen bleiben |
+| Fortschrittsfotos | freiwillig, unter Erweiterungen. Nur auf dem Gerät |
+| Leichte Woche | Vorschlag auf der Startseite, wenn mehrere Übungen nach vier durchgehenden Wochen stehen |
+| Vorlage teilen | als Link, ohne Gewichte und Notizen. Einfügen unter Training → Geteilte Vorlage einfügen |
+
+## Faire Wertung im BATTLE
+Jede Kategorie ergibt 0 bis 100 Punkte, am Ende zählt der Schnitt. Verglichen wird jede Person mit sich selbst. Mehr Einheiten als im eigenen Plan bringen nichts, Ruhetage kosten nichts. Die Ausgangswerte werden beim Start eingefroren, die Regeln sind danach nicht mehr änderbar.
+
+## Sicherheit
+- Der Server prüft die Bedingungen. Vorher schickt er weder Inhalt noch Datei an die Empfängerin, eine Überraschung erwähnt er gar nicht.
+- Freigaben für Anzahl, Gewicht, Rekorde und Live-Gewichte sind einzeln schaltbar und am Anfang aus. Körpergewicht, Fortschrittsfotos und Gesundheitswerte werden nie geteilt.
+- Trennen, Blockieren und „Alles Gemeinsame löschen“ sind jederzeit möglich.
+- Der Server vertraut den Trainings, die eine Person einträgt. Wer absichtlich falsche Gewichte einträgt, schaltet damit auch Nachrichten frei.
+
+## Geprüft
+- 158 automatische Tests, 8 Tests der Serverfunktionen.
+- Zwei getrennte Geräte in Chromium und WebKit mit nachgebautem Server: Verbinden, Live-Training samt Netzausfall, Nachrichten, Battle bis zum Ergebnis, Gutschein, Revanche, Trennen.
+- **Auf dem echten Server** mit drei Testkonten (zwei Personen und eine fremde): Verbinden, Zugriffsrechte, versiegelter Text und Foto vorher gesperrt und nachher lesbar, Live-Stand, Ziel, laufendes Battle, Blockieren, Löschen. Danach alles entfernt.
+
+## Nicht geprüft
+- Echte iPhones, dort besonders Kamera, Mikrofon, Video und Hinweise auf dem Sperrbildschirm.
+- Hinweise auf einem echten Gerät. Der Versand läuft, angekommen ist noch keiner.
+- Das Ende eines Battles auf dem echten Server, weil dafür echte Tage vergehen müssen. Mit nachgebautem Server ist es geprüft.
+
+## Grenzen
+- Nachrichten gehen auf, wenn die App geöffnet ist und abgleicht, auch bei einem Datum.
+- Ein Video darf 30 MB haben, jede Person hat 200 MB, der Gratis-Tarif insgesamt 1 GB.
+- Fortschrittsfotos stehen nicht in der Sicherung.
+- Links öffnen am iPhone Safari und nicht die installierte App. Dort deshalb den Code eintippen oder den Link einfügen.
+
+---
+
 # RØK 2.2: Funktionen und Fehlerbehebungen
 
 Stand: 25. Dezember 2026. Die Fassung davor steht darunter.
