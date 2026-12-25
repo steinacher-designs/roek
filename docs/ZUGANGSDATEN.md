@@ -1,113 +1,93 @@
 # Zugangsdaten Schritt für Schritt
 
-Für Krafttraining, Plan, Analyse, Auszeichnungen, Dateiimport und den Scanner auf dem Gerät brauchst du **nichts** davon. Jeder Abschnitt ist freiwillig. Garmin und Strava setzen Abschnitt 1 voraus.
+Für Krafttraining, Warm-up, Plan, Analyse, Rückblicke, Dateiimport, Apple-Export und den Scanner auf dem Gerät brauchst du **nichts** davon. Garmin und Strava setzen Abschnitt 1 voraus. Alles geht im Browser.
 
 | Dienst | Wofür | Kosten | Was du brauchst |
 |---|---|---|---|
-| GitHub Pages | App ins Netz stellen | kostenlos bei öffentlichem Repository | GitHub-Konto |
-| Supabase | Sicherung, Abgleich, Backend für Garmin und Strava | kostenloser Tarif reicht | Projekt-Adresse, Publishable Key |
-| Garmin Personal API | Aktivitäten direkt von der Uhr | nach aktuellen Berichten kostenlos, Garmin nennt auf der Seite keinen Preis | persönlicher API-Schlüssel |
-| Strava | nur falls du nicht mit Garmin aufzeichnest | Strava-Abo nötig | Client-ID, Client-Secret |
-| Bilderkennung | genauere Handschrifterkennung | pro Seite | API-Schlüssel |
+| Server | Sicherung, Abgleich, Garmin und Strava | kostenloser Tarif | ist eingerichtet, nur ein Konto in der App |
+| Garmin | Aktivitäten, Schlaf, HRV, Ruhepuls, Schritte direkt von der Uhr | nach aktuellen Berichten kostenlos | persönlicher Schlüssel |
+| Strava | neue Aktivitäten von selbst, Krafttrainings senden | Strava-Abo nötig | Client-ID, Client-Secret |
+| Apple Health | heute über den Export, später über eine iPhone-App | kostenlos, iPhone-App 99 USD im Jahr | siehe [APPLE-HEALTH.md](APPLE-HEALTH.md) |
 
-**Empfehlung für Garmin-Nutzer:** Abschnitte 1 und 2 genügen. Der Umweg über Strava ist nicht nötig.
+**Du hast eine Garmin-Uhr? Dann nimm Garmin direkt.** Es kostet nichts extra, die Daten bleiben dauerhaft in RØK und dürfen in geteilte Rückblicke. Bei Strava ist beides nicht erlaubt (siehe unten). Beide gleichzeitig geht auch, Doppeltes erkennt RØK.
 
 ---
 
-## 1. Supabase
+## 1. Server und Konto
 
-### Projekt anlegen
-1. Auf <https://supabase.com> anmelden, **New project** wählen, Region in Europa nehmen (zum Beispiel Frankfurt).
-2. Das Datenbankpasswort im Passwortmanager ablegen.
-3. Die **Project ID** notieren: der erste Teil der Adresse `https://PROJECT-ID.supabase.co`.
+Der Server ist fertig eingerichtet: Supabase-Projekt **roek** in Frankfurt, kostenloser Tarif, Datenbank und Funktionen laufen. Die App kennt ihn schon.
 
-### Datenbank und Funktionen installieren
-Im Projektordner im Terminal (Node 22 nötig):
+Du musst nur ein Konto anlegen:
+1. In RØK **Profil → Verbindungen → Anmelden → Neues Konto**.
+2. Auf den Link in der Mail tippen. Zeigt der Browser danach einen Fehler, macht das nichts, die Bestätigung hat trotzdem geklappt.
+3. Zurück in RØK anmelden.
 
-```bash
-npx supabase login
-npx supabase link --project-ref PROJECT-ID
-npx supabase db push
-cp supabase/.env.example supabase/.env
-```
+Empfohlen, je eine Minute:
+- <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration>: bei **Site URL** `https://steinacher-designs.github.io/roek/` eintragen. Dann führt der Link in der Mail zurück in die App.
+- <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>: nach deiner eigenen Anmeldung **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
 
-`supabase/.env` öffnen und ausfüllen:
-- `APP_URL`: Adresse deiner App, etwa `https://dein-name.github.io/roek/`
-- `TOKEN_KEY`: Ausgabe von `openssl rand -hex 32`
-
-```bash
-npx supabase secrets set --env-file supabase/.env
-npx supabase functions deploy
-```
-
-Ohne Terminal: Den Inhalt von `supabase/migrations/20261224000000_roek.sql` im **SQL Editor** ausführen. Das reicht für Sicherung und Abgleich. Die Funktionen brauchen das Terminal.
-
-### Anmeldung einstellen
-Unter **Authentication → URL Configuration** bei **Site URL** deine App-Adresse eintragen, damit der Link in der Bestätigungsmail stimmt.
-
-### In der App hinterlegen
-1. **Project Settings → API Keys** öffnen, den **Publishable Key** (`sb_publishable_…`) kopieren.
-2. In RØK: **Profil → Verbindungen → Cloud einrichten**. Adresse und Schlüssel einsetzen.
-3. **Anmelden → Neues Konto**, Mail bestätigen, anmelden. Der erste Abgleich startet von selbst.
-4. Danach in Supabase unter **Authentication → Sign In / Providers** neue Registrierungen abschalten. So kann sich niemand sonst in deinem Projekt anmelden.
+### Eigener Server an anderer Stelle
+Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein neues Projekt dort beide Werte tauschen, `APP_URL` als Secret setzen und die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` in GitHub anlegen. **Actions → Backend einrichten** erledigt den Rest.
 
 Der **Secret Key** gehört niemals in die App. RØK lehnt ihn ab.
 
-Gut zu wissen: Supabase kann kostenlose Projekte nach längerer Inaktivität pausieren. Deine Daten auf dem Gerät betrifft das nicht. Im Dashboard lässt sich das Projekt wieder starten.
+Gut zu wissen: Supabase kann kostenlose Projekte nach längerer Inaktivität pausieren. Deine Daten auf dem Gerät betrifft das nicht.
 
 ---
 
 ## 2. Garmin
 
-Garmin bietet seit Oktober 2026 einen offiziellen persönlichen Zugang für die eigenen Daten. Eine Freigabe als Entwickler ist dafür nicht nötig.
+Garmin bietet einen offiziellen persönlichen Zugang für die eigenen Daten.
 
 1. <https://connect.garmin.com/app/settings/personalApiToken> im Browser öffnen und anmelden.
 2. **Create Key**, Bedingungen lesen und annehmen, Laufzeit wählen (30 Tage bis ein Jahr).
 3. Den Schlüssel kopieren. Er wird nur einmal angezeigt.
-4. In RØK: **Profil → Verbindungen → Garmin verbinden**, einsetzen, **Verbinden**.
+4. In RØK **Profil → Verbindungen → Garmin Connect → verbinden**, einsetzen, **Verbinden**.
 
-Der Schlüssel geht direkt an deine Funktion `garmin` und wird dort mit `TOKEN_KEY` verschlüsselt gespeichert. Danach gleicht RØK beim Öffnen ab, höchstens alle 15 Minuten. Läuft der Schlüssel ab, meldet die App das, und du hinterlegst einen neuen.
+Der Schlüssel liegt danach verschlüsselt in deinem Supabase-Projekt. RØK gleicht beim Öffnen ab, höchstens alle 15 Minuten. Läuft der Schlüssel ab, meldet die App das.
 
-Garmin erlaubt diesen Zugang nur für persönliche, nicht kommerzielle Nutzung der eigenen Daten.
+Dieser Zugang ist nur für private Nutzung und nur zum Lesen. **Geplante Trainings auf die Uhr schicken geht damit nicht.** Das erlaubt Garmin nur über die Training API im Partnerprogramm.
 
 ### Garmin-Partnerprogramm (nur wenn du RØK für andere betreibst)
 Die Funktion `garmin-partner` ist für die Activity API mit OAuth 2.0 und Push vorbereitet. Aktiv wird sie nach Garmins Freigabe:
 1. Zugang beantragen: <https://developer.garmin.com/gc-developer-program/overview/>
 2. `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET` und ein selbst gewähltes `GARMIN_PUSH_SECRET` als Secrets setzen.
-3. Im Garmin-Portal als Redirect-URL `https://PROJECT-ID.supabase.co/functions/v1/garmin-partner` und als Push-Adresse für Activities und Deregistrations dieselbe Adresse mit `?push=DEIN_PUSH_SECRET` eintragen.
+3. Im Garmin-Portal als Redirect-URL `https://enbefixlrmccsfiikbth.supabase.co/functions/v1/garmin-partner` und als Push-Adresse für Activities und Deregistrations dieselbe Adresse mit `?push=DEIN_PUSH_SECRET` eintragen.
 
 ---
 
-## 3. Strava (nur ohne Garmin sinnvoll)
+## 3. Strava
 
-Seit Juni 2026 verlangt Strava für eigene API-Zugänge im Standard Tier ein aktives Strava-Abo.
+Seit Juni 2026 verlangt Strava für eigene Zugänge ein aktives Strava-Abo.
 
-1. <https://www.strava.com/settings/api> öffnen und eine Anwendung anlegen.
-2. **Authorization Callback Domain**: `PROJECT-ID.supabase.co` (ohne https, ohne Pfad).
-3. In `supabase/.env` `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` eintragen, dann:
-   ```bash
-   npx supabase secrets set --env-file supabase/.env
-   ```
-4. In RØK: **Verbindungen → Strava verbinden**. Das Häkchen für Aktivitäten gesetzt lassen.
+1. <https://www.strava.com/settings/api> öffnen und eine Anwendung anlegen. Name: `RØK`, Website: `https://steinacher-designs.github.io/roek/`.
+2. **Authorization Callback Domain**: `enbefixlrmccsfiikbth.supabase.co` (ohne https, ohne Pfad).
+3. <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/functions/secrets> öffnen und zwei Werte anlegen: `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET`. Beide zeigt dir Strava auf der Seite aus Schritt 1.
+4. In RØK **Verbindungen → Strava → verbinden**. Die Häkchen gesetzt lassen.
 
-Ab 4. Januar 2027 stellt Strava die API-Adresse um. Dann in `supabase/.env` die Zeile `STRAVA_API_URL=https://api-v3.strava.com` aktivieren und den Befehl aus Schritt 3 wiederholen.
+Danach meldet Strava jede neue Aktivität über einen Webhook an dein Backend. RØK holt sie beim nächsten Öffnen. Im Hintergrund kann eine Web-App nichts abholen, wenn sie geschlossen ist. Den Umzug von Strava auf eine neue Adresse ab 4. Jänner 2027 macht das Backend von selbst mit.
+
+### Was Strava vorschreibt und wie RØK das umsetzt
+Grundlage: [API Agreement](https://www.strava.com/legal/api) und [API Policy](https://www.strava.com/legal/api_policy), Stand 1. Juni 2026.
+- **Höchstens sieben Tage speichern:** RØK lädt Strava-Daten vorher neu. Warst du länger nicht online, verschwinden sie und kommen beim nächsten Abgleich zurück.
+- **Nur für dich sichtbar:** In geteilten Bildern und Videos fehlen Strava-Einheiten.
+- **Nicht weiter speichern:** Sie kommen nicht in Cloud, Sicherung oder Tabellen und zählen nicht für Auszeichnungen.
+- **Löschen:** Beim Trennen oder wenn du den Zugriff bei Strava entziehst, entfernt RØK alles von Strava.
+- **Keine KI-Dienste:** RØK rechnet alles auf dem Gerät und gibt Strava-Daten an niemanden weiter.
+- **Offener Punkt:** Abschnitt 5.4 verbietet, Strava-Daten mit „other customer data“ zu kombinieren. Ob deine eigene Wochensumme in deiner eigenen App darunterfällt, ist nicht eindeutig. Wer sicher gehen will, nutzt Garmin direkt.
 
 ---
 
 ## 4. Trainingsbuch-Scanner
 
-| Erkennung | Einrichtung | Eignung |
+Braucht keine Zugangsdaten. Die Erkennung läuft vollständig auf dem Gerät, Bilder werden nie übertragen.
+
+| Erkennung | Beim ersten Mal | Eignung |
 |---|---|---|
-| Gedruckte Seiten | keine | Tabellen und Computerschrift. Dateien liegen in der App |
-| Handschrift, lokal | keine, beim ersten Mal rund 65 MB Download | Klare Handschrift. Pro Zeile etwa eine bis mehrere Sekunden |
-| Handschrift, Cloud | eigener Schlüssel | Schwierige Seiten, Tabellen, Abkürzungen |
+| Gedruckte Seiten | nichts, die Dateien liegen in der App | Tabellen und Druckschrift |
+| Handschrift | rund 65 MB laden, danach offline | klare Handschrift, pro Zeile eine bis mehrere Sekunden |
 
-Für die Cloud-Erkennung:
-1. Auf <https://example.com> einen API-Schlüssel anlegen und ein Ausgabenlimit setzen.
-2. In `supabase/.env` `SCAN_API_KEY` eintragen und die Secrets erneut hochladen.
-3. In RØK beim Scannen **Handschrift, Cloud** wählen. Vor der ersten Übertragung fragt die App nach deiner Zustimmung.
-
-`SCAN_PAGES_PER_DAY` begrenzt die Seiten pro Tag, Standard sind 30.
+Alle erkannten Werte prüfst und korrigierst du vor dem Übernehmen von Hand.
 
 ---
 
@@ -115,8 +95,7 @@ Für die Cloud-Erkennung:
 
 | Meldung | Lösung |
 |---|---|
-| Die Funktion „…“ ist noch nicht installiert | `npx supabase functions deploy` ausführen |
-| Die Datenbank ist noch nicht eingerichtet | `npx supabase db push` ausführen |
-| Im Backend fehlt das Secret … | Wert in `supabase/.env` ergänzen und hochladen |
+| Diese Verbindung ist gerade nicht verfügbar | **Actions → Backend einrichten** noch einmal starten |
+| Der Abgleich ist gerade nicht verfügbar | **Actions → Backend einrichten** noch einmal starten |
 | Keine Verbindung | `APP_URL` muss zur Adresse passen, unter der du die App öffnest |
 | Strava: Anfrage abgelaufen | Erneut verbinden, der Vorgang gilt zehn Minuten |

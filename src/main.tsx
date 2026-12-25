@@ -13,3 +13,5 @@ async function boot() {
 void boot()
 // Updates nie ungefragt laden: eine laufende Einheit soll nicht unterbrochen werden
 if (!DEMO && 'serviceWorker' in navigator && location.protocol.startsWith('http')) { const update = registerSW({ onNeedRefresh: () => toasts.set({ id: -1, text: 'Eine neue Version ist da', label: 'Laden', undo: () => update(true) }) }) }
+// Texterkennung in Ruhe nachladen, sobald die App steht
+if (!DEMO && import.meta.env.PROD) setTimeout(() => { if (navigator.onLine && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void import('./lib/scan/ocr').then(o => o.keepOffline()).catch(() => {}) }, 8000)

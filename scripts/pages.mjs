@@ -8,8 +8,8 @@ const site = owner ? `https://${owner.toLowerCase()}.github.io/${repo}/` : ''
 const card = (title, text, url) => site ? `<meta property="og:type" content="website" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${text}" /><meta property="og:url" content="${url}" /><meta property="og:image" content="${site}icons/icon-512.png" />` : ''
 const edit = (f, title, text, url, demo) => {
   let h = readFileSync(f, 'utf8')
-  if (demo) h = h.replace(/\s*<link[^>]*(apple-touch-startup-image|rel="manifest")[^>]*>/g, '').replace('<title>RØK</title>', '<title>RØK Demo</title>')
+  if (demo) h = h.replace(/\s*<link[^>]*(apple-touch-startup-image|rel="manifest")[^>]*>/g, '')
   h = h.replace(/<title>.*?<\/title>/, m => m + card(title, text, url)); writeFileSync(f, h)
 }
-edit('dist/demo/index.html', 'RØK Demo', 'Trainingsbuch für Kraft und Ausdauer, zum Ausprobieren mit Beispieldaten.', `${site}demo/`, true)
+edit('dist/demo/index.html', 'RØK', 'Trainingsbuch für Kraft und Ausdauer.', `${site}demo/`, true)
 if (!existsSync('dist/index.html')) throw new Error('dist fehlt')

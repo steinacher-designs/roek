@@ -6,7 +6,6 @@ import { hm, kg, num, dayKey } from '../lib/format'
 import { Header, Page, Row, Rows, Section } from '../ui/kit'
 import { go } from '../ui/store'
 import { Mark, Wordmark } from '../ui/brand'
-import { cloudConfig } from '../lib/cloud'
 import { BGS } from './SettingsView'
 
 const I = { size: 18, strokeWidth: 1.6 }
@@ -18,6 +17,6 @@ export default function Profil() {
     <Rows><Row icon={<Ruler {...I} />} label="Körperwerte" onClick={() => go('/analyse/koerper')} /><Row icon={<Award {...I} />} label="Auszeichnungen und Ziele" onClick={() => go('/auszeichnungen')} /></Rows>
     <Section title="Training"><Rows><Row icon={<SlidersHorizontal {...I} />} label="Sätze, Pausen und Gewichte" onClick={() => go('/einstellungen/training')} /><Row icon={<Thermometer {...I} />} label="Aufwärm- und Prozentvorlagen" onClick={() => go('/einstellungen/aufwaermen')} /><Row icon={<MapPin {...I} />} label="Trainingsorte und Scheiben" value={d.location?.name} chevron onClick={() => go('/einstellungen/orte')} /><Row icon={<Plane {...I} />} label="Trainingspausen" value={br ? 'geplant' : undefined} chevron onClick={() => go('/einstellungen/pausen')} /><Row icon={<Dumbbell {...I} />} label="Übungsbibliothek" onClick={() => go('/training/uebungen')} /></Rows></Section>
     <Section title="App"><Rows><Row icon={<Palette {...I} />} label="Darstellung" value={BGS.find(b => b[0] === s.appearance.bg)?.[1]} chevron onClick={() => go('/einstellungen/design')} /><Row icon={<LayoutList {...I} />} label="Startseite anpassen" onClick={() => go('/einstellungen/start')} /><Row icon={<Bell {...I} />} label="Hinweise und Erinnerungen" onClick={() => go('/einstellungen/hinweise')} /></Rows></Section>
-    <Section title="Daten"><Rows><Row icon={<Cloud {...I} />} label="Verbindungen" sub="Garmin, Strava, Cloud, Scanner, Dateien" value={cloudConfig(s) ? 'eingerichtet' : undefined} chevron onClick={() => go('/verbindungen')} /><Row icon={<Database {...I} />} label="Sichern, Export und Löschen" onClick={() => go('/einstellungen/daten')} /></Rows></Section>
-    <div className="mt-12 grid justify-items-center gap-3 opacity-55"><Wordmark height={15} /><p className="text-[12.5px]">Version {__APP_VERSION__}{Number.isFinite(first) ? `, dabei seit ${new Date(first).getFullYear()}` : ''}</p></div></Page>
+    <Section title="Daten"><Rows><Row icon={<Cloud {...I} />} label="Verbindungen" sub="Strava, Garmin, Apple Health, Scanner" chevron onClick={() => go('/verbindungen')} /><Row icon={<Database {...I} />} label="Sichern, Export und Löschen" onClick={() => go('/einstellungen/daten')} /></Rows></Section>
+    <div className="mt-12 grid justify-items-center gap-3 opacity-55"><Wordmark height={15} /><p className="text-[12.5px] text-center">STEINACHER DESIGNS<br />Version {__APP_VERSION__}{Number.isFinite(first) ? `, dabei seit ${new Date(first).getFullYear()}` : ''}</p></div></Page>
 }

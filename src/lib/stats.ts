@@ -2,6 +2,8 @@ import type { Activity, Break, PlanEntry, Session, SessionExercise, Settings, Te
 import { elapsed, epley, isWork, r2, sessionStats, setVolume, type Maxes } from './calc'
 import { addDays, dayKey, weekStart } from './format'
 
+/** Eigenständige Mobility- und Stretching-Einheiten zählen als Einheit, nicht als Ausdauer */
+export const MOBILITY = 'Mobility'
 export const doneSessions = (all: Session[]) => all.filter(s => s.status === 'done')
 
 /* ---------- Übungen ---------- */
@@ -85,7 +87,7 @@ export function comparable(s: Session, sessions: Session[]): Session | undefined
 }
 /** Voraussichtliche Dauer in Sekunden: Median der letzten fünf vergleichbaren Einheiten, sonst Schätzung */
 export function expectedDuration(t: Template, sessions: Session[], activities: Activity[], st: Pick<Settings, 'rest'>): { sec: number; measured: boolean } {
-  const past = [...doneSessions(sessions).filter(s => s.templateId === t.id).map(s => ({ at: s.startedAt, d: s.duration })), ...activities.filter(a => a.templateId === t.id).map(a => ({ at: a.startedAt, d: a.duration }))]
+  const past = [...doneSessions(sessions).filter(s => s.templateId === t.id && !s.shortened).map(s => ({ at: s.startedAt, d: s.duration - (s.warm?.sec ?? 0) - (s.cool?.sec ?? 0) })), ...activities.filter(a => a.templateId === t.id).map(a => ({ at: a.startedAt, d: a.duration }))]
     .filter(x => x.d > 300).sort((a, b) => b.at - a.at).slice(0, 5).map(x => x.d).sort((a, b) => a - b)
   if (past.length) return { sec: past[Math.floor(past.length / 2)], measured: true }
   if (t.sport !== 'strength') {
@@ -103,7 +105,7 @@ export function summarize(sessions: Session[], activities: Activity[], from: str
   const sum = (l: Activity[], f: (x: Activity) => number | null | undefined) => l.reduce((n, x) => n + (f(x) ?? 0), 0)
   const et = sum(a, x => x.duration)
   return {
-    strength: s.length, endurance: a.length, total: s.length + a.length, time: s.reduce((n, x) => n + x.duration, 0) + et, enduranceTime: et,
+    strength: s.length, endurance: a.filter(x => x.kind !== MOBILITY).length, total: s.length + a.length, time: s.reduce((n, x) => n + x.duration, 0) + et, enduranceTime: sum(a.filter(x => x.kind !== MOBILITY), x => x.duration),
     km: sum(a, x => x.distance) / 1000, runKm: sum(a.filter(x => x.sport === 'run'), x => x.distance) / 1000, rideKm: sum(a.filter(x => x.sport === 'ride'), x => x.distance) / 1000,
     elevation: sum(a, x => x.elevation), volume: s.reduce((n, x) => n + sessionStats(x, bwVolume).workVolume, 0),
   }

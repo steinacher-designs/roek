@@ -1,4 +1,4 @@
-import { db, SCHEMA, SYNC_TABLES, asRemote } from './db'
+import { db, SCHEMA, SYNC_TABLES, asRemote, restricted } from './db'
 import type { Session, WSet, SetType } from './types'
 import { dayKey, parseNum, uid } from './format'
 import { matchExercise } from './notation'
@@ -9,7 +9,7 @@ export const MIGRATIONS: Record<number, (b: Backup) => Backup> = {}
 
 export async function makeBackup(): Promise<Backup> {
   const tables: Backup['tables'] = {}
-  for (const t of SYNC_TABLES) tables[t] = await db.table(t).toArray()
+  for (const t of SYNC_TABLES) tables[t] = (await db.table(t).toArray()).filter(r => !restricted(t, r))
   return { app: 'roek', schema: SCHEMA, createdAt: new Date().toISOString(), tables }
 }
 export function readBackup(text: string): Backup {
@@ -40,7 +40,7 @@ export const toCsv = (head: string[], rows: unknown[][]) => '\ufeff' + [head, ..
 export const SET_HEAD = ['Datum', 'Training', 'Übung', 'Satz', 'Satztyp', 'Gewicht kg', 'Wiederholungen', 'Zeit s', 'Distanz m', 'Prozent', 'Bezugsgewicht kg', 'Pause s', 'Zeitstempel', 'Notiz']
 export const setsCsv = (sessions: Session[]) => toCsv(SET_HEAD, sessions.filter(s => s.status === 'done').sort((a, b) => a.startedAt - b.startedAt).flatMap(s => s.exercises.flatMap(e => e.sets.filter(x => x.done).map((x, i) => [dayKey(s.startedAt), s.name, e.name, i + 1, x.type, x.weight, x.reps, x.time, x.dist, x.pct, x.ref, x.restActual, x.doneAt ? new Date(x.doneAt).toISOString() : '', x.note]))))
 export async function activitiesCsv() {
-  const a = await db.activities.orderBy('startedAt').toArray()
+  const a = (await db.activities.orderBy('startedAt').toArray()).filter(x => !restricted('activities', x))
   return toCsv(['Datum', 'Sportart', 'Name', 'Distanz m', 'Dauer s', 'Bewegungszeit s', 'Ø Geschwindigkeit m/s', 'Max. Geschwindigkeit m/s', 'Ø Herzfrequenz', 'Max. Herzfrequenz', 'Höhenmeter', 'Watt', 'Frequenz', 'Kalorien', 'Quelle', 'Notiz'], a.map(x => [x.day, x.sport, x.name, x.distance, x.duration, x.moving, x.avgSpeed, x.maxSpeed, x.avgHr, x.maxHr, x.elevation, x.watts, x.cadence, x.kcal, x.source, x.notes]))
 }
 export async function bodyCsv() { return toCsv(['Datum', 'Messwert', 'Wert'], (await db.body.orderBy('date').toArray()).map(b => [b.date, b.key === 'weight' ? 'Körpergewicht' : b.key, b.value])) }
@@ -80,7 +80,6 @@ export async function importSetsCsv(text: string): Promise<{ added: number; skip
   return { added: add.length, skipped: groups.size - add.length, unknown: [...unknown] }
 }
 export function download(name: string, data: string | Blob, type = 'application/octet-stream') {
-  if (import.meta.env.VITE_DEMO === '1') return void import('../ui/store').then(m => m.toast('Dateien speichern geht erst in der installierten App'))
   const b = typeof data === 'string' ? new Blob([data], { type }) : data
   const file = new File([b], name, { type: b.type })
   // iOS-Homescreen-Apps können nicht direkt herunterladen, dort hilft das Teilen-Menü

@@ -20,10 +20,10 @@ import { AwardReveal } from './ui/plaque'
 
 const TemplateView = lazy(() => import('./screens/TemplateView')); const TemplateEdit = lazy(() => import('./screens/TemplateEdit')); const ExerciseView = lazy(() => import('./screens/ExerciseView'))
 const LogView = lazy(() => import('./screens/LogView')); const Plan = lazy(() => import('./screens/Plan')); const Analyse = lazy(() => import('./screens/Analyse')); const Year = lazy(() => import('./screens/Year'))
-const Profil = lazy(() => import('./screens/Profil')); const SettingsView = lazy(() => import('./screens/SettingsView')); const Awards = lazy(() => import('./screens/Awards')); const Activity = lazy(() => import('./screens/Activity')); const Scanner = lazy(() => import('./screens/Scanner')); const Connect = lazy(() => import('./screens/Connect'))
+const Routine = lazy(() => import('./screens/Routine')); const Recap = lazy(() => import('./screens/Recap')); const Profil = lazy(() => import('./screens/Profil')); const SettingsView = lazy(() => import('./screens/SettingsView')); const Awards = lazy(() => import('./screens/Awards')); const Activity = lazy(() => import('./screens/Activity')); const Scanner = lazy(() => import('./screens/Scanner')); const Connect = lazy(() => import('./screens/Connect'))
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
-const tabOf = (p: string) => (p === '/' ? 0 : /^\/(training|vorlage|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|aktivitaet)/.test(p) ? 3 : 4)
+const tabOf = (p: string) => (p === '/' ? 0 : /^\/(training|vorlage|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
 
 function Screen({ path }: { path: string }) {
   const [, a = '', id = '', x = ''] = path.split('?')[0].split('/').map(decodeURIComponent)
@@ -31,6 +31,8 @@ function Screen({ path }: { path: string }) {
     case '': return <Home />
     case 'training': return <Training tab={id} />
     case 'vorlage': return x === 'bearbeiten' || id === 'neu' ? <TemplateEdit id={id} /> : <TemplateView id={id} />
+    case 'routine': return <Routine key={id} id={id} />
+    case 'rueckblick': return <Recap id={id} />
     case 'uebung': return <ExerciseView id={id} />
     case 'session': return <SessionScreen />
     case 'log': return <LogView id={id} fresh={x === 'fertig'} />
@@ -66,12 +68,12 @@ function Backdrop() {
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 function Shell() {
-  const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session')
+  const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session'); const story = path.startsWith('/rueckblick/')
   useEffects(d.settings)
-  useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession) }, [inSession])
+  useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession && !!s); document.documentElement.classList.toggle('big', d.settings.bigNumbers) }, [inSession, !!s, d.settings.bigNumbers])
   useEffect(() => { const f = () => { if (!document.hidden) void autoSync(d.settings) }; const t = setTimeout(f, 2500); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [d.settings.supabaseUrl, d.settings.supabaseKey]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
-  return <><Backdrop /><div key={path.split('/').slice(0, 3).join('/')} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && <LiveDock />}<Nav path={path} /><AwardReveal /><Keypad /><AskHost /><ToastHost /></>
+  return <><Backdrop /><div key={path.split('/').slice(0, 3).join('/')} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal /><Keypad /><AskHost /><ToastHost /></>
 }
 export default function App() {
   const [state, setState] = useState<'load' | 'ok' | 'error'>('load'); const [msg, setMsg] = useState('')

@@ -1,51 +1,67 @@
 import { useSyncExternalStore } from 'react'
-import type { Exercise, Location, Session, SessionExercise, Settings, Template, TemplateItem, WSet } from './types'
+import type { Exercise, Location, Session, SessionExercise, Settings, Template, TemplateItem, WarmupConfig, WSet } from './types'
 import { MIRROR, db } from './db'
+import { fitLoad, smartTip, stepFor, usesBar, type Tip } from './smart'
 import { uid } from './format'
-import { buildWarmup, isWork, pctFrom, r2, recalcWarmup, resolveRef, restLeft, roundTo, suggestProgression, typeIndex } from './calc'
+import { buildWarmup, isWork, pctFrom, r2, recalcWarmup, resolveRef, restLeft, typeIndex } from './calc'
+import { arm, closeFlow, expand, flowLeft, flowOf } from './routine'
 import { exercisePoints, ghosts, ghostSet, maxesOf } from './stats'
 
 /* ---------- Reine Funktionen ---------- */
 export interface Ctx { settings: Settings; location?: Location | null; sessions: Session[]; exercises: Map<string, Exercise> }
 
-const BAR = ['Langhantel', 'SZ-Stange', 'Multipresse', 'Trap-Bar']
-export const usesBar = (eq: string) => BAR.includes(eq)
-/** Gewichtsschritt: Übung vor Trainingsort vor Voreinstellung */
-export function stepFor(ex: Pick<Exercise, 'step' | 'equipment'> | undefined, c: Pick<Ctx, 'settings' | 'location'>): number {
-  if (ex?.step) return ex.step
-  const s = c.location?.steps ?? c.settings.steps
-  return usesBar(ex?.equipment ?? '') ? s.barbell : ex?.equipment === 'Kurzhantel' || ex?.equipment === 'Kettlebell' ? s.dumbbell : ex?.equipment === 'Maschine' || ex?.equipment === 'Kabelzug' ? s.machine : 2.5
-}
+export { usesBar, stepFor }
 export function refFor(ex: Exercise | undefined, sessions: Session[]) {
   if (!ex) return { value: null, source: 'manual' as const, maxes: { rm1: null, e1rm: null, max: null } }
   const maxes = maxesOf(exercisePoints(sessions, ex.id))
   return { ...resolveRef(ex, maxes), maxes }
 }
+/** Bezug fürs Aufwärmen: das festgelegte Maximalgewicht, sonst das Arbeitsgewicht vom letzten Mal */
+export function warmBase(ex: Exercise, c: Ctx): { value: number | null; from: 'max' | 'work' | null } {
+  const r = refFor(ex, c.sessions).value; if (r) return { value: r, from: 'max' }
+  const w = Math.max(0, ...(ghosts(c.sessions, ex.id)[0]?.ex.sets.filter(s => s.done && isWork(s)).map(s => s.weight ?? 0) ?? [])); return w ? { value: w, from: 'work' } : { value: null, from: null }
+}
+export function warmSets(ex: Exercise, c: Ctx, cfg: WarmupConfig = ex.warmup!): WSet[] {
+  const b = warmBase(ex, c).value; const l = buildWarmup({ ...cfg, enabled: true }, b, stepFor(ex, c), c.settings.rounding)
+  return cfg.round ? l.map(s => (s.weight == null ? s : { ...s, weight: fitLoad(ex, (b! * s.pct!) / 100, c) })) : l
+}
+/** Ist die Muskelgruppe durch frühere Übungen warm, genügt der letzte Aufwärmsatz */
+export function easeWarmups(list: SessionExercise[]): SessionExercise[] {
+  const seen = new Set<string>()
+  return list.map(e => {
+    const w = e.sets.filter(s => s.type === 'W' && s.auto && !s.done); const was = seen.has(e.primary); if (e.sets.some(isWork)) seen.add(e.primary)
+    return was && w.length > 1 ? { ...e, warmed: e.primary, sets: e.sets.filter(s => !w.includes(s) || s === w[w.length - 1]) } : e
+  })
+}
 export function makeExercise(ex: Exercise, c: Ctx, item?: TemplateItem): SessionExercise {
-  const step = stepFor(ex, c); const ref = refFor(ex, c.sessions).value
+  const ref = refFor(ex, c.sessions).value
   const from: WSet[] = item?.sets.length
     ? item.sets.map(s => {
-      const calc = s.pct && ref ? roundTo((ref * s.pct) / 100, step, c.settings.rounding) : null
+      const calc = s.pct && ref ? fitLoad(ex, (ref * s.pct) / 100, c) : null
       const weight = s.weight ?? calc
       return { id: uid(), type: s.type, done: false, weight, reps: null, time: s.time ?? null, dist: s.dist ?? null, suggested: weight != null, pct: s.pct ?? null, ref: s.pct ? ref : null, auto: !!s.pct && s.weight == null, rest: s.rest ?? null, repMin: s.repMin || null, repMax: s.repMax || null }
     })
     : Array.from({ length: c.settings.defaultSets }, () => ({ id: uid(), type: 'A' as const, done: false, weight: null, reps: null }))
   const ownWarm = from.some(s => s.type === 'W')
-  const warm = !ownWarm && ex.warmup?.enabled && ex.kind === 'weight' ? buildWarmup(ex.warmup, ref, step, c.settings.rounding) : []
+  const warm = !ownWarm && ex.warmup?.enabled && ex.kind === 'weight' ? warmSets(ex, c) : []
   return { id: uid(), exerciseId: ex.id, name: ex.de, kind: ex.kind, unilateral: ex.unilateral, primary: ex.primary, secondary: ex.secondary, equipment: ex.equipment, superset: item?.superset ?? null, note: item?.note ?? '', rest: item?.rest ?? null, sets: [...warm, ...from] }
 }
-export function makeSession(c: Ctx, o: { template?: Template; planId?: string | null; name?: string; color?: string; repeat?: Session; bodyWeight?: number | null; at?: number }): Session {
+export function makeSession(c: Ctx, o: { template?: Template; planId?: string | null; name?: string; color?: string; repeat?: Session; bodyWeight?: number | null; at?: number; shortened?: number | null; warm?: Template | null }): Session {
   const base: Session = {
     id: uid(), status: 'active', sport: o.template?.sport ?? 'strength', templateId: o.template?.id ?? o.repeat?.templateId ?? null, planId: o.planId ?? null,
     name: o.template?.name ?? o.repeat?.name ?? o.name ?? 'Freies Training', color: o.template?.color ?? o.repeat?.color ?? o.color ?? '#7C7466',
     startedAt: o.at ?? Date.now(), pausedMs: 0, duration: 0, exercises: [], locationId: c.location?.id ?? null, bodyWeight: o.bodyWeight ?? null, source: 'app', laps: [], endurance: o.template?.endurance,
   }
-  if (o.template) base.exercises = o.template.items.flatMap(i => { const ex = c.exercises.get(i.exerciseId); return ex ? [makeExercise(ex, c, i)] : [] })
+  if (o.template) base.exercises = easeWarmups(o.template.items.flatMap(i => { const ex = c.exercises.get(i.exerciseId); return ex ? [makeExercise(ex, c, i)] : [] }))
+  if (o.shortened) base.shortened = o.shortened
   if (o.repeat) base.exercises = o.repeat.exercises.map(e => ({
     ...structuredClone(e), id: uid(), ghostId: o.repeat!.id,
     sets: e.sets.filter(s => s.done).map(s => ({ id: uid(), type: s.type, done: false, weight: s.weight, reps: s.reps, time: s.time, dist: s.dist, pct: s.pct, ref: s.ref, rest: s.rest, suggested: true })),
   }))
   base.focus = base.exercises[0]?.id ?? null
+  // Mit hinterlegtem Aufwärmprogramm beginnt das Training direkt damit
+  if (o.warm?.steps?.length) { base.flow = flowOf(o.warm, o.template?.role ? 'mob' : 'warm'); arm(base.flow) }
+  if (o.template?.coolId) base.coolId = o.template.coolId
   return base
 }
 /** Pausenzeit in Sekunden. Reihenfolge: Satz, Übung in der Vorlage, Übung, Satztyp. */
@@ -118,8 +134,19 @@ export const active = {
   ex(id: string, fn: (e: SessionExercise, s: Session) => void) { active.update(s => { const e = s.exercises.find(x => x.id === id); if (e) fn(e, s) }) },
   set(exId: string, setId: string, fn: (x: WSet, e: SessionExercise, s: Session) => void) { active.ex(exId, (e, s) => { const x = e.sets.find(y => y.id === setId); if (x) fn(x, e, s) }) },
   flush: () => queue,
-  pause() { active.update(s => { if (!s.pausedAt) { s.pausedAt = Date.now(); if (s.rest && s.rest.pausedLeft == null) s.rest.pausedLeft = restLeft(s.rest) } }) },
-  resume() { active.update(s => { if (s.pausedAt) { s.pausedMs += Date.now() - s.pausedAt; s.pausedAt = null; if (s.rest?.pausedLeft != null) { s.rest.endsAt = Date.now() + s.rest.pausedLeft * 1000; s.rest.pausedLeft = null } } }) },
+  pause() { active.update(s => { if (!s.pausedAt) { s.pausedAt = Date.now(); if (s.rest && s.rest.pausedLeft == null) s.rest.pausedLeft = restLeft(s.rest); if (s.flow?.endsAt && s.flow.left == null) s.flow.left = flowLeft(s.flow) } }) },
+  resume() { active.update(s => { if (s.pausedAt) { s.pausedMs += Date.now() - s.pausedAt; s.pausedAt = null; if (s.rest?.pausedLeft != null) { s.rest.endsAt = Date.now() + s.rest.pausedLeft * 1000; s.rest.pausedLeft = null } if (s.flow?.left != null) { s.flow.endsAt = Date.now() + s.flow.left * 1000; s.flow.left = null } } }) },
+  /** Im geführten Abschnitt vor oder zurück. Nach dem letzten Schritt folgt nahtlos das Krafttraining. */
+  flowStep(d: 1 | -1, skip = false) { active.update(s => {
+    const f = s.flow; if (!f) return; const now = Date.now(); if (s.pausedAt) { s.pausedMs += now - s.pausedAt; s.pausedAt = null }
+    const l = expand(f.steps); const cur = l[f.i]
+    // Überspringen nimmt die ganze Übung mit allen Seiten und Durchgängen
+    let i = f.i + d; if (skip && cur) while (i < l.length && l[i].step === cur.step) i++; else if (d < 0) while (i > 0 && l[i]?.rest) i--
+    if (d > 0 && cur && l[i]?.step !== cur.step) { if (skip) f.skipped++; else f.done++ } else if (d < 0 && cur && l[Math.max(0, i)]?.step !== cur.step) f.done = Math.max(0, f.done - 1)
+    f.i = Math.max(0, i); if (f.i >= l.length && f.role === 'warm') closeFlow(s, now); else arm(f, now)
+  }) },
+  flowEnd() { active.update(s => closeFlow(s)) },
+  flowStart(t: Template, role: 'warm' | 'cool') { active.update(s => { const now = Date.now(); if (s.pausedAt) { s.pausedMs += now - s.pausedAt; s.pausedAt = null } active.closeRest(s, now); s.flow = { ...flowOf(t, role), paused0: s.pausedMs }; arm(s.flow, now) }) },
   /** Satz abschließen und Pause starten. Fehlende Werte werden aus dem übergebenen Vergleichssatz übernommen, der Tipp auf den Haken ist die Bestätigung. */
   complete(exId: string, setId: string, c: { settings: Settings; ex?: Exercise; ref: number | null; ghost?: WSet }): boolean {
     let ok = false
@@ -154,13 +181,13 @@ export const active = {
   restToggle() { active.update(s => { const r = s.rest; if (!r) return; if (r.pausedLeft != null) { r.endsAt = Date.now() + r.pausedLeft * 1000; r.pausedLeft = null } else r.pausedLeft = restLeft(r) }) },
   restRestart() { active.update(s => { const r = s.rest; if (!r) return; r.endsAt = Date.now() + r.total * 1000; r.pausedLeft = null; r.fired = false }) },
   restSkip() { active.update(s => active.closeRest(s)) },
-  setRef(exerciseId: string, ref: number, step: number, st: Settings, ex?: Exercise) { active.update(s => s.exercises.forEach(e => { if (e.exerciseId === exerciseId) e.sets = recalcWarmup(e.sets, ex?.warmup, ref, step, st.rounding) })) },
+  setRef(exerciseId: string, ref: number, c: Pick<Ctx, 'settings' | 'location'>, ex?: Exercise) { active.update(s => s.exercises.forEach(e => { if (e.exerciseId === exerciseId) e.sets = recalcWarmup(e.sets, ex?.warmup, ref, stepFor(ex ?? { equipment: e.equipment }, c), c.settings.rounding).map((x, i) => (x !== e.sets[i] && x.weight != null && (ex?.warmup?.round ?? true) ? { ...x, weight: fitLoad(ex ?? { equipment: e.equipment }, (ref * x.pct!) / 100, c) } : x)) })) },
   async discard() { const s = cur; cur = null; mirror(null); emit(); await queue; if (s) await db.sessions.delete(s.id); return s },
   /** Einheit dauerhaft als abgeschlossen speichern */
   async finish(patch: Partial<Session> = {}): Promise<Session | null> {
     if (!cur) return null
     const n = structuredClone(cur); const now = Date.now()
-    active.closeRest(n, now)
+    active.closeRest(n, now); closeFlow(n, now)
     if (n.pausedAt) { n.pausedMs += now - n.pausedAt; n.pausedAt = null }
     Object.assign(n, { status: 'done', endedAt: now, rest: null, focus: null }, patch)
     n.duration = Math.round((n.endedAt! - n.startedAt - n.pausedMs) / 1000)
@@ -171,11 +198,14 @@ export const active = {
 }
 export const useActive = () => useSyncExternalStore(active.subscribe, active.get)
 
-export function progressionFor(ex: Exercise | undefined, sessions: Session[], st: Settings): { weight: number; last: string } | null {
-  if (!st.overload || !ex?.prog?.enabled) return null
-  const g = ghosts(sessions, ex.id)[0]; if (!g) return null
-  const v = suggestProgression(g.ex.sets, ex.prog)
-  if (v == null) return null
-  const l = g.ex.sets.filter(s => s.done && s.type === 'A')
-  return { weight: v, last: l.map(s => `${s.weight} × ${s.reps}`).join(', ') }
+export const progressionFor = (ex: Exercise | undefined, sessions: Session[], c: Pick<Ctx, 'settings' | 'location'>, plan?: WSet[], now?: number): Tip | null => smartTip(ex, sessions, c, plan, now)
+
+/** Übung in der laufenden Einheit ersetzen. Erledigte Sätze der alten Übung bleiben als eigener Eintrag stehen. */
+export function replaceExercise(s: Session, sxId: string, n: SessionExercise) {
+  const k = s.exercises.findIndex(x => x.id === sxId); if (k < 0) return; const old = s.exercises[k]; const done = old.sets.filter(x => x.done); const left = old.sets.filter(x => !x.done && isWork(x))
+  n.superset = old.superset
+  // Anzahl und Wiederholungsbereich der offenen Sätze übernehmen, Gewichte kommen aus der eigenen Historie
+  if (left.length) n.sets = [...n.sets.filter(x => x.type === 'W'), ...left.map(x => ({ id: uid(), type: x.type, done: false, weight: null, reps: null, repMin: x.repMin, repMax: x.repMax, rest: x.rest }))]
+  if (done.length) { old.sets = done; s.exercises.splice(k + 1, 0, n) } else s.exercises[k] = n
+  s.exercises = tidySupersets(s.exercises); s.focus = n.id
 }

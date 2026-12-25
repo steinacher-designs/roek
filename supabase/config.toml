@@ -8,7 +8,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.garmin-partner]
 verify_jwt = false
-[functions.scan]
-verify_jwt = false
 [functions.account]
 verify_jwt = false

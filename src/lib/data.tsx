@@ -9,7 +9,7 @@ import { syncAwards, type Facts } from './awards'
 import type { Award as A } from './types'
 
 export interface Data extends Ctx {
-  settings: Settings; sessions: Session[]; activities: Activity[]; exercises: Map<string, Exercise>; exList: Exercise[]; templates: Template[]; warmups: WarmupTemplate[]
+  settings: Settings; sessions: Session[]; activities: Activity[]; exercises: Map<string, Exercise>; exList: Exercise[]; templates: Template[]; routines: Template[]; routine: (id?: string | null) => Template | undefined; warmups: WarmupTemplate[]
   plan: PlanEntry[]; recurring: Recurring[]; weekGoals: WeekGoal[]; breaks: Break[]; benchmarks: Benchmark[]; awards: Award[]; body: BodyEntry[]; locations: Location[]; location: Location | null
   bodyWeight: number | null
   goal: (monday: string) => number
@@ -25,13 +25,14 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
     if (!settings || !sessions || !activities || !exList?.length || !templates || !plan || !rest) return null
     setUnit(settings.unit)
     const w = rest.body.filter(b => b.key === 'weight')
-    return { settings, sessions, activities, exercises, exList, templates, plan: plan.filter(p => !p.skipped), ...rest, location: rest.locations.find(l => l.id === settings.locationId) ?? null, bodyWeight: w.length ? w[w.length - 1].value : null, goal: m => goalFor(rest.weekGoals, weekId(m), settings) }
+    return { settings, sessions, activities, exercises, exList, templates: templates.filter(t => !t.role), routines: templates.filter(t => t.role), routine: id => (id ? templates.find(t => t.id === id && t.role) : undefined), plan: plan.filter(p => !p.skipped), ...rest, location: rest.locations.find(l => l.id === settings.locationId) ?? null, bodyWeight: w.length ? w[w.length - 1].value : null, goal: m => goalFor(rest.weekGoals, weekId(m), settings) }
   }, [settings, sessions, activities, exercises, exList, templates, plan, rest])
   return v ? <C.Provider value={v}>{children}</C.Provider> : <>{fallback}</>
 }
 /** Auszeichnungen mit dem aktuellen Datenbestand abgleichen */
 export async function checkAwards(): Promise<A[]> {
   const [settings, sessions, activities, plan, benchmarks, goals] = await Promise.all([db.settings.get('main'), db.sessions.toArray(), db.activities.toArray(), db.plan.toArray(), db.benchmarks.toArray(), db.weekGoals.toArray()])
-  const f: Facts = { sessions, activities, plan, benchmarks, exercises: new Map(), weekGoal: m => goalFor(goals, weekId(m), settings!) }
+  // Dauerhafte Auszeichnungen beruhen nicht auf Strava-Daten, weil RØK diese nur kurz behalten darf
+  const f: Facts = { sessions, activities: activities.filter(a => a.source !== 'strava'), plan, benchmarks, exercises: new Map(), weekGoal: m => goalFor(goals, weekId(m), settings!) }
   return syncAwards(f)
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Award, CalendarRange } from 'lucide-react'
+import { Award, CalendarRange, ListOrdered } from 'lucide-react'
 import type { Activity } from '../lib/types'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
@@ -9,6 +9,7 @@ import { Btn, Card, Chips, Empty, Header, Label, Page, Row, Rows, Section, Seg }
 import { go } from '../ui/store'
 import { BarC, LineC, overlay, useRange, type Range } from '../ui/charts'
 import { BodySection } from './Body'
+import { Recovery } from '../ui/body'
 import { sessionStats } from '../lib/calc'
 
 const TABS = [['', 'Übersicht'], ['kraft', 'Kraft'], ['ausdauer', 'Ausdauer'], ['koerper', 'Körper']] as [string, string][]
@@ -36,7 +37,8 @@ function Overview() {
     <Card className="mt-7 px-4 pt-4 pb-4"><div className="flex items-center justify-between mb-2 gap-3"><h2 className="h3 pl-1">Kraft und Ausdauer</h2><div className="w-[168px]"><Seg label="Kennzahl" value={m} set={setM} options={[['time', 'Zeit'], ['units', 'Anzahl']]} /></div></div><BarC data={b} fmt={v => (m === 'time' ? `${hm(v * 3600)} h` : num(v, 0))} series={[{ key: 'a', name: 'Kraft', color: '#98a18a' }, { key: 'b', name: 'Ausdauer', color: '#c0ab83' }]} /></Card>
     {inBreak(d.breaks, dayKey()) && <p className="sub mt-3 px-1">Aktuell läuft eine Trainingspause. Sie unterbricht deine Serie nicht.</p>}
     {!!inR.length && <Section title="Rekorde in diesem Zeitraum"><Rows>{[...inR].reverse().slice(0, 8).map((x, i) => <Row key={i} label={x.name} sub={ago(x.at)} value={<span className="mono text-[var(--ink)]">{x.kind === 'weight' ? kg(x.value) : `${x.value} Wdh.`}</span>} chevron={false} onClick={() => go(`/uebung/${x.exerciseId}`)} />)}</Rows></Section>}
-    <Section title="Mehr"><Rows><Row icon={<Award size={18} strokeWidth={1.6} />} label="Auszeichnungen" value={d.awards.length} chevron onClick={() => go('/auszeichnungen')} />{years.map(y => <Row key={y} icon={<CalendarRange size={18} strokeWidth={1.6} />} label={`Jahresrückblick ${y}`} onClick={() => go(`/jahr/${y}`)} />)}</Rows></Section></>
+    <Recovery />
+    <Section title="Mehr"><Rows><Row icon={<Award size={18} strokeWidth={1.6} />} label="Auszeichnungen" value={d.awards.length} chevron onClick={() => go('/auszeichnungen')} /><Row icon={<CalendarRange size={18} strokeWidth={1.6} />} label="Rückblicke" sub="RØK Wrapped und deine Monate" onClick={() => go('/rueckblick')} />{years.map(y => <Row key={y} icon={<ListOrdered size={18} strokeWidth={1.6} />} label={`Zahlen ${y}`} onClick={() => go(`/jahr/${y}`)} />)}</Rows></Section></>
 }
 function Strength() {
   const d = useData(); const [r, bar] = useRange('30'); const bv = d.settings.bwVolume; const from = r.all ? 0 : fromKey(r.from).getTime(); const to = fromKey(addDays(r.to, 1)).getTime() - 1; const mus = useMemo(() => muscleStats(d.sessions, from, to, bv), [d.sessions, from, to, bv]); const max = Math.max(1, ...mus.map(x => x.sets + x.secondary)); const weeks = Math.max(1, (r.all ? diffDays(r.to, firstDay(d)) : diffDays(r.to, r.from)) / 7); const [mg, setMg] = useState<string | null>(null)

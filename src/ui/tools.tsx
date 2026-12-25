@@ -4,8 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { Exercise, RefSource, WarmupConfig, WSet } from '../lib/types'
 import { db } from '../lib/db'
 import { useData } from '../lib/data'
-import { active, refFor, stepFor, useActive, usesBar } from '../lib/active'
-import { buildWarmup, pctFrom, pctOf, platesFor, r2, REF_LABEL, roundTo, setLabels } from '../lib/calc'
+import { active, refFor, stepFor, useActive, usesBar, warmSets } from '../lib/active'
+import { pctFrom, pctOf, platesFor, r2, REF_LABEL, roundTo, setLabels } from '../lib/calc'
 import { kg, num, uid, w, unitLabel, clock } from '../lib/format'
 import { Btn, Chips, IconBtn, Label, Num, NumRow, Row, Seg, Sheet, Text, ToggleRow } from './kit'
 import { go, toast } from './store'
@@ -14,7 +14,7 @@ import { go, toast } from './store'
 export async function setReference(ex: Exercise, patch: Partial<Exercise>, d: ReturnType<typeof useData>) {
   await db.exercises.update(ex.id, patch)
   const n = { ...ex, ...patch }; const r = refFor(n, d.sessions).value
-  if (r) active.setRef(ex.id, r, stepFor(n, d), d.settings, n)
+  if (r) active.setRef(ex.id, r, d, n)
 }
 export function RefSheet({ ex, onClose, over }: { ex: Exercise; onClose: () => void; over?: boolean }) {
   const d = useData(); const cur = d.exercises.get(ex.id) ?? ex; const { maxes, source, value } = refFor(cur, d.sessions)
@@ -119,7 +119,7 @@ export function WarmupEditor({ ex }: { ex: Exercise }) {
     {refs && <RefSheet over ex={ex} onClose={() => setRefs(false)} />}
   </div>
 }
-export function warmupsFor(ex: Exercise, d: ReturnType<typeof useData>) { const cfg = ex.warmup ?? { enabled: true, round: true, auto: true, steps: d.warmups.find(x => x.id === 'wu-standard')?.steps ?? [] }; return buildWarmup({ ...cfg, enabled: true }, refFor(ex, d.sessions).value, stepFor(ex, d), d.settings.rounding) }
+export function warmupsFor(ex: Exercise, d: ReturnType<typeof useData>) { const cfg = ex.warmup ?? { enabled: true, round: true, auto: true, steps: d.warmups.find(x => x.id === 'wu-standard')?.steps ?? [] }; return warmSets(ex, d, cfg) }
 export const fmtSet = (s: Pick<WSet, 'weight' | 'reps' | 'time' | 'dist'>, kind: string) => (kind === 'time' ? (s.time ? clock(s.time) : '–') : kind === 'distance' ? (s.dist ? `${num(s.dist)} m${s.weight ? ` × ${w(s.weight)}` : ''}` : '–') : kind === 'bw' || ((kind === 'bwplus' || kind === 'assist') && !s.weight) ? `${s.reps ?? '–'} Wdh.` : kind === 'bwplus' ? `+${w(s.weight)} × ${s.reps ?? '–'}` : kind === 'assist' ? `−${w(s.weight)} × ${s.reps ?? '–'}` : `${w(s.weight)} × ${s.reps ?? '–'}`)
 
 /** Sätze in einer Zeile, klar voneinander getrennt */

@@ -1,5 +1,7 @@
 # RØK
 
+Ein Produkt von **STEINACHER DESIGNS**.
+
 Trainingsbuch für Kraft und Ausdauer. Läuft im Browser und als App auf dem Home-Bildschirm, offline und ohne Konto.
 
 ## Ausprobieren
@@ -36,13 +38,13 @@ Adresse in Safari öffnen, **Teilen → Zum Home-Bildschirm**. Danach immer übe
 In Chrome öffnen, Menü **App installieren**.
 
 ## Verbindungen einrichten
-Supabase, Garmin, Strava und die Cloud-Erkennung: **[docs/ZUGANGSDATEN.md](docs/ZUGANGSDATEN.md)**
+Supabase, Garmin, Strava: **[docs/ZUGANGSDATEN.md](docs/ZUGANGSDATEN.md)**, ohne Terminal über **Actions → Backend einrichten**. Apple Health: **[docs/APPLE-HEALTH.md](docs/APPLE-HEALTH.md)**
 
 ## Grenzen, die das System setzt
 - **iOS hält Web-Apps im Hintergrund an.** Bei gesperrtem Bildschirm kommt der Pausenhinweis erst beim Entsperren. Der Countdown stimmt immer, weil er aus dem Endzeitpunkt gerechnet wird. „Bildschirm anlassen“ ist deshalb voreingestellt.
 - **iOS erlaubt Web-Apps keine Vibration.** Auf Android funktioniert sie.
 - **Trainingserinnerungen** kommen nur, solange RØK läuft. Zuverlässig ist der Kalenderexport unter **Plan → In den Kalender übernehmen**.
-- **Browserdaten können verloren gehen**, etwa beim Löschen der Website-Daten. Sichere regelmäßig unter **Profil → Sichern, Export und Löschen** oder richte die Cloud ein.
+- **Browserdaten können verloren gehen**, etwa beim Löschen der Website-Daten. Sichere regelmäßig unter **Profil → Sichern, Export und Löschen** oder melde dich für den Abgleich an.
 
 ## Tests
 
@@ -54,7 +56,7 @@ Berechnungen, Datenhaltung, Importe und Synchronisierung. Die Datenbankregeln la
 ```bash
 deno test --no-check --allow-env --allow-net --allow-read --allow-import supabase/tests
 ```
-Backend-Funktionen gegen nachgebildete Antworten von Garmin, Strava und Bilddienst.
+Backend-Funktionen gegen nachgebildete Antworten von Garmin und Strava.
 
 ## Aufbau
 
@@ -64,7 +66,7 @@ Backend-Funktionen gegen nachgebildete Antworten von Garmin, Strava und Bilddien
 | `src/ui` | Designsystem und Bausteine |
 | `src/screens` | Ansichten |
 | `src/data` | 186 Übungen, Vorlagen, Voreinstellungen |
-| `supabase` | Datenbank mit Zeilenschutz und fünf Backend-Funktionen |
+| `supabase` | Datenbank mit Zeilenschutz und vier Backend-Funktionen |
 | `scripts` | App-Icons, Startbilder, lokale Texterkennung |
 
 ### Datenbank erweitern

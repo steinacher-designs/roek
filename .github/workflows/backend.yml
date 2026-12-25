@@ -1,0 +1,37 @@
+# Richtet das Backend in deinem Supabase-Projekt ein: Datenbank, geheime Werte, Funktionen.
+# Start von Hand: Actions → Backend einrichten → Run workflow. Alle Werte kommen aus den GitHub-Secrets.
+name: Backend einrichten
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT: ${{ secrets.SUPABASE_PROJECT_ID }}
+      STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+      STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+      GARMIN_CLIENT_ID: ${{ secrets.GARMIN_CLIENT_ID }}
+      GARMIN_CLIENT_SECRET: ${{ secrets.GARMIN_CLIENT_SECRET }}
+      GARMIN_PUSH_SECRET: ${{ secrets.GARMIN_PUSH_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Angaben prüfen
+        run: |
+          for k in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT; do
+            if [ -z "${!k}" ]; then echo "::error::Es fehlt das Secret ${k/PROJECT/SUPABASE_PROJECT_ID}. Siehe docs/ZUGANGSDATEN.md"; exit 1; fi
+          done
+      - uses: supabase/setup-cli@v1
+      - run: supabase link --project-ref "$PROJECT"
+      - run: supabase db push --yes
+      - name: Geheime Werte setzen
+        run: |
+          owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          supabase secrets set "APP_URL=https://$owner.github.io/${GITHUB_REPOSITORY#*/}/"
+          # Schlüssel für die Verschlüsselung nur einmal erzeugen, sonst wären bestehende Verbindungen verloren
+          if ! supabase secrets list | grep -q TOKEN_KEY; then supabase secrets set "TOKEN_KEY=$(openssl rand -hex 32)"; fi
+          for k in STRAVA_CLIENT_ID STRAVA_CLIENT_SECRET GARMIN_CLIENT_ID GARMIN_CLIENT_SECRET GARMIN_PUSH_SECRET; do
+            if [ -n "${!k}" ]; then supabase secrets set "$k=${!k}"; fi
+          done
+      - run: supabase functions deploy --use-api

@@ -67,30 +67,9 @@ create table if not exists public.incoming_activities (
   created_at timestamptz not null default now(),
   primary key (user_id, id)
 );
-create table if not exists public.scan_usage (
-  user_id uuid not null references auth.users (id) on delete cascade,
-  day     date not null default current_date,
-  pages   integer not null default 0,
-  primary key (user_id, day)
-);
 alter table public.external_tokens     enable row level security;
 alter table public.oauth_states        enable row level security;
 alter table public.incoming_activities enable row level security;
-alter table public.scan_usage          enable row level security;
 -- Bewusst keine Policies: Browser haben keinen Zugriff, nur die Service-Rolle.
-revoke all on public.external_tokens, public.oauth_states, public.incoming_activities, public.scan_usage from anon, authenticated;
-grant all on public.external_tokens, public.oauth_states, public.incoming_activities, public.scan_usage to service_role;
-
--- Seitenkontingent in einem Schritt prüfen und buchen
-create or replace function public.use_scan_pages(uid uuid, n integer, max_pages integer) returns boolean
-language plpgsql security definer set search_path = '' as $$
-declare ok boolean;
-begin
-  if n < 1 or n > max_pages then return false; end if;
-  insert into public.scan_usage as u (user_id, pages) values (uid, n)
-  on conflict (user_id, day) do update set pages = u.pages + excluded.pages where u.pages + excluded.pages <= max_pages
-  returning true into ok;
-  return coalesce(ok, false);
-end $$;
-revoke all on function public.use_scan_pages(uuid, integer, integer) from public, anon, authenticated;
-grant execute on function public.use_scan_pages(uuid, integer, integer) to service_role;
+revoke all on public.external_tokens, public.oauth_states, public.incoming_activities from anon, authenticated;
+grant all on public.external_tokens, public.oauth_states, public.incoming_activities to service_role;

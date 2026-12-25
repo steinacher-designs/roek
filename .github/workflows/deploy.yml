@@ -16,9 +16,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:pages
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - name: Fertige App in den Zweig gh-pages legen
         run: |
           cd dist

@@ -1,33 +1,37 @@
-// Prüft die Backend-Funktionen gegen nachgebildete Antworten von Supabase, Garmin, Strava und Bilddienst.
+// Prüft die Backend-Funktionen gegen nachgebildete Antworten von Supabase, Garmin und Strava.
 // Start: deno test --allow-env --allow-net --allow-read --allow-import supabase/tests
 // deno-lint-ignore-file no-explicit-any
 const UID = '00000000-0000-0000-0000-00000000000a'
-Object.entries({ SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', TOKEN_KEY: 'k'.repeat(40), APP_URL: 'https://name.github.io/roek/', STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'geheim', GARMIN_CLIENT_ID: 'g', GARMIN_CLIENT_SECRET: 'gs', GARMIN_PUSH_SECRET: 'push', SCAN_API_KEY: 'a' }).forEach(([k, v]) => Deno.env.set(k, v))
-const tables: Record<string, any[]> = { external_tokens: [], oauth_states: [], incoming_activities: [] }; const calls: { url: string; init: any }[] = []; let quota = true; let stravaExpired = false
+Object.entries({ SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', TOKEN_KEY: 'k'.repeat(40), APP_URL: 'https://name.github.io/roek/', STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'geheim', GARMIN_CLIENT_ID: 'g', GARMIN_CLIENT_SECRET: 'gs', GARMIN_PUSH_SECRET: 'push' }).forEach(([k, v]) => Deno.env.set(k, v))
+const tables: Record<string, any[]> = { external_tokens: [], oauth_states: [], incoming_activities: [], provider_events: [] }; const calls: { url: string; init: any }[] = []; const hooks: any[] = []; let sent: any = null; let stravaExpired = false
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } })
 globalThis.fetch = (async (input: any, init: any = {}) => {
   const url = new URL(typeof input === 'string' ? input : input.url ?? input); const method = init.method ?? 'GET'; const H = new Headers(init.headers); calls.push({ url: url.href, init })
   if (url.host === 'db.test') {
     if (url.pathname === '/auth/v1/user') return H.get('authorization') === 'Bearer gut' ? J({ id: UID, aud: 'authenticated' }) : J({ message: 'bad jwt' }, 401)
-    if (url.pathname.endsWith('/rpc/use_scan_pages')) return J(quota)
     if (url.pathname.startsWith('/auth/v1/admin/users')) return J({})
     const t = tables[url.pathname.split('/').pop()!]; const f = [...url.searchParams].filter(([, v]) => v.startsWith('eq.')); const hit = (r: any) => f.every(([k, v]) => String(r[k]) === v.slice(3)); const one = H.get('accept')?.includes('pgrst.object')
-    if (method === 'POST') { const b = JSON.parse(init.body); const l = Array.isArray(b) ? b : [b]; for (const r of l) { r.created_at ??= new Date().toISOString(); const i = t.findIndex(x => x.user_id === r.user_id && (r.provider ? x.provider === r.provider : r.id ? x.id === r.id : x.state === r.state)); if (i >= 0) t[i] = { ...t[i], ...r }; else t.push(r) } return new Response(null, { status: 201 }) }
-    const m = f.length ? t.filter(hit) : method === 'DELETE' ? [] : t; if (method === 'DELETE') m.forEach(x => t.splice(t.indexOf(x), 1)); return J(one ? m[0] ?? null : m)
+    if (method === 'POST') { const b = JSON.parse(init.body); const l = Array.isArray(b) ? b : [b]; for (const r of l) { if (url.pathname.endsWith('provider_events')) r.id = t.length + 1; r.created_at ??= new Date().toISOString(); const i = url.pathname.endsWith('provider_events') ? -1 : t.findIndex(x => x.user_id === r.user_id && (r.provider ? x.provider === r.provider : r.id ? x.id === r.id : x.state === r.state)); if (i >= 0) t[i] = { ...t[i], ...r }; else t.push(r) } return new Response(null, { status: 201 }) }
+    const lte = [...url.searchParams].find(([, v]) => v.startsWith('lte.')); const m = (f.length ? t.filter(hit) : method === 'DELETE' ? [] : t).filter(r => !lte || Number(r[lte[0]]) <= Number(lte[1].slice(4))); if (method === 'DELETE') m.forEach(x => t.splice(t.indexOf(x), 1)); return J(one ? m[0] ?? null : m)
   }
   if (url.href.includes('personal-api-key/token')) return H.get('authorization') === 'ApiKey meinschluessel' ? new Response('jwt.garmin.token') : new Response('', { status: 401 })
   if (url.pathname.endsWith('/search/activities')) return J([{ activityId: 7, activityName: 'Wien Lauf', startTimeGMT: '2026-12-01 07:00:00', activityType: { typeKey: 'running' }, distance: 10012.3, duration: 3000.5, averageHR: 150, hrTimeInZone_1: 60 }])
   if (url.pathname.includes('/download-service/')) return new Response(new Uint8Array([80, 75, 3, 4]))
   if (url.href === 'https://www.strava.com/oauth/token') { const p = new URLSearchParams(init.body); return p.get('grant_type') === 'refresh_token' ? J({ access_token: 'neu', refresh_token: 'r2', expires_at: Date.now() / 1000 + 21600 }) : J({ access_token: 'alt', refresh_token: 'r1', expires_at: Date.now() / 1000 + (stravaExpired ? 1 : 21600), athlete: { id: 5, firstname: 'Max' } }) }
   if (url.pathname.endsWith('/athlete/activities')) return J([{ id: 9, id_str: '9', name: 'Runde', sport_type: 'Ride', start_date: '2026-12-01T07:00:00Z', distance: 40000, elapsed_time: 5000, moving_time: 4800, average_speed: 8.3 }])
+  if (url.pathname.endsWith('/push_subscriptions')) { if (method === 'GET') return J(hooks); const p = new URLSearchParams(init.body); hooks.push({ id: 3, callback_url: p.get('callback_url') }); return J({ id: 3 }, 201) }
+  if (url.pathname.endsWith('/api/v3/activities') && method === 'POST') { sent = Object.fromEntries(new URLSearchParams(init.body)); return J({ id: 555, id_str: '555' }, 201) }
+  if (url.pathname.includes('dailySleepSummariesByDate')) return J([{ calendarDate: '2026-12-01', sleepTimeSeconds: 27000 }, { calendarDate: '2026-12-02', sleepTimeSeconds: null }])
+  if (url.pathname.includes('/hrv/daily/')) return J({ hrvSummaries: [{ calendarDate: '2026-12-01', lastNightAvg: 61 }] })
+  if (url.pathname.includes('dailysummaries')) return new Response('', { status: 500 })
   if (url.href === 'https://www.strava.com/oauth/revoke') return J({})
-  if (url.host === 'example.com') return J({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"trainings":[]}' }] })
   if (url.href.includes('di-oauth2-service')) return J({ access_token: 'p', refresh_token: 'pr', expires_in: 86400 })
   if (url.href.endsWith('/user/id')) return J({ userId: 'gu1' })
   return new Response('unerwartet: ' + url.href, { status: 500 })
 }) as typeof fetch
 let handler: (r: Request) => Promise<Response>; (Deno as any).serve = (h: any) => { handler = h }
-const load = async (n: string) => { await import(`../functions/${n}/index.ts`); const h = handler; return { post: async (body: unknown, auth = 'Bearer gut') => { const r = await h(new Request(`https://db.test/functions/v1/${n}`, { method: 'POST', headers: { authorization: auth }, body: JSON.stringify(body) })); return { status: r.status, body: await r.json() } }, raw: (u: string, i?: RequestInit) => h(new Request(`https://db.test/functions/v1/${n}${u}`, i)) } }
+const loaded: Record<string, typeof handler> = {}
+const load = async (n: string) => { await import(`../functions/${n}/index.ts`); const h = (loaded[n] ??= handler); return { post: async (body: unknown, auth = 'Bearer gut') => { const r = await h(new Request(`https://db.test/functions/v1/${n}`, { method: 'POST', headers: { authorization: auth }, body: JSON.stringify(body) })); return { status: r.status, body: await r.json() } }, raw: (u: string, i?: RequestInit) => h(new Request(`https://db.test/functions/v1/${n}${u}`, i)) } }
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} statt ${JSON.stringify(b)}`) }
 const opt = { sanitizeOps: false, sanitizeResources: false }
 
@@ -47,8 +51,19 @@ Deno.test({ name: 'Garmin-Partner: PKCE, Push nur mit Geheimnis', ...opt, fn: as
   const f = await load('garmin-partner'); const u = new URL((await f.post({ action: 'start' })).body.url); eq(u.searchParams.get('code_challenge_method'), 'S256'); eq((await f.raw(`?state=${u.searchParams.get('state')}&code=1`)).headers.get('location')?.endsWith('garmin=ok'), true)
   const push = (k: string) => f.raw(`?push=${k}`, { method: 'POST', body: JSON.stringify({ activities: [{ userId: 'gu1', activityId: 3, activityType: 'RUNNING', startTimeInSeconds: 1, durationInSeconds: 60, distanceInMeters: 200 }] }) }); eq((await push('falsch')).status, 403); eq((await push('push')).status, 200); eq((await f.post({ action: 'sync' })).body.activities[0].distance, 200)
 } })
-Deno.test({ name: 'Scanner: Zustimmung, Tageslimit, Eingabeprüfung', ...opt, fn: async () => {
-  const f = await load('scan'); eq((await f.post({ images: ['QUJD'] })).status, 403); eq((await f.post({ consent: true, images: ['<b>'] })).status, 400); eq((await f.post({ consent: true, images: ['QUJD'] })).body, { trainings: [] }); quota = false; eq((await f.post({ consent: true, images: ['QUJD'] })).status, 429)
-  const c = JSON.parse(calls.filter(x => x.url.includes('Bilddienst')).pop()!.init.body); eq(c.output_config.format.type, 'json_schema'); eq(c.messages[0].content[0].source.media_type, 'image/jpeg')
-} })
 Deno.test({ name: 'Konto löschen nur mit Bestätigung', ...opt, fn: async () => { const f = await load('account'); eq((await f.post({ action: 'delete' })).status, 400); eq((await f.post({ action: 'delete', confirm: 'LÖSCHEN' })).body, { ok: true }) } })
+
+Deno.test({ name: 'Strava: Webhook, Ereignisse, Senden, Widerruf', ...opt, fn: async () => {
+  const f = await load('strava'); tables.external_tokens.length = 0; tables.provider_events.length = 0
+  const go = async (scope: string, write = false) => { const u = new URL((await f.post({ action: 'start', write })).body.url); eq(u.searchParams.get('scope')!.includes('activity:write'), write); return await f.raw(`?state=${u.searchParams.get('state')}&code=c&scope=${scope}`) }
+  await go('read,activity:read_all'); eq((await f.post({ action: 'export', name: 'Push', startLocal: '2026-12-01T18:00:00', duration: 3600, sport: 'WeightTraining' })).status, 403)
+  eq((await f.post({ action: 'hook' })).body, { ok: true }); eq(hooks.length, 1); await f.post({ action: 'hook' }); eq(hooks.length, 1); const q = new URL(hooks[0].callback_url).search; const key = new URLSearchParams(q).get('hook')!; eq(hooks[0].callback_url.length < 256, true)
+  eq(await (await f.raw(`${q}&hub.mode=subscribe&hub.challenge=abc&hub.verify_token=${key}`)).json(), { 'hub.challenge': 'abc' }); eq((await f.raw('?hook=falsch&hub.mode=subscribe')).status, 403)
+  const ev = (b: unknown, s = q) => f.raw(s, { method: 'POST', body: JSON.stringify(b) }); eq((await ev({ object_type: 'activity', aspect_type: 'create', object_id: 9, owner_id: 5 }, '?hook=x')).status, 403); await ev({ object_type: 'activity', aspect_type: 'create', object_id: 9, owner_id: 5 }); await ev({ object_type: 'activity', aspect_type: 'delete', object_id: 8, owner_id: 5 }); await ev({ object_type: 'activity', aspect_type: 'create', object_id: 1, owner_id: 99 })
+  eq((await f.post({ action: 'events' })).body, { events: [{ kind: 'create', id: '9' }, { kind: 'delete', id: '8' }], connected: true }); eq((await f.post({ action: 'events' })).body.events, [])
+  await go('read,activity:read_all,activity:write', true); eq((await f.post({ action: 'status' })).body.write, true); eq((await f.post({ action: 'export', name: 'Push', startLocal: '2026-12-01T18:00:00', duration: 3600, sport: 'WeightTraining', description: 'x' })).body, { id: '555' }); eq([sent.sport_type, sent.elapsed_time, sent.start_date_local], ['WeightTraining', '3600', '2026-12-01T18:00:00Z']); eq((await f.post({ action: 'export', startLocal: 'x', duration: 5 })).status, 400)
+  await ev({ object_type: 'athlete', aspect_type: 'update', object_id: 5, owner_id: 5, updates: { authorized: 'false' } }); eq(tables.external_tokens.length, 0); eq((await f.post({ action: 'events' })).body, { events: [{ kind: 'revoked', id: '' }], connected: false })
+} })
+Deno.test({ name: 'Garmin: Gesundheitswerte, nur was vorhanden ist', ...opt, fn: async () => {
+  const f = await load('garmin'); await f.post({ action: 'connect', key: 'meinschluessel' }); const r = await f.post({ action: 'health', from: '2026-12-01', to: '2026-12-07' }); eq(r.body, { values: [{ key: 'sleep', date: '2026-12-01', value: 7.5 }, { key: 'hrv', date: '2026-12-01', value: 61 }], failed: ['Tageswerte'] }); eq((await f.post({ action: 'health', from: 'x', to: 'y' })).status, 400)
+} })

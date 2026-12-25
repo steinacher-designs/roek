@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
 import { ArchiveRestore, CalendarDays, List, Plus, Search } from 'lucide-react'
+import type { Template } from '../lib/types'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
 import { sessionStats, isWork } from '../lib/calc'
 import { addDays, dateShort, dayKey, DAYS2, fromKey, hm, km, monthName, num, plural, w, unitLabel, weekStart } from '../lib/format'
-import { Btn, Card, Chips, Empty, Header, IconBtn, Page, Row, Rows, Seg, Sheet, Text } from '../ui/kit'
+import { Btn, Card, Chips, Empty, Header, IconBtn, Page, Row, Rows, Section, Seg, Sheet, Text } from '../ui/kit'
 import { Dot, startSession, TemplateCard } from '../ui/parts'
 import { ExerciseRow, useExerciseFilter } from '../ui/picker'
 import { go, toast } from '../ui/store'
 import { db } from '../lib/db'
+import { routineSec } from '../lib/routine'
+import { about } from '../ui/routine'
 
 export default function Training({ tab }: { tab: string }) {
   const t = tab === 'uebungen' || tab === 'buch' ? tab : 'vorlagen'; const s = useActive()
@@ -17,11 +20,14 @@ export default function Training({ tab }: { tab: string }) {
     <div className="mt-4">{t === 'vorlagen' ? <Templates /> : t === 'uebungen' ? <Library /> : <Book />}</div></Page>
 }
 function Templates() {
-  const d = useData(); const [f, setF] = useState<'all' | 'strength' | 'run' | 'ride'>('all'); const [arch, setArch] = useState(false)
-  const l = d.templates.filter(t => !t.archived && (f === 'all' ? t.sport === 'other' || d.settings.sports[t.sport] : t.sport === f)); const old = d.templates.filter(t => t.archived)
-  return <><div className="mb-3"><Chips label="Trainingsart" value={f} set={setF} options={[['all', 'Alle'], ['strength', 'Kraft'], ['run', 'Laufen'], ['ride', 'Rad']]} /></div>
-    {l.length ? <div className="grid grid-cols-2 gap-[11px]">{l.map(t => <TemplateCard key={t.id} t={t} onClick={() => go(`/vorlage/${t.id}`)} />)}</div> : <Empty title="Keine Vorlage in dieser Auswahl">Lege über das Plus oben rechts eine eigene an.</Empty>}
-    <Rows className="mt-5"><Row label="Freies Training" sub="Ohne Vorlage beginnen und Übungen spontan hinzufügen" onClick={() => startSession(d, {})} />{!!old.length && <Row label="Archivierte Vorlagen" value={old.length} chevron onClick={() => setArch(true)} />}</Rows>
+  const d = useData(); const [arch, setArch] = useState(false); const [role, setRole] = useState<'warm' | 'cool' | 'mob'>('warm')
+  // Ausdauer zeichnet die Uhr auf. Ihre Vorlagen bleiben im Plan wählbar und kommen über die Einstellungen zurück.
+  const show = (t: Template) => t.sport === 'strength' || t.sport === 'other' || (d.settings.trackEndurance && d.settings.sports[t.sport])
+  const l = d.templates.filter(t => !t.archived && show(t)); const old = [...d.templates, ...d.routines].filter(t => t.archived); const r = d.routines.filter(x => !x.archived && x.role === role)
+  return <>{l.length ? <div className="grid grid-cols-2 gap-[11px]">{l.map(t => <TemplateCard key={t.id} t={t} onClick={() => go(`/vorlage/${t.id}`)} />)}</div> : <Empty title="Noch keine Vorlage">Lege über das Plus oben rechts eine eigene an.</Empty>}
+    <Rows className="mt-3"><Row label="Freies Training" sub="Ohne Vorlage beginnen und Übungen spontan hinzufügen" onClick={() => startSession(d, {})} /></Rows>
+    <Section title="Warm-up und Mobility" action={<button className="link" onClick={() => go(`/routine/neu?art=${role}`)}>Neu</button>}><Seg label="Art der Routine" value={role} set={setRole} options={[['warm', 'Warm-up'], ['mob', 'Mobility'], ['cool', 'Cool-down']]} /><Rows className="mt-2.5">{r.map(x => <Row key={x.id} label={x.name} sub={[x.desc, plural(x.steps?.length ?? 0, 'Übung', 'Übungen')].filter(Boolean).join(', ')} value={about(routineSec(x))} chevron onClick={() => go(`/routine/${x.id}`)} />)}{!r.length && <Row label="Noch keine Routine" sub="Über „Neu“ stellst du eine zusammen" />}</Rows></Section>
+    {!!old.length && <Rows className="mt-5"><Row label="Archivierte Vorlagen" value={old.length} chevron onClick={() => setArch(true)} /></Rows>}
     {arch && <Sheet title="Archiv" onClose={() => setArch(false)}><div className="rows -mx-[18px]">{old.map(t => <div key={t.id} className="flex items-center"><button className="row flex-1" onClick={() => { setArch(false); go(`/vorlage/${t.id}`) }}><Dot c={t.color} />{t.name}</button><IconBtn label={`${t.name} wiederherstellen`} className="mr-2" onClick={async () => { await db.templates.update(t.id, { archived: false }); toast(`${t.name} ist wieder aktiv`) }}><ArchiveRestore size={18} strokeWidth={1.6} /></IconBtn></div>)}</div></Sheet>}</>
 }
 function Library() {
@@ -33,7 +39,7 @@ function Book() {
   const d = useData(); const [q, setQ] = useState(''); const [sp, setSp] = useState('all'); const [ex, setEx] = useState<string | null>(null); const [range, setRange] = useState('all'); const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [cal, setCal] = useState(false); const [pick, setPick] = useState(false); const [n, setN] = useState(40); const [mon, setMon] = useState(() => { const x = new Date(); return new Date(x.getFullYear(), x.getMonth(), 1) }); const [day, setDay] = useState<string | null>(null)
   const all = useMemo<Item[]>(() => [
     ...d.sessions.map(s => { const st = sessionStats(s, d.settings.bwVolume); return { id: s.id, at: s.startedAt, day: dayKey(s.startedAt), name: s.name, color: s.color, sport: 'strength', to: `/log/${s.id}`, line: `${plural(st.exercises, 'Übung', 'Übungen')}, ${plural(st.work, 'Satz', 'Sätze')}${st.workVolume ? `, ${w(Math.round(st.workVolume))} ${unitLabel()}` : ''}`, val: s.duration ? hm(s.duration) : '', text: [s.name, s.notes, ...s.exercises.flatMap(e => [e.name, e.note, ...e.sets.map(x => x.note)])].filter(Boolean).join(' ').toLowerCase(), ex: s.exercises.filter(e => e.sets.some(x => x.done && isWork(x))).map(e => e.exerciseId) } }),
-    ...d.activities.map(a => ({ id: a.id, at: a.startedAt, day: a.day, name: a.name, color: d.templates.find(t => t.id === a.templateId)?.color ?? (a.sport === 'ride' ? '#6E7F9A' : '#82988B'), sport: a.sport, to: `/aktivitaet/${a.id}`, line: [a.distance ? km(a.distance) : null, a.elevation ? `${num(a.elevation, 0)} Hm` : null].filter(Boolean).join(', ') || 'Ausdauer', val: hm(a.duration), text: `${a.name} ${a.notes ?? ''}`.toLowerCase(), ex: [] })),
+    ...d.activities.map(a => ({ id: a.id, at: a.startedAt, day: a.day, name: a.name, color: d.templates.find(t => t.id === a.templateId)?.color ?? (a.sport === 'ride' ? '#6E7F9A' : '#82988B'), sport: a.sport, to: `/aktivitaet/${a.id}`, line: [a.distance ? km(a.distance) : null, a.elevation ? `${num(a.elevation, 0)} Hm` : null].filter(Boolean).join(', ') || a.kind || 'Ausdauer', val: hm(a.duration), text: `${a.name} ${a.notes ?? ''}`.toLowerCase(), ex: [] })),
   ].sort((a, b) => b.at - a.at), [d.sessions, d.activities, d.templates, d.settings.bwVolume])
   const cut = range === '30' ? addDays(dayKey(), -30) : range === '90' ? addDays(dayKey(), -90) : range === '365' ? addDays(dayKey(), -365) : range === 'own' ? from : ''
   const l = all.filter(x => (sp === 'all' || x.sport === sp) && (!ex || x.ex.includes(ex)) && (!cut || x.day >= cut) && (range !== 'own' || !to || x.day <= to) && (!q.trim() || x.text.includes(q.trim().toLowerCase())))

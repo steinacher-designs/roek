@@ -10,6 +10,11 @@ export function haversine(a: TrackPoint, b: TrackPoint): number {
 }
 export interface Parsed { activity: Activity; points: TrackPoint[] }
 export const sportOf = (s: string | undefined | null): Sport => (/run|lauf|jog|treadmill/i.test(s ?? '') ? 'run' : /bik|cycl|ride|rad|spinning/i.test(s ?? '') ? 'ride' : 'other')
+/** Klarname der Sportart für alles außer Laufen und Radfahren */
+const KIND: [RegExp, string][] = [[/hik|wander|mountaineer/i, 'Wandern'], [/swim|schwimm/i, 'Schwimmen'], [/walk|gehen|spazier/i, 'Gehen'], [/backcountry|touring_ski/i, 'Skitour'], [/nordic|cross_country_ski|langlauf/i, 'Langlaufen'], [/snowboard/i, 'Snowboarden'], [/snowshoe/i, 'Schneeschuhwandern'], [/ski/i, 'Skifahren'], [/row|ruder/i, 'Rudern'], [/climb|boulder|kletter/i, 'Klettern'], [/kayak|canoe|paddl/i, 'Paddeln'], [/elliptical/i, 'Crosstrainer'], [/stair/i, 'Treppensteigen'], [/skat/i, 'Skaten'], [/tennis|padel|squash|badminton|pickleball/i, 'Racketsport'], [/soccer|football|basketball|handball|volleyball|hockey/i, 'Ballsport'], [/golf/i, 'Golf'], [/hiit|interval_training|crossfit/i, 'Intervalltraining'], [/yoga|pilates|mobility|stretch/i, 'Yoga und Beweglichkeit'], [/surf|sail|kite/i, 'Wassersport'], [/danc|tanz/i, 'Tanzen'], [/box|martial/i, 'Kampfsport']]
+export const kindOf = (s: string | undefined | null): string | null => (sportOf(s) !== 'other' ? null : KIND.find(([r]) => r.test(s ?? ''))?.[1] ?? null)
+export const isStrength = (s: string | undefined | null) => /strength|weight_?training|weighttraining|krafttraining/i.test(s ?? '')
+export const SOURCE: Record<Activity['source'], string> = { manual: 'Von Hand eingetragen', live: 'Mit RØK gestoppt', file: 'Aus Datei', strava: 'Strava', garmin: 'Garmin', apple: 'Apple Health' }
 const SPORT_NAME: Record<Sport, string> = { run: 'Lauf', ride: 'Radfahrt', other: 'Aktivität', strength: 'Krafttraining' }
 
 /** Kennzahlen aus der Aufzeichnung ableiten. Nur vorhandene Messwerte, nichts wird geschätzt. */
@@ -48,7 +53,7 @@ function build(points: TrackPoint[], sport: Sport, name: string | null, maxHr?: 
   if (!points.length && !over.duration) throw new Error('Die Datei enthält keine Aufzeichnung.')
   const m = derive(points, maxHr); const startedAt = over.startedAt ?? points[0].t
   const clean = Object.fromEntries(Object.entries(over).filter(([, v]) => v != null))
-  const a: Activity = { id: uid(), sport, name: name || SPORT_NAME[sport], startedAt, day: dayKey(startedAt), source: 'file', hasTrack: points.length > 1, ...m, ...clean } as Activity
+  const a: Activity = { id: uid(), sport, name: name || (over as { kind?: string }).kind || SPORT_NAME[sport], startedAt, day: dayKey(startedAt), source: 'file', hasTrack: points.length > 1, ...m, ...clean } as Activity
   a.avgSpeed ??= a.distance && (a.moving ?? a.duration) ? a.distance / (a.moving ?? a.duration)! : null
   return { activity: a, points: thin(points) }
 }

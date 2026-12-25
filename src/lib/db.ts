@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Location, Media, PercentTemplate, PlanEntry, Recurring, Row, Scan, Session, Settings, Template, Track, WarmupTemplate, WeekGoal } from './types'
 import { LIBRARY } from '../data/exercises'
+import { ROUTINES } from '../data/moves'
 import { DEFAULT_SETTINGS, LOCATIONS, TEMPLATES, WARMUPS } from '../data/templates'
 
 export const SCHEMA = 1
@@ -44,6 +45,9 @@ export const db = new RoekDB()
 export const SYNC_TABLES = ['settings', 'exercises', 'templates', 'warmups', 'percents', 'sessions', 'activities', 'tracks', 'plan', 'recurring', 'weekGoals', 'breaks', 'benchmarks', 'awards', 'body', 'locations', 'scans'] as const
 export type SyncTable = (typeof SYNC_TABLES)[number]
 
+/** Strava erlaubt nur eine kurzlebige Kopie auf dem Gerät. Cloud, Sicherung und Tabellenexport bleiben frei davon. */
+export const restricted = (tbl: string, r: { id: string; source?: string }) => (tbl === 'activities' && r.source === 'strava') || (tbl === 'tracks' && r.id.startsWith('strava:'))
+
 let remote = 0
 /** Schreibzugriffe aus Cloud oder Backup behalten ihren ursprünglichen Zeitstempel */
 export async function asRemote<T>(fn: () => Promise<T>): Promise<T> { remote++; try { return await fn() } finally { remote-- } }
@@ -68,8 +72,10 @@ export async function seed() {
     const s = await db.settings.get('main')
     if (!s) await db.settings.put({ ...DEFAULT_SETTINGS })
     else {
+      // Frühere Cloud-Erkennung: Auswahl und Zustimmung entfernen
+      const alt = s as unknown as Record<string, unknown>; const had = 'visionConsent' in alt || alt.ocrEngine === 'vision'; delete alt.visionConsent; if (alt.ocrEngine === 'vision') alt.ocrEngine = 'tesseract'
       const merged = { ...DEFAULT_SETTINGS, ...s, appearance: { ...DEFAULT_SETTINGS.appearance, ...s.appearance }, rest: { ...DEFAULT_SETTINGS.rest, ...s.rest } }
-      if (Object.keys(merged).length !== Object.keys(s).length) await db.settings.put(merged)
+      if (had || Object.keys(merged).length !== Object.keys(s).length) await db.settings.put(merged)
     }
     const have = new Set(await db.exercises.toCollection().primaryKeys())
     const miss = LIBRARY.filter(e => !have.has(e.id))
@@ -77,6 +83,10 @@ export async function seed() {
     if (!(await db.meta.get('seeded'))) {
       await db.templates.bulkPut(structuredClone(TEMPLATES)); await db.warmups.bulkPut(structuredClone(WARMUPS)); await db.locations.bulkPut(structuredClone(LOCATIONS))
       await db.meta.put({ id: 'seeded', value: Date.now() })
+    }
+    if (!(await db.meta.get('routines'))) {
+      const got = new Set(await db.templates.toCollection().primaryKeys()); const l = ROUTINES.filter(r => !got.has(r.id)); if (l.length) await db.templates.bulkAdd(structuredClone(l))
+      await db.meta.put({ id: 'routines', value: Date.now() })
     }
   })
 }

@@ -1,9 +1,10 @@
-import type { Session, Template } from '../lib/types'
+import type { Activity, EnduranceTarget, Session, Template } from '../lib/types'
 import { SportIcon } from './brand'
 import { expectedDuration } from '../lib/stats'
 import { useData, type Data } from '../lib/data'
-import { ago, dayKey, plural } from '../lib/format'
+import { ago, clock, dayKey, hm, km, num, pace, plural } from '../lib/format'
 import { active, makeSession } from '../lib/active'
+import { routineSec } from '../lib/routine'
 import { asset, ask, go, toast } from './store'
 import type { ReactNode } from 'react'
 
@@ -20,9 +21,16 @@ export const photo = (sport: string, name = '', color = '#747c63'): React.CSSPro
 export const lastUse = (t: Template, d: Data) => Math.max(0, ...d.sessions.filter(s => s.templateId === t.id).map(s => s.startedAt), ...d.activities.filter(a => a.templateId === t.id).map(a => a.startedAt)) || null
 export const minutes = (sec: number) => `${Math.max(5, Math.round(sec / 300) * 5)} min`
 export function describe(t: Template, d: Data): string {
-  const e = expectedDuration(t, d.sessions, d.activities, d.settings); const m = `${e.measured ? '' : 'ca. '}${minutes(e.sec)}`
-  return t.sport === 'strength' ? `${plural(t.items.length, 'Übung', 'Übungen')}, ${m}` : [t.endurance?.km ? `${t.endurance.km} km` : t.endurance?.intervals ? `${t.endurance.intervals.reps} Intervalle` : null, m].filter(Boolean).join(', ')
+  if (t.role) return `${plural(t.steps?.length ?? 0, 'Übung', 'Übungen')}, ca. ${Math.max(1, Math.round(routineSec(t) / 60))} min`
+  const e = fullDuration(t, d); const m = `${e.measured ? '' : 'ca. '}${minutes(e.sec)}`
+  return t.sport === 'strength' ? `${plural(t.items.length, 'Übung', 'Übungen')}, ${m}` : t.endurance?.min || t.endurance?.km ? targetText(t.endurance) : m
 }
+/** Vorgaben einer Ausdauereinheit in einer Zeile */
+export const targetText = (e?: EnduranceTarget | null) => (e ? [e.km ? `${num(e.km, 2)} km` : null, e.min ? `${num(e.min, 0)} min` : null, e.pace ? pace(e.pace) : null, e.intervals ? `${e.intervals.reps} × ${clock(e.intervals.work)}, dazwischen ${clock(e.intervals.rest)}` : null, e.intensity || null].filter(Boolean).join(', ') : '')
+/** Tatsächliche Werte einer Aktivität */
+export const actualText = (a: Activity) => { const t = a.moving ?? a.duration; return [a.distance ? km(a.distance, 2) : null, `${hm(a.duration)} h`, a.distance && t ? (a.sport === 'ride' ? `${num((a.distance / t) * 3.6, 1)} km/h` : a.sport === 'run' ? pace(t / (a.distance / 1000)) : null) : null, a.avgHr ? `${num(a.avgHr, 0)} bpm` : null].filter(Boolean).join(', ') }
+/** Training samt Warm-up und Cool-down */
+export const fullDuration = (t: Template, d: Data) => { const e = expectedDuration(t, d.sessions, d.activities, d.settings); return { ...e, sec: e.sec + routineSec(d.routine(t.warmId)) + routineSec(d.routine(t.coolId)) } }
 export function TemplateCard({ t, onClick, badge }: { t: Template; onClick: () => void; badge?: ReactNode }) {
   const d = useData(); const l = lastUse(t, d)
   return <button onClick={onClick} className="glass press text-left overflow-hidden flex flex-col">
@@ -38,7 +46,7 @@ export async function startSession(d: Data, o: Parameters<typeof makeSession>[1]
     if (r === 'open') return go('/session'); if (r !== 'new') return
     const old = await active.discard(); if (old) toast('Vorheriges Training verworfen')
   }
-  await active.start(makeSession(d, { bodyWeight: d.bodyWeight, ...o })); go('/session')
+  await active.start(makeSession(d, { bodyWeight: d.bodyWeight, warm: o.template?.role ? o.template : d.routine(o.template?.warmId), ...o })); go('/session')
 }
 export const sessionDay = (s: Session) => dayKey(s.startedAt)
 export const Dot = ({ c, size = 9 }: { c: string; size?: number }) => <span className="inline-block rounded-full shrink-0" style={{ width: size, height: size, background: c }} />

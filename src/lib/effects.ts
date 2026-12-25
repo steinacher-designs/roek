@@ -10,6 +10,8 @@ let audio: AudioContext | null = null
 /** iOS erlaubt Ton erst nach einer Berührung, deshalb wird der Kontext beim ersten Tipp vorbereitet */
 export function unlockAudio() { try { audio ??= new AudioContext(); void audio.resume() } catch { /* nicht verfügbar */ } }
 export function beep() { if (!audio) return; const t = audio.currentTime; for (const [o, f] of [[0, 660], [0.17, 880]]) { const g = audio.createGain(); const s = audio.createOscillator(); s.frequency.value = f; g.gain.setValueAtTime(0, t + o); g.gain.linearRampToValueAtTime(0.16, t + o + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + o + 0.15); s.connect(g).connect(audio.destination); s.start(t + o); s.stop(t + o + 0.16) } }
+/** Leiser Einzelton am Ende einer Aufwärmübung */
+export function chime() { unlockAudio(); if (!audio) return; const t = audio.currentTime; const g = audio.createGain(); const s = audio.createOscillator(); s.type = 'sine'; s.frequency.value = 523; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.13, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.7); s.connect(g).connect(audio.destination); s.start(t); s.stop(t + 0.75) }
 export const buzz = (st: Settings, p: number | number[] = 8) => { if (st.haptics) navigator.vibrate?.(p) }
 export async function askNotify(): Promise<boolean> { if (!('Notification' in window)) return false; return (Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()) === 'granted' }
 export async function notify(title: string, body: string, tag: string) {
@@ -19,7 +21,7 @@ export async function notify(title: string, body: string, tag: string) {
 }
 export function useEffects(st: Settings) {
   const s = useActive(); const now = useNow()
-  useEffect(() => { if (st.sound) { const f = () => unlockAudio(); addEventListener('pointerdown', f, { once: true }); return () => removeEventListener('pointerdown', f) } }, [st.sound])
+  useEffect(() => { if (st.sound || st.flowSound) { const f = () => unlockAudio(); addEventListener('pointerdown', f, { once: true }); return () => removeEventListener('pointerdown', f) } }, [st.sound, st.flowSound])
   useEffect(() => {
     const r = s?.rest; if (!r || r.fired || r.pausedLeft != null || restLeft(r, now) > 0) return
     const late = now - r.endsAt > 4000

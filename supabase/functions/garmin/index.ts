@@ -1,4 +1,4 @@
-import { b64, dropToken, Fail, json, loadToken, saveToken, serve, user } from '../_shared/util.ts'
+import { b64, dropToken, Fail, json, loadToken, saveToken, serve, TOKEN_KEY, user } from '../_shared/util.ts'
 
 // Garmin Connect Personal API: offizieller, persönlicher Zugang zu den eigenen Daten.
 // https://developer.garmin.com/gc-developer-program/personal/personal-api
@@ -34,17 +34,36 @@ const map = (a: any) => {
   return { externalId: String(a.activityId), name: a.activityName || 'Garmin-Aktivität', sportRaw: String(type), startedAt: start, distance: n(a.distance) ? Math.round(a.distance) : null, duration: Math.round(n(a.elapsedDuration) ?? n(a.duration) ?? 0), moving: n(a.movingDuration) ? Math.round(a.movingDuration) : n(a.duration) ? Math.round(a.duration) : null, avgSpeed: n(a.averageSpeed), maxSpeed: n(a.maxSpeed), avgHr: n(a.averageHR), maxHr: n(a.maxHR), hrZones: z.some(Boolean) ? z : null, elevation: n(a.elevationGain), watts: n(a.avgPower), maxWatts: n(a.maxPower), cadence: run ? Math.round(run) : bike ? Math.round(bike) : null, kcal: n(a.calories) }
 }
 
+/* Gesundheitswerte. Übernommen wird nur, was Garmin tatsächlich liefert, alles andere bleibt leer. */
+// deno-lint-ignore no-explicit-any
+function deep(o: any, keys: RegExp, depth = 0): number | null { if (!o || typeof o !== 'object' || depth > 4) return null; for (const [k, v] of Object.entries(o)) if (keys.test(k) && n(v) != null) return v as number; for (const v of Object.values(o)) if (v && typeof v === 'object' && !Array.isArray(v)) { const x = deep(v, keys, depth + 1); if (x != null) return x } return null }
+// deno-lint-ignore no-explicit-any
+const rows = (j: any): any[] => (Array.isArray(j) ? j : j && typeof j === 'object' ? (Object.values(j).find(v => Array.isArray(v) && v.length && typeof v[0] === 'object') as any[]) ?? [] : [])
+// deno-lint-ignore no-explicit-any
+const dayOf = (o: any): string | null => { const v = o?.calendarDate ?? o?.date ?? o?.dailySleepDTO?.calendarDate ?? o?.summaryDate; return /^\d{4}-\d\d-\d\d/.test(String(v)) ? String(v).slice(0, 10) : null }
+async function health(token: string, from: string, to: string) {
+  const out: { key: string; date: string; value: number }[] = []; const failed: string[] = []
+  const part = async (name: string, path: string, read: (o: unknown) => [string, number | null, number, number][]) => {
+    try { for (const o of rows(await (await get(token, path)).json())) { const d = dayOf(o); if (d) for (const [key, v, lo, hi] of read(o)) if (v != null && v >= lo && v <= hi) out.push({ key, date: d, value: Math.round(v * 10) / 10 }) } } catch (e) { if (e instanceof Fail && (e.status === 409 || e.status === 429)) throw e; failed.push(name) }
+  }
+  await part('Schlaf', `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${from}&endDate=${to}`, o => { const s = deep(o, /^(sleepTimeSeconds|totalSleepSeconds|totalSleepTimeInSeconds|sleepTimeInSeconds|durationInSeconds)$/); return [['sleep', s == null ? null : s / 3600, 0.5, 20]] })
+  await part('HRV', `/hrv-service/hrv/daily/${from}/${to}`, o => [['hrv', deep(o, /^(lastNightAvg|lastNightAverage|nightlyAvg)$/), 1, 400]])
+  await part('Tageswerte', `/usersummary-service/v2/dailysummaries?startDate=${from}&endDate=${to}`, o => [['rhr', deep(o, /^(restingHeartRate|restingHeartRateInBeatsPerMinute|resting|restingValue)$/), 20, 150], ['steps', deep(o, /^(totalSteps|steps|stepsCount)$/), 0, 200000]])
+  return { values: out, failed }
+}
+
 serve(async req => {
   if (req.method !== 'POST') throw new Fail('Nicht erlaubt.', 405)
   const u = await user(req); const b = await req.json()
   switch (b.action) {
     case 'connect': { const key = String(b.key ?? '').trim(); if (key.length < 10 || key.length > 4000 || /\s/.test(key)) throw new Fail('Das sieht nicht nach einem vollständigen Schlüssel aus.'); const t = await exchange(key); await get(t.token, '/activitylist-service/activities/search/activities?start=0&limit=1'); await saveToken(u.id, 'garmin', t, { expires_at: new Date(t.until).toISOString() }); return json({ ok: true }) }
-    case 'status': { const t = await loadToken<Tok>(u.id, 'garmin'); return json({ configured: !!Deno.env.get('TOKEN_KEY'), connected: !!t }) }
+    case 'status': { const t = await loadToken<Tok>(u.id, 'garmin'); return json({ configured: !!TOKEN_KEY, connected: !!t }) }
     case 'sync': {
       const per = 50; const start = Math.max(0, Math.min(200, Number(b.page) || 0)) * per; const q = new URLSearchParams({ start: String(start), limit: String(per) }); if (b.after) q.set('startDate', new Date(Number(b.after) * 1000).toISOString().slice(0, 10))
       const l = await (await get(await access(u.id), `/activitylist-service/activities/search/activities?${q}`)).json(); if (!Array.isArray(l)) throw new Fail('Garmin hat unerwartet geantwortet.', 502)
       return json({ activities: l.map(map).filter(x => x.startedAt && x.duration), more: l.length === per })
     }
+    case 'health': { const ok = (x: unknown) => /^\d{4}-\d\d-\d\d$/.test(String(x)); if (!ok(b.from) || !ok(b.to)) throw new Fail('Ungültiger Zeitraum.'); return json(await health(await access(u.id), b.from, b.to)) }
     case 'file': { if (!/^\d+$/.test(String(b.id))) throw new Fail('Ungültige Aktivität.'); const r = await get(await access(u.id), `/download-service/files/activity/${b.id}`); const z = new Uint8Array(await r.arrayBuffer()); if (z.length > 12e6) throw new Fail('Die Datei ist zu groß.'); return json({ zip: b64(z) }) }
     case 'disconnect': await dropToken(u.id, 'garmin'); return json({ ok: true })
   }

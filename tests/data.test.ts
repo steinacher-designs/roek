@@ -73,7 +73,7 @@ describe('Kernablauf', () => {
   })
   it('Progression nur als Vorschlag', async () => {
     await db.exercises.update('bankdruecken', { prog: { enabled: true, repMin: 6, repMax: 8, sets: 3, step: 2.5 } }); await mk('2026-12-01', [{ weight: 70, reps: 8 }, { weight: 70, reps: 8 }, { weight: 70, reps: 8 }]); const c = await ctx()
-    expect(progressionFor(c.exercises.get('bankdruecken'), c.sessions, c.settings)?.weight).toBe(72.5); expect(progressionFor(c.exercises.get('bankdruecken'), c.sessions, { ...c.settings, overload: false })).toBeNull()
+    expect(progressionFor(c.exercises.get('bankdruecken'), c.sessions, c, undefined, Date.parse('2026-12-08'))?.weight).toBe(72.5); expect(progressionFor(c.exercises.get('bankdruecken'), c.sessions, { ...c, settings: { ...c.settings, overload: false } }, undefined, Date.parse('2026-12-08'))).toBeNull()
   })
 })
 describe('Statistik', () => {
