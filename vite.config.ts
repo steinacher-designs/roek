@@ -18,7 +18,7 @@ export default defineConfig({
     ...(process.env.VITE_DEMO ? { rolldownOptions: { output: { codeSplitting: false, entryFileNames: 'assets/roek.js', assetFileNames: 'assets/[name][extname]' } } } : {}) },
   plugins: [react(), tailwind(), VitePWA({
     registerType: 'prompt', injectRegister: false,
-    includeAssets: ['icons/*.png', 'icons/*.svg', 'bg/*'],
+    includeAssets: ['icons/*.png', 'icons/*.svg', 'bg/*', 'avatar/*'],
     manifest: {
       id: './', name: 'RØK Hybrid Training System', short_name: 'RØK', description: 'Trainingsbuch für Kraft und Ausdauer. Offline und privat.', lang: 'de', dir: 'ltr',
       start_url: './', scope: './', display: 'standalone', orientation: 'portrait', background_color: '#121410', theme_color: '#121410', categories: ['fitness', 'health', 'sports'],

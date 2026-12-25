@@ -1,4 +1,5 @@
 import { Award, Bell, Cloud, Database, Dumbbell, LayoutList, MapPin, Palette, Plane, RefreshCw, Ruler, SlidersHorizontal, Thermometer } from 'lucide-react'
+import { useState } from 'react'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
 import { doneSessions } from '../lib/stats'
@@ -6,14 +7,15 @@ import { hm, kg, num, dayKey } from '../lib/format'
 import { Header, Page, Row, Rows, Section } from '../ui/kit'
 import { supported, up } from '../lib/update'
 import { go, useStore } from '../ui/store'
-import { Mark, Wordmark } from '../ui/brand'
+import { Wordmark } from '../ui/brand'
+import { AvatarSheet, MyAvatar } from '../ui/avatar'
 import { BGS } from './SettingsView'
 
 const I = { size: 18, strokeWidth: 1.6 }
 export default function Profil() {
-  const d = useData(); const s = d.settings; const live = !!useActive(); const u = useStore(up); const n = doneSessions(d.sessions).length + d.activities.length; const time = [...d.sessions, ...d.activities].reduce((a, x) => a + x.duration, 0); const first = Math.min(...d.sessions.map(x => x.startedAt), ...d.activities.map(x => x.startedAt)); const br = d.breaks.find(b => b.to >= dayKey())
+  const [pic, setPic] = useState(false); const d = useData(); const s = d.settings; const live = !!useActive(); const u = useStore(up); const n = doneSessions(d.sessions).length + d.activities.length; const time = [...d.sessions, ...d.activities].reduce((a, x) => a + x.duration, 0); const first = Math.min(...d.sessions.map(x => x.startedAt), ...d.activities.map(x => x.startedAt)); const br = d.breaks.find(b => b.to >= dayKey())
   return <Page docked={live}><Header left={null} title={<span className="text-[23px] tracking-[-.035em]">Profil.</span>} right={<button className="pill press" aria-label="Auszeichnungen" onClick={() => go('/auszeichnungen')}><Award size={19} strokeWidth={1.6} /></button>} />
-    <button className="press flex items-center gap-4 w-full text-left mt-2 mb-6" onClick={() => go('/einstellungen/person')}><span className="glass !rounded-full w-[74px] h-[74px] grid place-items-center text-[28px] font-medium tracking-[-.04em]">{s.name ? s.name.trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase() : <Mark size={34} />}</span><span><span className="block text-[29px] leading-tight font-medium tracking-[-.04em]">{s.name || 'Dein Profil'}</span><span className="sub block">{[s.goal, d.bodyWeight ? kg(d.bodyWeight) : null, s.height ? `${s.height} cm` : null].filter(Boolean).join(', ')}</span></span></button>
+    <div className="flex items-center gap-4 mt-2 mb-6"><button className="press rounded-full shrink-0" aria-label="Profilbild ändern" onClick={() => setPic(true)}><MyAvatar size={84} /></button><button className="press flex-1 min-w-0 text-left min-h-[60px]" onClick={() => go('/einstellungen/person')}><span className="block text-[29px] leading-tight font-medium tracking-[-.04em]">{s.name || 'Dein Profil'}</span><span className="sub block">{[s.goal, d.bodyWeight ? kg(d.bodyWeight) : null, s.height ? `${s.height} cm` : null].filter(Boolean).join(', ')}</span></button></div>{pic && <AvatarSheet onClose={() => setPic(false)} />}
     {n > 0 && <div className="grid grid-cols-3 gap-4 mb-7 px-1">{[[num(n, 0), 'Einheiten'], [hm(time), 'Stunden'], [num(d.awards.length, 0), 'Auszeichnungen']].map(([a, b]) => <div key={b}><div className="text-[27px] leading-none font-medium tracking-[-.04em]">{a}</div><div className="sub mt-1.5">{b}</div></div>)}</div>}
     <Rows><Row icon={<Ruler {...I} />} label="Körperwerte" onClick={() => go('/analyse/koerper')} /><Row icon={<Award {...I} />} label="Auszeichnungen und Ziele" onClick={() => go('/auszeichnungen')} /></Rows>
     <Section title="Training"><Rows><Row icon={<SlidersHorizontal {...I} />} label="Sätze, Pausen und Gewichte" onClick={() => go('/einstellungen/training')} /><Row icon={<Thermometer {...I} />} label="Aufwärm- und Prozentvorlagen" onClick={() => go('/einstellungen/aufwaermen')} /><Row icon={<MapPin {...I} />} label="Trainingsorte und Scheiben" value={d.location?.name} chevron onClick={() => go('/einstellungen/orte')} /><Row icon={<Plane {...I} />} label="Trainingspausen" value={br ? 'geplant' : undefined} chevron onClick={() => go('/einstellungen/pausen')} /><Row icon={<Dumbbell {...I} />} label="Übungsbibliothek" onClick={() => go('/training/uebungen')} /></Rows></Section>

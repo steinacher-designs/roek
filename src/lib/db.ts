@@ -102,7 +102,8 @@ export async function seed() {
 const SPACE = import.meta.env.VITE_DEMO === '1' ? 'roek-demo' : 'roek'
 export const MIRROR = `${SPACE}-live`
 export const AUTH = `${SPACE}-auth`
-export async function wipe() { await db.delete(); try { for (const k of Object.keys(localStorage)) if (k === MIRROR || k.startsWith(AUTH)) localStorage.removeItem(k) } catch { /* nicht verfügbar */ } await db.open(); await seed() }
+export const START = `${SPACE}-start`
+export async function wipe() { await db.delete(); try { for (const k of Object.keys(localStorage)) if (k === MIRROR || k === START || k.startsWith(AUTH)) localStorage.removeItem(k) } catch { /* nicht verfügbar */ } await db.open(); await seed() }
 /** Browser bitten, die Daten nicht automatisch zu verwerfen */
 export async function persistStorage(): Promise<boolean> { try { return (await navigator.storage?.persist?.()) ?? false } catch { return false } }
 export const patchSettings = (p: Partial<Settings>) => db.settings.update('main', p as never)

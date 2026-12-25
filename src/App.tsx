@@ -2,7 +2,7 @@ import { lazy, memo, Suspense, useEffect, useState } from 'react'
 import { ChartNoAxesColumn, CalendarDays, Dumbbell, House, UserRound, Play, Pause } from 'lucide-react'
 import { DataProvider, useData, checkAwards } from './lib/data'
 import { active, useActive } from './lib/active'
-import { db, seed } from './lib/db'
+import { db, seed, START } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
 import { asset, go, route, useHour, useNow, usePadId, useStore } from './ui/store'
@@ -68,9 +68,11 @@ function LiveDock() {
   return <button className="dock dock-glass press rounded-full h-[56px] flex items-center gap-3 pl-5 pr-2 text-left" onClick={() => go('/session')} aria-label="Laufendes Training öffnen"><span className="w-2 h-2 rounded-full" style={{ background: s.color }} /><span className="flex-1 min-w-0"><span className="block truncate font-medium">{s.name}.</span><span className="block text-[12.5px] text-[var(--ink-2)] -mt-0.5">{s.pausedAt ? 'pausiert' : all.length ? `${all.filter(x => x.done).length} von ${all.length} Sätzen` : 'läuft'}</span></span><span className="mono text-[17px]">{hms(elapsed(s, now))}</span><span className="w-10 h-10 rounded-full grid place-items-center bg-[#e4e3da] text-[#171a16]">{s.pausedAt ? <Pause size={16} fill="currentColor" strokeWidth={0} /> : <Play size={16} fill="currentColor" strokeWidth={0} className="ml-0.5" />}</span></button>
 }
 function Backdrop() {
-  const { settings: { appearance: a } } = useData(); const [own, setOwn] = useState<string | null>(null)
+  const { settings: { appearance: a, intro } } = useData(); const [own, setOwn] = useState<string | null>(null)
   useEffect(() => { if (a.bg !== 'custom') return setOwn(null); let u = ''; void db.media.get('background').then(m => { if (m) { u = URL.createObjectURL(m.blob); setOwn(u) } }); return () => { if (u) URL.revokeObjectURL(u) } }, [a.bg])
   useEffect(() => { const s = document.documentElement.style; s.setProperty('--bg-bright', String(a.brightness / 100)); s.setProperty('--bg-blur', `${a.blur}px`); s.setProperty('--bg-sat', String(a.sat / 100)); s.setProperty('--glass-a', String(a.glass / 100)); s.setProperty('--accent', a.accent) }, [a])
+  // Hintergrund für die Startanimation merken, sie läuft, bevor die Datenbank offen ist
+  useEffect(() => { try { const img = a.bg === 'black' || a.bg === 'custom' ? null : bgLayers(a.bg, `./bg/${a.bg}.webp`); localStorage.setItem(START, JSON.stringify({ intro, img, filter: `blur(${a.blur + 12}px) brightness(${(a.brightness / 100) * 0.55}) saturate(${a.sat / 100})` })) } catch { /* Speicher gesperrt */ } }, [a, intro])
   const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : asset(`bg/${a.bg}.webp`)
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
@@ -95,7 +97,7 @@ export default function App() {
       } catch (e) { setMsg(String((e as Error)?.message ?? e)); setState('error') }
     })()
   }, [])
-  useEffect(() => { if (state !== 'load') { const n = document.getElementById('splash'); n?.classList.add('out'); setTimeout(() => n?.remove(), 420) } }, [state])
+  useEffect(() => { if (state !== 'load') requestAnimationFrame(() => (window as unknown as { roekReady?: () => void }).roekReady?.()) }, [state])
   if (state === 'error') return <div className="page"><Mark size={44} /><h1 className="h2 mt-6">Der Speicher ist nicht erreichbar.</h1><p className="sub mt-2">Im privaten Modus oder bei vollem Speicher blockiert der Browser den Zugriff. Öffne RØK in einem normalen Fenster und versuche es erneut.</p><p className="mono text-[12px] dim mt-4">{msg}</p><Btn className="mt-6" onClick={() => location.reload()}>Neu laden</Btn></div>
   return state === 'ok' ? <DataProvider fallback={null}><Shell /></DataProvider> : null
 }

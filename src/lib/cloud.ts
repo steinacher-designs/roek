@@ -1,5 +1,6 @@
 import type { SupabaseClient, Session as Auth } from '@supabase/supabase-js'
 import type { Activity, Row, Session, Settings } from './types'
+import { forCloud } from './avatar'
 import { FIELDWISE, mergeMoves, mergeRow, same, sameRow } from './merge'
 import { AUTH, asRemote, db, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
 import { addDays, clock, dayKey, num } from './format'
@@ -109,7 +110,7 @@ export async function sync(t: Transport, key = 'default'): Promise<{ up: number;
         else if (r.data) {
           if (r.tbl === 'awards') { const same = await db.awards.where('key').equals(String(r.data.key)).first(); if (same && same.id !== r.id) await db.awards.delete(same.id) }
           // Zugangsdaten und Einrichtung des Geräts bleiben lokal
-          const keep = r.tbl === 'settings' && old ? { supabaseUrl: old.supabaseUrl, supabaseKey: old.supabaseKey, onboarded: old.onboarded || r.data.onboarded, moves: mergeMoves(old.moves, r.data.moves as never) } : {}
+          const keep = r.tbl === 'settings' && old ? { supabaseUrl: old.supabaseUrl, supabaseKey: old.supabaseKey, onboarded: old.onboarded || r.data.onboarded, moves: mergeMoves(old.moves, r.data.moves as never), avatar: r.data.avatar ?? old.avatar } : {}
           await tb.put({ ...r.data, ...keep, id: r.id, updatedAt: 'moves' in keep && !same(keep.moves, r.data.moves) ? Date.now() : r.client_at }); await db.tombstones.delete(`${r.tbl}:${r.id}`)
         }
         down++
@@ -121,7 +122,7 @@ export async function sync(t: Transport, key = 'default'): Promise<{ up: number;
   const out: Omit<Remote, 'seq'>[] = []
   for (const tbl of SYNC_TABLES) for (const r of await db.table(tbl).filter(x => (x.updatedAt ?? 1) > st.pushed).toArray()) {
     if ((tbl === 'sessions' && r.status === 'active') || restricted(tbl, r)) continue
-    const data = tbl === 'settings' ? { ...r, supabaseUrl: '', supabaseKey: '' } : tbl === 'scans' ? { ...r, pages: [] } : r
+    const data = tbl === 'settings' ? { ...r, supabaseUrl: '', supabaseKey: '', avatar: forCloud(r.avatar) } : tbl === 'scans' ? { ...r, pages: [] } : r
     out.push({ tbl, id: r.id, data, deleted: false, client_at: r.updatedAt ?? 1 })
   }
   for (const x of await db.tombstones.where('at').above(st.pushed).toArray()) out.push({ tbl: x.tbl, id: x.row, data: null, deleted: true, client_at: x.at })

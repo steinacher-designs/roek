@@ -1,3 +1,4 @@
+import type { Avatar } from './avatar'
 export type SetType = 'W' | 'A' | 'D' | 'F' | 'B'
 export type Kind = 'weight' | 'bw' | 'bwplus' | 'assist' | 'time' | 'distance'
 export type Sport = 'strength' | 'run' | 'ride' | 'other'
@@ -247,4 +248,9 @@ export interface Settings extends Row {
   /** Eigene Übungen für Aufwärmen, Mobility und Cool-down */
   moves: OwnMove[]
   ocrEngine: 'tesseract' | 'trocr'
+  avatar?: Avatar
+  /** Kleines Profilbild neben der Begrüßung */
+  avatarHome: boolean
+  /** Logoanimation beim Kaltstart */
+  intro: boolean
 }

@@ -15,6 +15,6 @@ with sync_playwright() as p:
     shot('icon-192.png', 192, 192, 120); shot('icon-512.png', 512, 512, 320); shot('maskable-512.png', 512, 512, 250); shot('apple-touch-icon.png', 180, 180, 112); shot('favicon-32.png', 32, 32, 25); shot('badge.png', 96, 96, 84, color='#fff', transparent=True)
     links = []
     for w, h, r in PHONES:
-        n = f'splash-{w*r}x{h*r}.png'; shot(n, w * r, h * r, 112 * r, bg='background:#121410'); links.append(f'<link rel="apple-touch-startup-image" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {r}) and (orientation: portrait)" href="./icons/{n}" />')
+        n = f'splash-{w*r}x{h*r}.png'; shot(n, w * r, h * r, 0, bg='background:#0d0f0e'); links.append(f'<link rel="apple-touch-startup-image" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {r}) and (orientation: portrait)" href="./icons/{n}" />')
     b.close()
 f = root / 'index.html'; s = f.read_text(); s = re.sub(r'<!--SPLASH-->(.*?<!--/SPLASH-->)?', lambda _: '<!--SPLASH-->\n    ' + '\n    '.join(links) + '\n    <!--/SPLASH-->', s, flags=re.S); f.write_text(s)
