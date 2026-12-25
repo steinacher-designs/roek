@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Check, Download, FileSpreadsheet, GripVertical, ImagePlus, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Check, Download, FileSpreadsheet, GripVertical, History, ImagePlus, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Appearance, Break, Location, Settings } from '../lib/types'
 import { useData, checkAwards } from '../lib/data'
@@ -13,6 +13,7 @@ import { SET_TYPES } from '../lib/calc'
 import { addDays, ago, dateFull, dayKey, dateLong, kg, num, plural, uid } from '../lib/format'
 import { Btn, Card, Chips, Empty, Header, IconBtn, Label, Num, NumRow, Page, PickRow, Row, Rows, Section, Sheet, Text, ToggleRow } from '../ui/kit'
 import { asset, ask, back, confirmDelete, go, toast, useStore } from '../ui/store'
+import { SNAPSHOT } from '../lib/cloud'
 import { activitiesCsv, bodyCsv, download, importSetsCsv, makeBackup, readBackup, restoreBackup, setsCsv } from '../lib/backup'
 import { askNotify, beep, notify, unlockAudio } from '../lib/effects'
 import { bgLayers } from '../ui/parts'
@@ -103,8 +104,9 @@ function DataPage() {
   const del = async () => { if ((await ask({ title: 'Alle Daten auf diesem Gerät löschen?', text: `${plural(d.sessions.length + d.activities.length, 'Einheit', 'Einheiten')}, Vorlagen, Pläne und Einstellungen werden unwiderruflich entfernt. Gesicherte Daten in deinem Konto bleiben bestehen.`, actions: [{ label: 'Zuerst sichern', value: 'b', kind: 'main' }, { label: 'Endgültig löschen', value: 'y', kind: 'rust' }, { label: 'Abbrechen', value: 'x', kind: 'soft' }] }).then(async r => { if (r === 'b') await save(); return r })) !== 'y') return; if (active.get()) await active.discard(); await wipe(); go('/', true); location.reload() }
   const save = async () => { download(`RØK Sicherung ${stamp}.json`, JSON.stringify(await makeBackup()), 'application/json'); await db.meta.put({ id: 'lastBackup', value: Date.now() }) }
   const last = useLiveQuery(() => db.meta.get('lastBackup'), [])?.value as number | undefined
+  const before = useLiveQuery(() => db.media.get(SNAPSHOT), [])
   return <><input ref={f} type="file" accept=".json,application/json" hidden data-testid="restore" onChange={e => { void restore(e.target.files?.[0]); e.target.value = '' }} /><input ref={c} type="file" accept=".csv,text/csv" hidden data-testid="csv" onChange={e => { void csv(e.target.files?.[0]); e.target.value = '' }} />
-    <Rows><Row icon={<Download size={18} strokeWidth={1.6} />} label="Vollständig sichern" sub={last ? `Zuletzt am ${dateFull(last)}` : 'Alle Daten als Datei speichern'} chevron={false} onClick={save} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Sicherung einspielen" chevron={false} onClick={() => f.current?.click()} /></Rows>
+    <Rows><Row icon={<Download size={18} strokeWidth={1.6} />} label="Vollständig sichern" sub={last ? `Zuletzt am ${dateFull(last)}` : 'Alle Daten als Datei speichern'} chevron={false} onClick={save} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Sicherung einspielen" chevron={false} onClick={() => f.current?.click()} />{before && <Row icon={<History size={18} strokeWidth={1.6} />} label="Stand vor der ersten Anmeldung" sub={`Automatisch gesichert am ${dateFull(before.at)}`} chevron={false} onClick={() => void restore(before.blob as File)} />}</Rows>
     <Section title="Tabellen"><Rows><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Kraftsätze als CSV" chevron={false} onClick={() => download(`RØK Sätze ${stamp}.csv`, setsCsv(d.sessions), 'text/csv')} /><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Ausdauer als CSV" chevron={false} onClick={async () => download(`RØK Ausdauer ${stamp}.csv`, await activitiesCsv(), 'text/csv')} /><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Körperwerte als CSV" chevron={false} onClick={async () => download(`RØK Körperwerte ${stamp}.csv`, await bodyCsv(), 'text/csv')} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Kraftsätze aus CSV importieren" sub="Spalten Datum, Übung, Gewicht, Wiederholungen" chevron={false} onClick={() => c.current?.click()} /></Rows></Section>
     <Section title="Speicher"><Rows><Row label="Belegt" value={info ? `${num(info.used / 1e6, 1)} MB` : '–'} /><Row label="Vor automatischem Löschen geschützt" sub={info?.safe ? undefined : 'Bei Platzmangel darf der Browser Daten entfernen. Auf dem Home-Bildschirm ist RØK besser geschützt.'} value={info?.safe ? 'Ja' : 'Nein'} chevron={false} onClick={info?.safe ? undefined : async () => { const ok = await persistStorage(); setInfo({ used: info?.used ?? 0, safe: ok }); toast(ok ? 'Speicher ist geschützt' : 'Der Browser hat den Schutz noch nicht gewährt') }} /></Rows></Section>
     <Rows className="mt-6"><Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Alle Daten löschen" onClick={del} /></Rows></>

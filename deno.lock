@@ -37,7 +37,6 @@
         "npm:react-dom@^19.3.1",
         "npm:react@^19.3.1",
         "npm:recharts@^3.11.3",
-        "npm:simple-icons@^16.41.0",
         "npm:tailwindcss@^4.3.5",
         "npm:tesseract.js@7",
         "npm:typescript@^5.9.3",

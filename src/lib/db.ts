@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Location, Media, PercentTemplate, PlanEntry, Recurring, Row, Scan, Session, Settings, Template, Track, WarmupTemplate, WeekGoal } from './types'
 import { LIBRARY } from '../data/exercises'
 import { ROUTINES } from '../data/moves'
+import { pristine } from './merge'
 import { DEFAULT_SETTINGS, LOCATIONS, TEMPLATES, WARMUPS } from '../data/templates'
 
 export const SCHEMA = 1
@@ -66,11 +67,13 @@ export async function remove(tbl: SyncTable, id: string): Promise<() => Promise<
   return async () => { if (old) await db.transaction('rw', t, db.tombstones, async () => { await t.put(old); await db.tombstones.delete(`${tbl}:${id}`) }) }
 }
 
+/** Mitgelieferte Daten tragen den Zeitstempel 1. So kann eine frische Installation beim Abgleich nie eigene Änderungen überholen. */
+const stock = <T extends Row>(l: T[]) => structuredClone(l).map(r => ({ ...r, updatedAt: 1 }))
 /** Erstbefüllung und Ergänzung der Bibliothek bei App-Updates. Eigene Einstellungen je Übung bleiben erhalten. */
 export async function seed() {
-  await db.transaction('rw', [db.settings, db.exercises, db.templates, db.warmups, db.locations, db.meta], async () => {
+  await asRemote(() => db.transaction('rw', [db.settings, db.exercises, db.templates, db.warmups, db.locations, db.meta], async () => {
     const s = await db.settings.get('main')
-    if (!s) await db.settings.put({ ...DEFAULT_SETTINGS })
+    if (!s) await db.settings.put({ ...DEFAULT_SETTINGS, updatedAt: 1 })
     else {
       // Frühere Cloud-Erkennung: Auswahl und Zustimmung entfernen
       const alt = s as unknown as Record<string, unknown>; const had = 'visionConsent' in alt || alt.ocrEngine === 'vision'; delete alt.visionConsent; if (alt.ocrEngine === 'vision') alt.ocrEngine = 'tesseract'
@@ -79,16 +82,21 @@ export async function seed() {
     }
     const have = new Set(await db.exercises.toCollection().primaryKeys())
     const miss = LIBRARY.filter(e => !have.has(e.id))
-    if (miss.length) await db.exercises.bulkPut(miss.map(e => ({ ...e })))
+    if (miss.length) await db.exercises.bulkPut(stock(miss))
     if (!(await db.meta.get('seeded'))) {
-      await db.templates.bulkPut(structuredClone(TEMPLATES)); await db.warmups.bulkPut(structuredClone(WARMUPS)); await db.locations.bulkPut(structuredClone(LOCATIONS))
+      await db.templates.bulkPut(stock(TEMPLATES)); await db.warmups.bulkPut(stock(WARMUPS)); await db.locations.bulkPut(stock(LOCATIONS))
       await db.meta.put({ id: 'seeded', value: Date.now() })
     }
     if (!(await db.meta.get('routines'))) {
-      const got = new Set(await db.templates.toCollection().primaryKeys()); const l = ROUTINES.filter(r => !got.has(r.id)); if (l.length) await db.templates.bulkAdd(structuredClone(l))
+      const got = new Set(await db.templates.toCollection().primaryKeys()); const l = ROUTINES.filter(r => !got.has(r.id)); if (l.length) await db.templates.bulkAdd(stock(l))
       await db.meta.put({ id: 'routines', value: Date.now() })
     }
-  })
+    // Ältere Installationen: Unverändertes nachträglich als mitgeliefert kennzeichnen
+    if (!(await db.meta.get('stamped'))) {
+      for (const t of ['settings', 'exercises', 'templates', 'warmups', 'locations']) { const tb = db.table(t); const l = (await tb.toArray()).filter(r => r.updatedAt !== 1 && pristine(t, r)); if (l.length) await tb.bulkPut(l.map(r => ({ ...r, updatedAt: 1 }))) }
+      await db.meta.put({ id: 'stamped', value: Date.now() })
+    }
+  }))
 }
 // Eigene Schlüssel: Auf derselben Adresse können andere Seiten liegen, deren Daten bleiben unberührt
 const SPACE = import.meta.env.VITE_DEMO === '1' ? 'roek-demo' : 'roek'

@@ -10,3 +10,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.account]
 verify_jwt = false
+
+[functions.signup]
+verify_jwt = false

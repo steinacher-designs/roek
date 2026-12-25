@@ -10,6 +10,11 @@ export const DEMO = import.meta.env.VITE_DEMO === '1'
 export const asset = (p: string): string => (DEMO && (window as unknown as { ROEK?: Record<string, string> }).ROEK?.[p]) || `${import.meta.env.BASE_URL}${p}`
 /* Navigation über den URL-Hash: funktioniert auf GitHub Pages ohne Serverregeln.
    Die Demo läuft in einem Rahmen ohne eigene Adresse und merkt sich den Weg selbst. */
+/** Link „Passwort zurücksetzen“ aus der Mail. Die Angaben verlassen die Adresszeile sofort. */
+export const recovery: { access?: string; refresh?: string; failed?: boolean } | null = (() => {
+  if (DEMO || !/(^#|&)(access_token|error_code)=/.test(location.hash)) return null
+  const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', '#/verbindungen?passwort'); return q.get('type') === 'recovery' && q.get('access_token') ? { access: q.get('access_token')!, refresh: q.get('refresh_token')! } : { failed: true }
+})()
 export const route = store(DEMO ? '/' : location.hash.slice(1) || '/')
 let depth = 0
 const trail: string[] = [DEMO ? '/' : route.get()]

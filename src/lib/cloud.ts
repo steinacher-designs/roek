@@ -1,5 +1,6 @@
 import type { SupabaseClient, Session as Auth } from '@supabase/supabase-js'
-import type { Activity, Session, Settings } from './types'
+import type { Activity, Row, Session, Settings } from './types'
+import { FIELDWISE, mergeMoves, mergeRow, same, sameRow } from './merge'
 import { AUTH, asRemote, db, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
 import { addDays, clock, dayKey, num } from './format'
 import { isWork } from './calc'
@@ -24,11 +25,24 @@ export function explain(e: unknown): string {
   if (/Invalid login/i.test(m)) return 'E-Mail oder Passwort stimmen nicht.'
   if (/Email not confirmed/i.test(m)) return 'Bitte zuerst den Link in der Bestätigungsmail öffnen.'
   if (/already registered/i.test(m)) return 'Für diese E-Mail gibt es schon ein Konto. Melde dich an.'
+  if (/not authorized|error sending|smtp/i.test(m)) return 'An diese Adresse kann der Server derzeit keine Mail senden.'
+  if (/rate limit|too many|security purposes/i.test(m)) return 'Zu viele Versuche. Bitte warte ein paar Minuten.'
+  if (/different from the old/i.test(m)) return 'Das ist dein bisheriges Passwort. Wähle ein neues.'
   if (/Password should|weak/i.test(m)) return 'Das Passwort ist zu kurz oder zu einfach.'
   if (/Backend|Secret|Funktion „/i.test(m)) { console.warn(m); return 'Diese Verbindung ist gerade nicht verfügbar.' }
   if (/relation .*records|push_records|schema cache/i.test(m)) { console.warn(m); return 'Der Abgleich ist gerade nicht verfügbar.' }
   return m
 }
+/** Neues Konto anlegen und gleich anmelden */
+export async function register(s: Settings, email: string, password: string) {
+  const c = await getClient(s); const cfg = cloudConfig(s); if (!c || !cfg) throw new Error('Der Server ist nicht eingerichtet.')
+  const r = await fetch(`${cfg.url}/functions/v1/signup`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email, password }) })
+  if (r.status === 404) { const { data, error } = await c.auth.signUp({ email, password }); if (error) throw error; if (!data.session) throw new Error('Bestätige zuerst den Link in der Mail und melde dich dann an.'); return }
+  if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? `Fehler ${r.status}`)
+  const { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error
+}
+/** Adresse, an der Mails und Anbieter zurückkehren */
+export const appUrl = () => location.href.split('#')[0]
 /** Backend-Funktion aufrufen. Fehlertexte kommen aus der Funktion selbst, nichts wird simuliert. */
 export async function call<T>(s: Settings, name: string, body: unknown): Promise<T> {
   const c = await getClient(s); if (!c) throw new Error('Dafür brauchst du zuerst ein Konto.')
@@ -43,29 +57,67 @@ export async function call<T>(s: Settings, name: string, body: unknown): Promise
 export interface Remote { tbl: string; id: string; data: Record<string, unknown> | null; deleted: boolean; client_at: number; seq: number }
 export interface Transport { push: (rows: Omit<Remote, 'seq'>[]) => Promise<void>; pull: (after: number, limit: number) => Promise<Remote[]> }
 const PAGE = 500
+/** Stand dieses Geräts vor der ersten Anmeldung, einmal je Konto. Bleibt nur auf dem Gerät. */
+export const SNAPSHOT = 'before-login'
+async function keepSnapshot(key: string) {
+  if ((await db.meta.get(`snap:${key}`))?.value) return
+  const { makeBackup } = await import('./backup'); await db.media.put({ id: SNAPSHOT, blob: new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }), at: Date.now() }); await db.meta.put({ id: `snap:${key}`, value: Date.now() })
+}
+/** Erster Abgleich, und dieselbe Zeile gibt es hier wie dort mit eigenen Änderungen. Nichts davon geht verloren. */
+async function reconcile(r: Remote, old: (Row & Record<string, unknown>) | undefined, preferCloud: boolean): Promise<boolean> {
+  const tb = db.table(r.tbl); const cloud = { ...r.data, id: r.id } as Row & Record<string, unknown>
+  // Hier gelöscht, im Konto noch da: das Konto gilt
+  if (!old) { await tb.put({ ...cloud, updatedAt: r.client_at }); await db.tombstones.delete(`${r.tbl}:${r.id}`); return true }
+  if (r.tbl === 'sessions' && old.status === 'active') return false
+  if (sameRow(old, cloud)) { await tb.put({ ...old, updatedAt: r.client_at }); return false }
+  const newer = preferCloud || r.client_at > (old.updatedAt ?? 0)
+  if (FIELDWISE.has(r.tbl)) {
+    const m = mergeRow(r.tbl, old, cloud, newer); if (r.tbl === 'settings') Object.assign(m, { supabaseUrl: old.supabaseUrl, supabaseKey: old.supabaseKey, onboarded: old.onboarded || cloud.onboarded })
+    await tb.put({ ...m, updatedAt: Date.now() }); return true
+  }
+  if (r.tbl === 'templates') {
+    const lost = newer ? old : cloud; const id = `${r.id}~${newer ? 'geraet' : 'konto'}`
+    if (!(await tb.get(id))) await tb.put({ ...structuredClone(lost), id, name: `${lost.name} (${newer ? 'dieses Gerät' : 'Konto'})`, updatedAt: Date.now() })
+  }
+  if (!newer) return false
+  await tb.put({ ...cloud, updatedAt: r.client_at }); return true
+}
+/** Frisches Gerät ohne Trainings: Der Wochenplan aus dem Konto gilt, sonst stünde jede Einheit doppelt da. Der verworfene Plan steckt in der Sicherung von vorher. */
+async function oneWeek(cloud: Set<string>) {
+  if (!cloud.size) return
+  const gone = (await db.recurring.toArray()).filter(x => !cloud.has(x.id)).map(x => x.id)
+  await asRemote(() => db.transaction('rw', db.recurring, db.plan, async () => { await db.recurring.bulkDelete(gone); await db.plan.filter(p => !!p.recurringId && gone.includes(p.recurringId) && !p.sessionId && !p.activityId).delete() }))
+}
 /** Geräteübergreifender Abgleich je Datensatz, die jüngere Änderung gewinnt. Laufende Trainings bleiben auf dem Gerät. */
 export async function sync(t: Transport, key = 'default'): Promise<{ up: number; down: number }> {
-  const ck = `sync:${key}`; const st = ((await db.meta.get(ck))?.value as { seq: number; pushed: number } | undefined) ?? { seq: 0, pushed: 0 }; const began = Date.now(); let down = 0; let up = 0
+  const ck = `sync:${key}`; const known = (await db.meta.get(ck))?.value as { seq: number; pushed: number } | undefined; const st = known ?? { seq: 0, pushed: 0 }; const first = !known
+  // Beim ersten Abgleich treffen zwei Bestände aufeinander. Vorher den Stand dieses Geräts sichern, dann ergänzen statt überschreiben.
+  if (first) await keepSnapshot(key)
+  const trained = first && ((await db.sessions.where('status').equals('done').count()) + (await db.activities.count())) > 0; const began = Date.now(); let down = 0; let up = 0; const cloudPlan = new Set<string>()
   let cur = Math.max(0, st.seq - 200); let top = st.seq
   for (;;) {
     const rows = await t.pull(cur, PAGE); if (!rows.length) break
     await asRemote(() => db.transaction('rw', [...SYNC_TABLES.map(x => db.table(x)), db.tombstones], async () => {
       for (const r of rows) {
         if (!SYNC_TABLES.includes(r.tbl as SyncTable) || r.id.startsWith('strava:')) continue
+        if (first && r.tbl === 'recurring' && !r.deleted) cloudPlan.add(r.id)
         const tb = db.table(r.tbl); const old = await tb.get(r.id); const dead = await db.tombstones.get(`${r.tbl}:${r.id}`); const mine = Math.max(old?.updatedAt ?? 0, dead?.at ?? 0)
+        if (first && r.data && !r.deleted && r.client_at > 1 && (old ? old.updatedAt !== 1 : dead)) { if (await reconcile(r, old, !trained)) down++; continue }
+        if (first && r.deleted && old && old.updatedAt !== 1) { await tb.put({ ...old, updatedAt: Date.now() }); continue }
         if (r.client_at <= mine || (r.tbl === 'sessions' && old?.status === 'active')) continue
         if (r.deleted) { await tb.delete(r.id); await db.tombstones.put({ id: `${r.tbl}:${r.id}`, tbl: r.tbl, row: r.id, at: r.client_at }) }
         else if (r.data) {
           if (r.tbl === 'awards') { const same = await db.awards.where('key').equals(String(r.data.key)).first(); if (same && same.id !== r.id) await db.awards.delete(same.id) }
           // Zugangsdaten und Einrichtung des Geräts bleiben lokal
-          const keep = r.tbl === 'settings' && old ? { supabaseUrl: old.supabaseUrl, supabaseKey: old.supabaseKey, onboarded: old.onboarded || r.data.onboarded } : {}
-          await tb.put({ ...r.data, ...keep, id: r.id, updatedAt: r.client_at }); await db.tombstones.delete(`${r.tbl}:${r.id}`)
+          const keep = r.tbl === 'settings' && old ? { supabaseUrl: old.supabaseUrl, supabaseKey: old.supabaseKey, onboarded: old.onboarded || r.data.onboarded, moves: mergeMoves(old.moves, r.data.moves as never) } : {}
+          await tb.put({ ...r.data, ...keep, id: r.id, updatedAt: 'moves' in keep && !same(keep.moves, r.data.moves) ? Date.now() : r.client_at }); await db.tombstones.delete(`${r.tbl}:${r.id}`)
         }
         down++
       }
     }))
     cur = Math.max(...rows.map(r => r.seq)); top = Math.max(top, cur); if (rows.length < PAGE) break
   }
+  if (first && !trained) await oneWeek(cloudPlan)
   const out: Omit<Remote, 'seq'>[] = []
   for (const tbl of SYNC_TABLES) for (const r of await db.table(tbl).filter(x => (x.updatedAt ?? 1) > st.pushed).toArray()) {
     if ((tbl === 'sessions' && r.status === 'active') || restricted(tbl, r)) continue

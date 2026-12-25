@@ -3,13 +3,16 @@
 // deno-lint-ignore-file no-explicit-any
 const UID = '00000000-0000-0000-0000-00000000000a'
 Object.entries({ SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEYS: '{"default":"sb_secret_x"}', TOKEN_KEY: 'k'.repeat(40), APP_URL: 'https://name.github.io/roek/', STRAVA_CLIENT_ID: '1', STRAVA_CLIENT_SECRET: 'geheim', GARMIN_CLIENT_ID: 'g', GARMIN_CLIENT_SECRET: 'gs', GARMIN_PUSH_SECRET: 'push' }).forEach(([k, v]) => Deno.env.set(k, v))
-const tables: Record<string, any[]> = { external_tokens: [], oauth_states: [], incoming_activities: [], provider_events: [] }; const calls: { url: string; init: any }[] = []; const hooks: any[] = []; let sent: any = null; let stravaExpired = false
+const tables: Record<string, any[]> = { external_tokens: [], oauth_states: [], incoming_activities: [], provider_events: [], signup_log: [] }; let closed = false; const made: any[] = []; const calls: { url: string; init: any }[] = []; const hooks: any[] = []; let sent: any = null; let stravaExpired = false
 const J = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } })
 globalThis.fetch = (async (input: any, init: any = {}) => {
   const url = new URL(typeof input === 'string' ? input : input.url ?? input); const method = init.method ?? 'GET'; const H = new Headers(init.headers); calls.push({ url: url.href, init })
   if (url.host === 'db.test') {
     if (url.pathname === '/auth/v1/user') return H.get('authorization') === 'Bearer gut' ? J({ id: UID, aud: 'authenticated' }) : J({ message: 'bad jwt' }, 401)
+    if (url.pathname === '/auth/v1/settings') return H.get('apikey') === 'pub' ? J({ disable_signup: closed }) : J({}, 401)
+    if (url.pathname === '/auth/v1/admin/users' && method === 'POST') { const b = JSON.parse(init.body); if (made.some(x => x.email === b.email)) return J({ code: 422, error_code: 'email_exists', msg: 'A user with this email address has already been registered' }, 422); made.push(b); return J({ id: UID, email: b.email }) }
     if (url.pathname.startsWith('/auth/v1/admin/users')) return J({})
+    if (url.pathname.endsWith('/signup_log')) { if (method === 'POST') { tables.signup_log.push(JSON.parse(init.body)); return new Response(null, { status: 201 }) } return J(method === 'DELETE' ? [] : tables.signup_log) }
     const t = tables[url.pathname.split('/').pop()!]; const f = [...url.searchParams].filter(([, v]) => v.startsWith('eq.')); const hit = (r: any) => f.every(([k, v]) => String(r[k]) === v.slice(3)); const one = H.get('accept')?.includes('pgrst.object')
     if (method === 'POST') { const b = JSON.parse(init.body); const l = Array.isArray(b) ? b : [b]; for (const r of l) { if (url.pathname.endsWith('provider_events')) r.id = t.length + 1; r.created_at ??= new Date().toISOString(); const i = url.pathname.endsWith('provider_events') ? -1 : t.findIndex(x => x.user_id === r.user_id && (r.provider ? x.provider === r.provider : r.id ? x.id === r.id : x.state === r.state)); if (i >= 0) t[i] = { ...t[i], ...r }; else t.push(r) } return new Response(null, { status: 201 }) }
     const lte = [...url.searchParams].find(([, v]) => v.startsWith('lte.')); const m = (f.length ? t.filter(hit) : method === 'DELETE' ? [] : t).filter(r => !lte || Number(r[lte[0]]) <= Number(lte[1].slice(4))); if (method === 'DELETE') m.forEach(x => t.splice(t.indexOf(x), 1)); return J(one ? m[0] ?? null : m)
@@ -66,4 +69,11 @@ Deno.test({ name: 'Strava: Webhook, Ereignisse, Senden, Widerruf', ...opt, fn: a
 } })
 Deno.test({ name: 'Garmin: Gesundheitswerte, nur was vorhanden ist', ...opt, fn: async () => {
   const f = await load('garmin'); await f.post({ action: 'connect', key: 'meinschluessel' }); const r = await f.post({ action: 'health', from: '2026-12-01', to: '2026-12-07' }); eq(r.body, { values: [{ key: 'sleep', date: '2026-12-01', value: 7.5 }, { key: 'hrv', date: '2026-12-01', value: 61 }], failed: ['Tageswerte'] }); eq((await f.post({ action: 'health', from: 'x', to: 'y' })).status, 400)
+} })
+
+Deno.test({ name: 'Registrierung: prüft Eingaben, legt bestätigtes Konto an, bremst und achtet die Projekteinstellung', ...opt, fn: async () => {
+  const f = await load('signup'); const go = async (email: string, password: string, ip = '1.1.1.1', apikey = 'pub') => { const r = await f.raw('', { method: 'POST', headers: { apikey, 'x-forwarded-for': ip }, body: JSON.stringify({ email, password }) }); return r.status }
+  eq(await go('quatsch', '12345678'), 400); eq(await go('a@b.at', 'kurz'), 400); eq(await go('a@b.at', '12345678', '1.1.1.1', 'falsch'), 401); eq(made.length, 0)
+  eq(await go('A@b.at ', '12345678'), 200); eq([made[0].email, made[0].email_confirm], ['a@b.at', true]); eq(await go('a@b.at', '12345678'), 409); if (JSON.stringify(tables.signup_log).includes('1.1.1.1')) throw new Error('Adresse liegt im Klartext')
+  for (const n of [1, 2, 3]) eq(await go(`x${n}@b.at`, '12345678'), 200); eq(await go('y@b.at', '12345678'), 429); eq(await go('z@b.at', '12345678', '2.2.2.2'), 200); closed = true; eq(await go('w@b.at', '12345678', '3.3.3.3'), 403); closed = false
 } })

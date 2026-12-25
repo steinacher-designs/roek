@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PGlite } from '@electric-sql/pglite'
-import { db, remove, wipe } from '../src/lib/db'
-import { ingest, sync, type Remote, type Transport } from '../src/lib/cloud'
+import { db, patchSettings, remove, wipe } from '../src/lib/db'
+import { ingest, SNAPSHOT, sync, type Remote, type Transport } from '../src/lib/cloud'
+import { TEMPLATES } from '../src/data/templates'
 
 const A = '00000000-0000-0000-0000-00000000000a'; const B = '00000000-0000-0000-0000-00000000000b'
 let pg: PGlite; let kept: string[] = []
@@ -44,6 +45,32 @@ describe('Synchronisierung gegen echte Postgres', () => {
     expect((await as(B, 'authenticated', q => q("delete from public.records returning id"))).rows).toEqual([]); for (const t of ['external_tokens', 'oauth_states', 'incoming_activities']) await expect(as(A, 'authenticated', q => q(`select * from public.${t}`))).rejects.toThrow(/permission denied/)
   })
   it('Konto löschen entfernt alle Daten', async () => { await transport(B).push([{ tbl: 'body', id: 'x', data: {}, deleted: false, client_at: 1 }]); await pg.query('delete from auth.users where id=$1', [B]); expect((await pg.query('select 1 from records where user_id=$1', [B])).rows).toEqual([]) })
+})
+describe('Erste Anmeldung mit vorhandenen Daten', () => {
+  const recur = (id: string, weekday: number) => ({ id, weekday, name: 'Push', color: '#000', sport: 'strength', from: '2026-12-01', every: 1 }) as never
+  const move = (id: string, name: string, at: number) => ({ id, name, cat: 'Mobilisation' as const, mode: 'reps' as const, amount: 10, how: '', at })
+  /** Gerät 1 mit eigenen Änderungen anlegen, abgleichen und das Gerät leeren */
+  const phone1 = async (t: Transport) => {
+    await db.sessions.put(ses('alt', 'Altes Training')); await patchSettings({ name: 'Judith', height: 170, onboarded: true, moves: [move('m1', 'Hüftwelle', 5)] }); await db.exercises.update('bankdruecken', { unit: 'lb', notes: 'Bank Stufe 3' }); await db.templates.update('tpl-push', { name: 'Mein Push' }); await db.recurring.add(recur('w1', 0)); await db.body.put({ id: 'weight:2026-12-01', key: 'weight', date: '2026-12-01', value: 60 } as never); await sync(t); await wipe()
+  }
+  it('frisches Gerät überschreibt nichts im Konto', async () => {
+    const t = transport(A); await phone1(t); await patchSettings({ onboarded: true, daysPerWeek: 5 }); await db.recurring.add(recur('w2', 3)); await db.plan.add({ id: 'rec:w2:2026-12-30', date: '2026-12-30', order: 0, name: 'Push', color: '#000', sport: 'strength', recurringId: 'w2' })
+    for (let i = 0; i < 2; i++) await sync(t)
+    expect(await db.settings.get('main')).toMatchObject({ name: 'Judith', height: 170, daysPerWeek: 5 }); expect((await db.settings.get('main'))!.moves.map(m => m.name)).toEqual(['Hüftwelle']); expect(await db.exercises.get('bankdruecken')).toMatchObject({ unit: 'lb', notes: 'Bank Stufe 3' }); expect((await db.templates.get('tpl-push'))!.name).toBe('Mein Push')
+    expect((await db.recurring.toArray()).map(r => r.id)).toEqual(['w1']); expect(await db.plan.count()).toBe(0); expect(await db.sessions.count()).toBe(1); expect(await db.media.get(SNAPSHOT)).toBeTruthy()
+    const cloud = await t.pull(0, 5000); expect(cloud.find(r => r.tbl === 'templates' && r.id === 'tpl-push')!.data!.name).toBe('Mein Push'); expect(cloud.find(r => r.tbl === 'exercises' && r.id === 'bankdruecken')!.data!.unit).toBe('lb')
+  })
+  it('zwei benutzte Geräte ergänzen sich', async () => {
+    const t = transport(A); await phone1(t)
+    await db.sessions.put(ses('neu', 'Neues Training')); await patchSettings({ onboarded: true, unit: 'lb', moves: [move('m2', 'Schulterrolle', 6)] }); await db.exercises.update('bankdruecken', { rest: 150 }); await db.templates.update('tpl-push', { name: 'Push neu' }); await db.recurring.add(recur('w2', 3)); await db.body.put({ id: 'weight:2026-12-02', key: 'weight', date: '2026-12-02', value: 61 } as never)
+    await sync(t); await sync(t); const s = (await db.settings.get('main'))!; expect(s).toMatchObject({ name: 'Judith', unit: 'lb' }); expect(s.moves.map(m => m.id).sort()).toEqual(['m1', 'm2'])
+    expect(await db.exercises.get('bankdruecken')).toMatchObject({ unit: 'lb', notes: 'Bank Stufe 3', rest: 150 }); expect((await db.templates.toArray()).filter(x => /Push/.test(x.name) && x.id.startsWith('tpl-push')).map(x => x.name).sort()).toEqual(['Mein Push (Konto)', 'Push neu'])
+    expect((await db.sessions.toArray()).map(x => x.id).sort()).toEqual(['alt', 'neu']); expect(await db.recurring.count()).toBe(2); expect(await db.body.count()).toBe(2)
+    await wipe(); await sync(t); expect(await db.sessions.count()).toBe(2); expect((await db.settings.get('main'))!.moves).toHaveLength(2)
+  })
+  it('Zurücksetzen auf den Auslieferungszustand zählt später als echte Änderung', async () => {
+    const t = transport(A); await db.templates.update('tpl-push', { name: 'X' }); await sync(t); const name = TEMPLATES.find(x => x.id === 'tpl-push')!.name; await new Promise(r => setTimeout(r, 5)); await db.templates.update('tpl-push', { name }); await sync(t); await sync(t); expect((await db.templates.get('tpl-push'))!.name).toBe(name)
+  })
 })
 describe('Aktivitäten von Garmin und Strava', () => {
   const x = { externalId: '1', name: 'Lauf', sportRaw: 'Run', startedAt: Date.parse('2026-12-01T07:00:00Z'), duration: 1800, distance: 5000 }
