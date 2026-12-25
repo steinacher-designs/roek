@@ -127,7 +127,7 @@ export function Sheet({ title, sub, onClose, children, footer, over, tall }: { t
   const drop = () => { const q = g.current; g.current = null; if (!q) return; if (performance.now() - q.t > 90) q.v = 0; if (q.d > 110 || (q.v > 0.5 && q.d > 16)) close(); else settle() }
   useLayoutEffect(() => { const e = el.current; const s = dim.current; return () => { leave(s, { opacity: 0 }, 240, over ? 69 : 59); leave(e, { transform: 'translateY(103%)' }, 260, over ? 70 : 60) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !pad.get()) close() }
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !pad.get() && [...document.querySelectorAll('.sheet:not([data-leaving])')].pop() === el.current) close() }
     addEventListener('keydown', k); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; const f = document.activeElement as HTMLElement | null; const n = el.current; n?.focus({ preventScroll: true })
     // Auch der Inhalt lässt sich nach unten ziehen, solange er ganz oben steht
     const b = n?.querySelector<HTMLElement>('.body'); let a: { x: number; y: number } | null = null

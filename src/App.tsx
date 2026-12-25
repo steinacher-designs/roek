@@ -77,7 +77,7 @@ function Backdrop() {
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 /** Reiter innerhalb einer Seite behalten ihre Seite, damit die Markierung gleiten kann */
-const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : `${a}/${b}` }
+const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : `${n}/${b}` }
 function Shell() {
   const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session'); const story = path.startsWith('/rueckblick/')
   useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession && !!s); document.documentElement.classList.toggle('big', d.settings.bigNumbers) }, [inSession, !!s, d.settings.bigNumbers])
