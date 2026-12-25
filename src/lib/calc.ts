@@ -3,18 +3,20 @@ import { uid } from './format'
 
 const EPS = 1e-9
 export const r2 = (v: number) => Math.round(v * 100) / 100
+/** Für gespeicherte Gewichte: fein genug, dass Pfundwerte exakt zurückkommen */
+export const r5 = (v: number) => Math.round(v * 1e5) / 1e5
 
 export function roundTo(v: number, step: number, mode: Rounding = 'nearest'): number {
-  if (!(step > 0)) return r2(v)
+  if (!(step > 0)) return r5(v)
   const q = v / step
   const n = mode === 'up' ? Math.ceil(q - EPS) : mode === 'down' ? Math.floor(q + EPS) : Math.floor(q + 0.5 + EPS)
-  return r2(n * step)
+  return r5(n * step)
 }
 
 /* ---------- 1RM ---------- */
 /** Epley. Eine tatsächlich ausgeführte Einzelwiederholung gilt als realer Wert. */
 export const epley = (weight: number, reps: number) => (reps <= 0 ? 0 : reps === 1 ? weight : weight * (1 + reps / 30))
-export const pctOf = (ref: number, pct: number) => r2((ref * pct) / 100)
+export const pctOf = (ref: number, pct: number) => r5((ref * pct) / 100)
 export const pctFrom = (ref: number, weight: number) => (ref > 0 ? (weight / ref) * 100 : 0)
 
 /* ---------- Satztypen ---------- */
@@ -69,7 +71,7 @@ function reachable(plates: { kg: number; n: number }[]) {
   ps.forEach((p, i) => {
     const next = new Map(map)
     for (const [sum, c] of map) for (let k = 1; k <= Math.floor(p.n / 2); k++) {
-      const s = Math.round((sum + p.kg * k) * 1000) / 1000
+      const s = r5(sum + p.kg * k)
       const cand = [...c]; while (cand.length < i) cand.push(0); cand[i] = k
       const old = next.get(s)
       const cnt = (a: number[]) => a.reduce((x, y) => x + (y || 0), 0)
@@ -81,16 +83,16 @@ function reachable(plates: { kg: number; n: number }[]) {
 }
 export function platesFor(target: number, bar: number, plates: { kg: number; n: number }[]): PlateResult {
   const { ps, map } = reachable(plates)
-  const totals = [...map.keys()].map(s => r2(bar + 2 * s)).sort((a, b) => a - b)
+  const totals = [...map.keys()].map(s => r5(bar + 2 * s)).sort((a, b) => a - b)
   const below = totals.filter(t => t < target - 0.001).pop() ?? null
   const above = totals.find(t => t > target + 0.001) ?? null
-  const side = Math.round(((target - bar) / 2) * 1000) / 1000
+  const side = r5((target - bar) / 2)
   const hit = map.get(side)
   const list = (c: number[]) => c.map((n, i) => ({ kg: ps[i].kg, n: n || 0 })).filter(x => x.n > 0)
   if (target < bar - 0.001) return { underBar: true, exact: false, total: bar, perSide: [], below: null, above: bar }
   if (hit) return { underBar: false, exact: true, total: target, perSide: list(hit), below, above }
   const near = below == null ? above! : above == null ? below : target - below <= above - target ? below : above
-  return { underBar: false, exact: false, total: near, perSide: list(map.get(Math.round(((near - bar) / 2) * 1000) / 1000) ?? []), below, above }
+  return { underBar: false, exact: false, total: near, perSide: list(map.get(r5((near - bar) / 2)) ?? []), below, above }
 }
 
 /* ---------- Volumen ---------- */
@@ -134,7 +136,7 @@ export function suggestProgression(lastSets: WSet[], p: Progression | undefined)
   const work = lastSets.filter(s => s.type === 'A' && s.done && s.weight != null && s.reps != null)
   if (work.length < p.sets) return null
   if (!work.every(s => s.reps! >= p.repMax)) return null
-  return r2(Math.min(...work.map(s => s.weight!)) + p.step)
+  return r5(Math.min(...work.map(s => s.weight!)) + p.step)
 }
 
 /* ---------- Maximalwerte ---------- */

@@ -1,6 +1,6 @@
 import type { Activity, Break, PlanEntry, Session, SessionExercise, Settings, Template, WeekGoal, WSet } from './types'
 import { elapsed, epley, isWork, r2, sessionStats, setVolume, type Maxes } from './calc'
-import { addDays, dayKey, num, weekStart } from './format'
+import { addDays, dayKey, unitFor, w as wt, weekStart } from './format'
 
 /** Eigenständige Mobility- und Stretching-Einheiten zählen als Einheit, nicht als Ausdauer */
 export const MOBILITY = 'Mobility'
@@ -41,7 +41,7 @@ export function maxesOf(points: ExPoint[]): Maxes {
   const o: Maxes = { rm1: null, e1rm: null, max: null }
   for (const p of points) {
     if (p.rm1 != null && (o.rm1 == null || p.rm1 > o.rm1)) o.rm1 = p.rm1
-    if (p.e1rm != null && (o.e1rm == null || p.e1rm > o.e1rm)) { o.e1rm = p.e1rm; const b = p.ex.sets.filter(x => x.done && isWork(x) && x.weight != null && x.reps).sort((x, y) => epley(y.weight!, y.reps!) - epley(x.weight!, x.reps!))[0]; o.e1rmFrom = b ? `${num(b.weight!)} × ${b.reps}` : undefined }
+    if (p.e1rm != null && (o.e1rm == null || p.e1rm > o.e1rm)) { o.e1rm = p.e1rm; const b = p.ex.sets.filter(x => x.done && isWork(x) && x.weight != null && x.reps).sort((x, y) => epley(y.weight!, y.reps!) - epley(x.weight!, x.reps!))[0]; o.e1rmFrom = b ? `${wt(b.weight, unitFor(p.ex.exerciseId))} × ${b.reps}` : undefined }
     if (p.max != null && (o.max == null || p.max > o.max)) o.max = p.max
   }
   return o
@@ -73,7 +73,7 @@ export function records(sessions: Session[]): PR[] {
     const v = byReps ? top.reps! : top.weight ?? 0
     const k = `${ex.exerciseId}:${byReps ? 'r' : 'w'}`; const old = best.get(k)
     if (old == null) { best.set(k, v); continue }
-    if (v > old) { best.set(k, v); out.push({ exerciseId: ex.exerciseId, name: ex.name, value: v, reps: top.reps!, prev: old, at: s.startedAt, sessionId: s.id, kind: byReps ? 'reps' : 'weight' }) }
+    if (v > old + (byReps ? 0 : 0.01)) { best.set(k, v); out.push({ exerciseId: ex.exerciseId, name: ex.name, value: v, reps: top.reps!, prev: old, at: s.startedAt, sessionId: s.id, kind: byReps ? 'reps' : 'weight' }) }
   }
   return out
 }

@@ -1,10 +1,16 @@
 export const uid = () => crypto.randomUUID()
 export const KG_PER_LB = 0.45359237
-let unit: 'kg' | 'lb' = 'kg'
-export const setUnit = (u: 'kg' | 'lb') => { unit = u }
-export const unitLabel = () => unit
-export const toDisp = (kg: number) => (unit === 'lb' ? kg / KG_PER_LB : kg)
-export const fromDisp = (v: number) => (unit === 'lb' ? v * KG_PER_LB : v)
+/* Gespeichert wird immer in Kilogramm und mit voller Genauigkeit. Pfund ist nur eine Anzeige, deshalb kann hin und her Wechseln nichts verfälschen. */
+export type Unit = 'kg' | 'lb'
+let unit: Unit = 'kg'
+let own = new Map<string, Unit>()
+export const setUnit = (u: Unit) => { unit = u }
+/** Eigene Einheiten einzelner Übungen, für den gewählten Trainingsort schon aufgelöst */
+export const setUnits = (m: Map<string, Unit>) => { own = m }
+export const unitFor = (exerciseId?: string | null): Unit => (exerciseId && own.get(exerciseId)) || unit
+export const unitLabel = (u: Unit = unit) => u
+export const toDisp = (kg: number, u: Unit = unit) => (u === 'lb' ? kg / KG_PER_LB : kg)
+export const fromDisp = (v: number, u: Unit = unit) => (u === 'lb' ? v * KG_PER_LB : v)
 
 /** Dezimalzahl mit Komma oder Punkt lesen. Ungültiges ergibt null. */
 export function parseNum(s: string | null | undefined): number | null {
@@ -17,8 +23,8 @@ export function parseNum(s: string | null | undefined): number | null {
 }
 export const num = (v: number | null | undefined, max = 2, min = 0) =>
   v == null || !Number.isFinite(v) ? '–' : new Intl.NumberFormat('de-DE', { maximumFractionDigits: max, minimumFractionDigits: min }).format(v)
-export const w = (kg: number | null | undefined) => (kg == null ? '–' : num(Math.round(toDisp(kg) * 100) / 100, unit === 'lb' ? 1 : 2))
-export const kg = (v: number | null | undefined) => `${w(v)} ${unit}`
+export const w = (kg: number | null | undefined, u: Unit = unit) => (kg == null ? '–' : num(Math.round(toDisp(kg, u) * 100) / 100, 2))
+export const kg = (v: number | null | undefined, u: Unit = unit) => `${w(v, u)} ${u}`
 export const signed = (v: number, max = 2) => (v > 0 ? '+' : v < 0 ? '−' : '±') + num(Math.abs(v), max)
 
 const p2 = (n: number) => String(Math.floor(n)).padStart(2, '0')

@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Delete, Minus, Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Delete, Minus, Plus, Search, X } from 'lucide-react'
 import { asks, back, closePad, pad, toasts, useStore, type Pad, type Toast } from './store'
 import { calm, EASE, leave, useLeave } from './motion'
-import { clock, fromDisp, num, parseNum, toDisp, unitLabel } from '../lib/format'
+import { clock, fromDisp, num, parseNum, toDisp, unitLabel, type Unit } from '../lib/format'
 
 export function Header({ title, right, left, onBack }: { title?: ReactNode; right?: ReactNode; left?: ReactNode; onBack?: () => void }) {
   return createPortal(<><div className="head-fade" /><header className="head"><div className="flex items-center gap-3 min-w-0 max-w-[560px] w-full mx-auto">
@@ -39,12 +39,15 @@ export function Text({ value, set, area, label, ...p }: { value: string; set: (v
   return area ? <textarea className="field" aria-label={label} placeholder={p.placeholder} value={v} onFocus={() => (f.current = true)} onBlur={() => (f.current = false)} onChange={e => on(e.target.value)} /> : <input {...p} className="field" aria-label={label} value={v} onFocus={() => (f.current = true)} onBlur={() => (f.current = false)} onChange={e => on(e.target.value)} />
 }
 
+/** Suchfeld. „Suchen“ auf der Tastatur schließt nur die Tastatur, die Ergebnisse stehen schon da. */
+export const SearchField = ({ label, value, set, placeholder = label, className = '' }: { label: string; value: string; set: (v: string) => void; placeholder?: string; className?: string }) => <label className={`field flex items-center gap-2.5 !py-0 ${className}`}><Search size={18} strokeWidth={1.6} className="opacity-55 shrink-0" /><input aria-label={label} type="search" enterKeyHint="search" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} className="bg-transparent outline-none w-full h-12 text-[16px]" placeholder={placeholder} value={value} onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
+
 /* ---------- Zahlenfelder ---------- */
-type NumProps = { label: string; value: number | null | undefined; set: (v: number | null) => void; unit?: string; mode?: Pad['mode']; step?: number; weight?: boolean; placeholder?: string; className?: string }
-export function Num({ label, value, set, unit, mode, step, weight, placeholder = '–', className = '' }: NumProps) {
-  const p = useStore(pad); const u = weight ? unitLabel() : unit
-  const shown = value == null ? null : mode === 'clock' ? clock(value) : num(weight ? Math.round(toDisp(value) * 100) / 100 : value, 2)
-  const open = () => pad.set({ id: label, label, unit: u, mode, step: step ?? (weight ? 2.5 : 1), value: value == null ? null : weight ? Math.round(toDisp(value) * 100) / 100 : value, onChange: v => set(v == null ? null : weight ? fromDisp(v) : v) })
+type NumProps = { label: string; value: number | null | undefined; set: (v: number | null) => void; unit?: string; mode?: Pad['mode']; step?: number; weight?: boolean; u?: Unit; placeholder?: string; className?: string }
+export function Num({ label, value, set, unit, mode, step, weight, u: wu, placeholder = '–', className = '' }: NumProps) {
+  const p = useStore(pad); const u = weight ? unitLabel(wu) : unit
+  const shown = value == null ? null : mode === 'clock' ? clock(value) : num(weight ? Math.round(toDisp(value, wu) * 100) / 100 : value, 2)
+  const open = () => pad.set({ id: label, label, unit: u, mode, step: step ?? (weight ? 2.5 : 1), value: value == null ? null : weight ? Math.round(toDisp(value, wu) * 100) / 100 : value, onChange: v => set(v == null ? null : weight ? fromDisp(v, wu) : v) })
   return <button className={`num press ${p?.id === label ? 'act' : ''} ${className}`} aria-label={`${label}: ${shown ?? 'leer'}`} onClick={open}>{shown ?? <span className="dim">{placeholder}</span>}{u && shown != null && <span className="sub ml-1">{u}</span>}</button>
 }
 export const NumRow = ({ sub, ...p }: NumProps & { sub?: ReactNode }) => <div className="row"><span className="flex-1"><span className="block">{p.label}</span>{sub && <span className="sub block">{sub}</span>}</span><Num {...p} /></div>
@@ -97,7 +100,7 @@ function PadBody({ p }: { p: Pad }) {
 }
 
 /* ---------- Bottom Sheet ---------- */
-export function Sheet({ title, sub, onClose, children, footer, over }: { title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean }) {
+export function Sheet({ title, sub, onClose, children, footer, over, tall }: { title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean; /** Feste Höhe, damit beim Suchen nichts springt */ tall?: boolean }) {
   const el = useRef<HTMLDivElement>(null); const dim = useRef<HTMLDivElement>(null); const fn = useRef(onClose); fn.current = onClose
   /* Ziehen: folgt dem Finger, schließt bei genug Weg oder Schwung und federt sonst zurück */
   const g = useRef<{ y0: number; d: number; t: number; y: number; v: number } | null>(null)
@@ -119,7 +122,7 @@ export function Sheet({ title, sub, onClose, children, footer, over }: { title?:
     return () => { removeEventListener('keydown', k); document.body.style.overflow = o; f?.focus?.({ preventScroll: true }) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const move = { onPointerDown: (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); grab(e.clientY) }, onPointerMove: (e: React.PointerEvent) => drag(e.clientY), onPointerUp: drop, onPointerCancel: drop }
-  return createPortal(<><div ref={dim} className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''}`}>
+  return createPortal(<><div ref={dim} className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''} ${tall ? 'tall' : ''}`}>
     <div className="shrink-0 touch-none" {...move}><div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/20" /><div className="flex items-start gap-3 px-[18px] pt-3 pb-3"><div className="flex-1 min-w-0 pt-1.5"><div className="h2">{title}</div>{sub && <div className="sub mt-0.5">{sub}</div>}</div><IconBtn label="Schließen" onClick={close} className="bg-white/[.07] !w-9 !h-9 mt-1"><X size={17} strokeWidth={1.8} /></IconBtn></div></div>
     <div className="body">{children}{footer && <div className="sticky bottom-0 pt-4 -mb-1">{footer}</div>}<div style={{ height: 'var(--pad, 0px)' }} /></div>
   </div></>, document.body)

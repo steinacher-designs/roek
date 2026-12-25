@@ -1,26 +1,40 @@
 import type { Activity, Exercise, Location, Session, Settings, Template, TemplateItem, WSet } from './types'
-import { isWork, platesFor, r2, roundTo, suggestProgression } from './calc'
+import { isWork, platesFor, r5, roundTo, suggestProgression } from './calc'
 import { expectedDuration, ghosts } from './stats'
-import { kg, plural } from './format'
+import { fromDisp, kg, plural, toDisp, unitFor, w as wt, type Unit } from './format'
 
 export type LoadCtx = { settings: Settings; location?: Location | null }
-type ExLike = Pick<Exercise, 'step' | 'equipment' | 'bar'>
+type ExLike = Pick<Exercise, 'step' | 'equipment' | 'bar'> & { id?: string }
 const BAR = ['Langhantel', 'SZ-Stange', 'Multipresse', 'Trap-Bar']
 export const usesBar = (eq: string) => BAR.includes(eq)
 
 /* ---------- Einstellbare Gewichte ---------- */
+const NICE = [0.25, 0.5, 1, 1.25, 2, 2.5, 5, 10, 15, 20, 25]
+/** Schrittweite in der Einheit der Übung: 2,5 kg an einem Pfundgerät heißt dort 5 lb, nicht 5,51 lb */
+function nice(v: number, u: Unit): number {
+  const d = toDisp(v, u); if (Math.abs(d * 4 - Math.round(d * 4)) < 0.02) return fromDisp(Math.round(d * 4) / 4, u)
+  return fromDisp(NICE.reduce((b, x) => (Math.abs(x - d) < Math.abs(b - d) ? x : b)), u)
+}
 /** Gewichtsschritt: Übung vor Trainingsort vor Voreinstellung */
-export function stepFor(ex: Pick<Exercise, 'step' | 'equipment'> | undefined, c: LoadCtx): number {
+export const stepFor = (ex: (Pick<Exercise, 'step' | 'equipment'> & { id?: string }) | undefined, c: LoadCtx): number => nice(rawStep(ex, c), unitFor(ex?.id))
+function rawStep(ex: Pick<Exercise, 'step' | 'equipment'> | undefined, c: LoadCtx): number {
   if (ex?.step) return ex.step
   const s = c.location?.steps ?? c.settings.steps
   return usesBar(ex?.equipment ?? '') ? s.barbell : ex?.equipment === 'Kurzhantel' || ex?.equipment === 'Kettlebell' ? s.dumbbell : ex?.equipment === 'Maschine' || ex?.equipment === 'Kabelzug' ? s.machine : 2.5
 }
-export const barOf = (ex: ExLike, c: LoadCtx) => ex.bar ?? (ex.equipment === 'SZ-Stange' ? 10 : ex.equipment === 'Trap-Bar' ? 25 : c.location?.bar ?? 20)
+export function barOf(ex: ExLike, c: LoadCtx): number {
+  if (ex.bar != null) return ex.bar
+  const b = ex.equipment === 'SZ-Stange' ? 10 : ex.equipment === 'Trap-Bar' ? 25 : c.location?.bar ?? 20
+  return unitFor(ex.id) === 'lb' ? fromDisp(Math.round(toDisp(b, 'lb') / 5) * 5, 'lb') : b // 20 kg entsprechen dort der 45-lb-Stange
+}
+/** Übliche Pfundscheiben, wenn die Übung in Pfund läuft */
+const LB = [45, 35, 25, 10, 5, 2.5].map(x => ({ kg: fromDisp(x, 'lb'), n: 8 }))
+export const platesAt = (exId: string | undefined, own: { kg: number; n: number }[]) => (unitFor(exId) === 'lb' && !own.some(p => Math.abs(toDisp(p.kg, 'lb') - 45) < 0.01) ? LB : own)
 /** Auf ein Gewicht bringen, das sich an diesem Ort tatsächlich auflegen lässt */
 export function fitLoad(ex: ExLike, v: number, c: LoadCtx, mode = c.settings.rounding): number {
   const x = roundTo(v, stepFor(ex, c), mode); if (!usesBar(ex.equipment)) return x
   const bar = barOf(ex, c); if (x <= bar) return bar
-  const pl = c.location?.plates ?? []; if (!pl.length) return x
+  const pl = platesAt(ex.id, c.location?.plates ?? []); if (!pl.length) return x
   const r = platesFor(x, bar, pl); if (r.exact) return x
   return mode === 'up' ? r.above ?? r.total : mode === 'down' ? r.below ?? bar : r.total
 }
@@ -40,19 +54,19 @@ export function smartTip(ex: Exercise | undefined, sessions: Session[], c: LoadC
   const ranged = (plan?.filter(s => s.type === 'A' && s.repMax) ?? []); const old = g.ex.sets.filter(s => s.type === 'A' && s.repMax)
   const src = ranged[0] ?? old[0]; const repMax = ex.prog?.repMax ?? src?.repMax; const repMin = ex.prog?.repMin ?? src?.repMin ?? repMax; if (!repMax || !repMin) return null
   const need = ex.prog?.sets ?? Math.max(1, ranged.length || old.length); const base = w[0].weight!; const step = ex.prog?.step || stepFor(ex, c)
-  const last = w.map(s => `${s.weight} × ${s.reps}`).join(', ')
-  if (w.some(s => s.weight !== base)) return null
+  const u = unitFor(ex.id); const last = w.map(s => `${wt(s.weight, u)} × ${s.reps}`).join(', ')
+  if (w.some(s => Math.abs(s.weight! - base) > 0.01)) return null
   const full = suggestProgression(w, { enabled: true, repMin, repMax, sets: need, step: 0 }) != null
   if (full) {
     if (c.settings.rir && w.some(s => s.rir === 0)) return null
-    const weight = ex.kind === 'bwplus' ? r2(base + step) : fitLoad(ex, base + step, c, 'up'); const delta = r2(weight - base); if (delta <= 0) return null
+    const weight = ex.kind === 'bwplus' ? r5(base + step) : fitLoad(ex, base + step, c, 'up'); const delta = r5(weight - base); if (delta <= 0.01) return null
     // Große Sprünge bei kleinen Gewichten erst nach zwei zusätzlichen Wiederholungen
     if (ex.kind === 'weight' && delta / Math.max(base, 1) > 0.12 && !w.every(s => s.reps! >= repMax + 2)) return null
-    return { weight, delta, kind: 'up', last, why: `Letztes Mal hast du ${need === 1 ? 'den Arbeitssatz' : `alle ${w.length} Arbeitssätze`} mit mindestens ${repMax} Wiederholungen geschafft. ${kg(weight)} ist das nächste Gewicht, das sich einstellen lässt. ${repMin < repMax ? `Schaffst du damit vorerst nur ${repMin}, ist das genau richtig.` : ''}`.trim() }
+    return { weight, delta, kind: 'up', last, why: `Letztes Mal hast du ${need === 1 ? 'den Arbeitssatz' : `alle ${w.length} Arbeitssätze`} mit mindestens ${repMax} Wiederholungen geschafft. ${kg(weight, u)} ist das nächste Gewicht, das sich einstellen lässt. ${repMin < repMax ? `Schaffst du damit vorerst nur ${repMin}, ist das genau richtig.` : ''}`.trim() }
   }
   const p = gs[1]; const v = p && work(p); const miss = (l: WSet[]) => l.reduce((n, s) => n + s.reps!, 0) / l.length < repMin
-  if (v?.length && v.every(s => s.weight === base) && miss(w) && miss(v) && ex.kind === 'weight') {
-    const weight = fitLoad(ex, base * 0.93, c, 'down'); if (weight < base && weight > 0) return { weight, delta: r2(weight - base), kind: 'down', last, why: `In den letzten zwei Trainings lagst du mit ${kg(base)} unter ${plural(repMin, 'Wiederholung', 'Wiederholungen')}. Mit etwas weniger Gewicht kommst du wieder in deinen Bereich und kannst von dort steigern.` }
+  if (v?.length && v.every(s => Math.abs(s.weight! - base) < 0.01) && miss(w) && miss(v) && ex.kind === 'weight') {
+    const weight = fitLoad(ex, base * 0.93, c, 'down'); if (weight < base - 0.01 && weight > 0) return { weight, delta: r5(weight - base), kind: 'down', last, why: `In den letzten zwei Trainings lagst du mit ${kg(base, u)} unter ${plural(repMin, 'Wiederholung', 'Wiederholungen')}. Mit etwas weniger Gewicht kommst du wieder in deinen Bereich und kannst von dort steigern.` }
   }
   return null
 }

@@ -1,6 +1,6 @@
 import type { Exercise, Session, Template, WSet } from './types'
 import { isWork, sessionStats, setLabels } from './calc'
-import { clock, dateFull, dateLong, hms, num } from './format'
+import { clock, dateFull, dateLong, hms, kg, num, toDisp, unitFor, unitLabel, type Unit } from './format'
 import { download } from './backup'
 
 // Eigene Fassung des Zeichens als Vektor, damit das PDF ohne eingebettete Schrift auskommt
@@ -26,16 +26,16 @@ class Sheet {
   save(name: string) { this.foot(); const b = this.p.output('blob'); download(`${name.replace(/[^\p{L}\p{N} ._-]/gu, '')}.pdf`, b, 'application/pdf'); return b }
 }
 const make = async () => { const { jsPDF } = await import('jspdf'); return new Sheet(new jsPDF({ unit: 'mm', format: 'a4' })) }
-const val = (x: WSet, kind: string) => (kind === 'time' ? clock(x.time ?? 0) : kind === 'distance' ? `${num(x.dist)} m${x.weight ? ` × ${num(x.weight)} kg` : ''}` : kind === 'bw' || (!x.weight && kind !== 'weight') ? `${x.reps ?? '-'} Wdh.` : `${kind === 'bwplus' ? '+' : kind === 'assist' ? '-' : ''}${num(x.weight)} kg × ${x.reps ?? '-'}`)
+const val = (x: WSet, kind: string, u: Unit) => (kind === 'time' ? clock(x.time ?? 0) : kind === 'distance' ? `${num(x.dist)} m${x.weight ? ` × ${kg(x.weight, u)}` : ''}` : kind === 'bw' || (!x.weight && kind !== 'weight') ? `${x.reps ?? '-'} Wdh.` : `${kind === 'bwplus' ? '+' : kind === 'assist' ? '-' : ''}${kg(x.weight, u)} × ${x.reps ?? '-'}`)
 
 export async function sessionPdf(s: Session, bwVolume = false) {
   const d = await make(); const st = sessionStats(s, bwVolume)
   d.text(`${s.name}.`, 18, { size: 30, bold: true }); d.y += 8; d.text(`${dateLong(s.startedAt)} ${new Date(s.startedAt).getFullYear()}`, 18, { size: 11, color: GREY }); d.y += 13
-  const f: [string, string][] = [[s.duration ? hms(s.duration) : '-', 'Dauer'], [String(st.exercises), 'Übungen'], [String(st.work), 'Arbeitssätze'], [String(st.reps), 'Wiederholungen'], [`${num(st.workVolume, 0)} kg`, 'Arbeitsvolumen']]
+  const f: [string, string][] = [[s.duration ? hms(s.duration) : '-', 'Dauer'], [String(st.exercises), 'Übungen'], [String(st.work), 'Arbeitssätze'], [String(st.reps), 'Wiederholungen'], [`${num(toDisp(st.workVolume), 0)} ${unitLabel()}`, 'Arbeitsvolumen']]
   f.forEach(([a], i) => d.text(a, 18 + i * 35.5, { size: 14, bold: true })); d.y += 5; f.forEach(([, b], i) => d.text(b, 18 + i * 35.5, { size: 8.5, color: GREY })); d.y += 11
   for (const e of s.exercises) {
     const done = e.sets.filter(x => x.done); if (!done.length) continue; const lb = setLabels(done); d.need(16 + done.length * 5.6); d.rule(); d.y += 7; d.text(e.name, 18, { size: 12, bold: true }); d.text(e.primary, 192, { size: 9, color: GREY, right: true }); d.y += 6.5
-    done.forEach((x, i) => { d.need(7); d.text(lb[i], 18, { color: isWork(x) ? INK : OLIVE }); d.text(val(x, e.kind), 34); if (x.pct) d.text(`${num(x.pct, 0)} % von ${num(x.ref)} kg`, 90, { size: 9, color: GREY }); if (x.note) d.text(x.note, 192, { size: 9, color: GREY, right: true }); d.y += 5.6 }); if (e.note) { d.y += 0.5; const n = d.text(e.note, 18, { size: 9, color: GREY, w: 170 }); d.y += n * 4.2 } d.y += 2.5
+    done.forEach((x, i) => { d.need(7); d.text(lb[i], 18, { color: isWork(x) ? INK : OLIVE }); d.text(val(x, e.kind, unitFor(e.exerciseId)), 34); if (x.pct) d.text(`${num(x.pct, 0)} % von ${kg(x.ref, unitFor(e.exerciseId))}`, 90, { size: 9, color: GREY }); if (x.note) d.text(x.note, 192, { size: 9, color: GREY, right: true }); d.y += 5.6 }); if (e.note) { d.y += 0.5; const n = d.text(e.note, 18, { size: 9, color: GREY, w: 170 }); d.y += n * 4.2 } d.y += 2.5
   }
   if (s.notes) { d.need(20); d.rule(); d.y += 7; d.text('Notizen', 18, { bold: true }); d.y += 6; const n = d.text(s.notes, 18, { w: 170 }); d.y += n * 5 }
   return d.save(`RØK ${s.name} ${dateFull(s.startedAt)}`)
@@ -51,7 +51,7 @@ export async function planPdf(ts: Template[], ex: Map<string, Exercise>, name = 
     for (const i of t.items) {
       const e = ex.get(i.exerciseId); if (!e) continue; const lb = setLabels(i.sets); d.need(24); d.rule(); d.y += 7; d.text(e.de, 18, { size: 12, bold: true }); d.text([e.primary, e.equipment].join(', '), 192, { size: 9, color: GREY, right: true }); d.y += 6.5
       const uniq = i.sets.every(x => x.type === 'A' && x.repMin === i.sets[0].repMin && x.repMax === i.sets[0].repMax && x.weight === i.sets[0].weight)
-      const r = (x: (typeof i.sets)[0]) => [x.time ? clock(x.time) : x.dist ? `${num(x.dist)} m` : x.repMax ? `${x.repMin && x.repMin !== x.repMax ? `${x.repMin}-` : ''}${x.repMax} Wdh.` : 'frei', x.weight ? `${num(x.weight)} kg` : x.pct ? `${num(x.pct)} %` : ''].filter(Boolean).join(', ')
+      const r = (x: (typeof i.sets)[0]) => [x.time ? clock(x.time) : x.dist ? `${num(x.dist)} m` : x.repMax ? `${x.repMin && x.repMin !== x.repMax ? `${x.repMin}-` : ''}${x.repMax} Wdh.` : 'frei', x.weight ? kg(x.weight, unitFor(e.id)) : x.pct ? `${num(x.pct)} %` : ''].filter(Boolean).join(', ')
       if (uniq && i.sets.length) d.text(`${i.sets.length} × ${r(i.sets[0])}`, 18); else i.sets.forEach((x, n) => { d.need(6); d.text(lb[n], 18, { color: x.type === 'W' ? OLIVE : INK }); d.text(r(x), 34); if (n < i.sets.length - 1) d.y += 5.4 })
       if (i.rest) d.text(`Pause ${clock(i.rest)}`, 192, { size: 9, color: GREY, right: true }); d.y += 5.5
       // Leere Felder zum Eintragen von Hand

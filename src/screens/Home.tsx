@@ -5,7 +5,7 @@ import { useActive } from '../lib/active'
 import type { PlanEntry, Session } from '../lib/types'
 import { elapsed, sessionStats } from '../lib/calc'
 import { planState, records, streak, summarize } from '../lib/stats'
-import { addDays, ago, dateLong, dayKey, DAYS2, fromKey, hm, hms, isoWeek, kg, num, plural, weekStart } from '../lib/format'
+import { addDays, ago, dateLong, dayKey, DAYS2, fromKey, hm, hms, isoWeek, kg, num, plural, unitFor, weekStart } from '../lib/format'
 import { inBreak } from '../lib/stats'
 import { benchValue, fmtBench, lowerIsBetter, milestones } from '../lib/awards'
 import { materialize, moveEntry } from '../lib/plan'
@@ -48,7 +48,7 @@ export default function Home() {
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
     {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />
       : k === 'goal' ? nextGoal ? <Row key={k} label={`${nextGoal.b.name}, ${fmtBench(nextGoal.b, nextGoal.m)}`} sub={nextGoal.v == null ? 'Nächstes Ziel' : `Nächstes Ziel, aktuell ${fmtBench(nextGoal.b, nextGoal.v)}`} chevron onClick={() => go('/auszeichnungen/ziele')} /> : <Row key={k} label="Ziel festlegen" sub="Zum Beispiel 100 kg Bankdrücken" onClick={() => go('/auszeichnungen/ziele')} />
-        : pr ? <Row key={k} label={`${pr.name}, ${pr.kind === 'weight' ? kg(pr.value) : `${pr.value} Wdh.`}`} sub={`Letzter Rekord, ${ago(pr.at)}`} chevron onClick={() => go(`/uebung/${pr.exerciseId}`)} /> : null)}</Rows>}
+        : pr ? <Row key={k} label={`${pr.name}, ${pr.kind === 'weight' ? kg(pr.value, unitFor(pr.exerciseId)) : `${pr.value} Wdh.`}`} sub={`Letzter Rekord, ${ago(pr.at)}`} chevron onClick={() => go(`/uebung/${pr.exerciseId}`)} /> : null)}</Rows>}
 
     {menu && <Sheet title="Schnellzugriff" onClose={() => setMenu(false)}><div className="rows -mx-[18px]">
       <Row icon={<Plus size={19} strokeWidth={1.6} />} label="Freies Training starten" chevron={false} onClick={() => run(() => startSession(d, {}))} />

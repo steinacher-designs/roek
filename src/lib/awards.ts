@@ -1,7 +1,7 @@
 import type { Activity, Award, Benchmark, Exercise, PlanEntry, Session } from './types'
 import { db } from './db'
 import { isWork, sessionStats } from './calc'
-import { addDays, clock, dayKey, num, uid, w, unitLabel, weekStart } from './format'
+import { addDays, clock, dayKey, num, uid, kg, unitFor, weekStart } from './format'
 import { bestTime, doneSessions, records } from './stats'
 
 export interface Facts { sessions: Session[]; activities: Activity[]; plan: PlanEntry[]; benchmarks: Benchmark[]; weekGoal: (monday: string) => number; exercises: Map<string, Exercise> }
@@ -58,7 +58,7 @@ export function milestones(b: Pick<Benchmark, 'recurring' | 'start' | 'interval'
   for (let v = r(b.start + b.interval); v <= end + 1e-9 && out.length < 200; v = r(v + b.interval)) out.push(v)
   return out
 }
-export const lowerIsBetter = (b: Pick<Benchmark, 'type'>) => b.type === 'time'
+export const lowerIsBetter = (b: Pick<Benchmark, 'type'> & { exerciseId?: string | null }) => b.type === 'time'
 /** Erreichte Werte in zeitlicher Folge */
 export function benchSeries(b: Benchmark, f: Facts): { v: number; at: number; id: string }[] {
   const out: { v: number; at: number; id: string }[] = []
@@ -78,8 +78,8 @@ export function benchSeries(b: Benchmark, f: Facts): { v: number; at: number; id
 export function benchValue(b: Benchmark, f: Facts): number | null {
   const s = benchSeries(b, f).map(x => x.v); return s.length ? (lowerIsBetter(b) ? Math.min(...s) : Math.max(...s)) : null
 }
-export function fmtBench(b: Pick<Benchmark, 'type'>, v: number): string {
-  switch (b.type) { case 'weight': return `${w(v)} ${unitLabel()}`; case 'time': return `${clock(v)} min`; case 'distance': case 'totalDistance': return `${num(v, 1)} km`; case 'reps': return `${num(v, 0)} Wdh.`; case 'perWeek': return `${num(v, 0)} pro Woche`; default: return `${num(v, 0)} Einheiten` }
+export function fmtBench(b: Pick<Benchmark, 'type'> & { exerciseId?: string | null }, v: number): string {
+  switch (b.type) { case 'weight': return kg(v, unitFor(b.exerciseId)); case 'time': return `${clock(v)} min`; case 'distance': case 'totalDistance': return `${num(v, 1)} km`; case 'reps': return `${num(v, 0)} Wdh.`; case 'perWeek': return `${num(v, 0)} pro Woche`; default: return `${num(v, 0)} Einheiten` }
 }
 const benchSymbol: Record<Benchmark['type'], string> = { weight: 'plate', reps: 'steps', time: 'dial', distance: 'path', totalDistance: 'path', sessions: 'blocks', perWeek: 'bars' }
 

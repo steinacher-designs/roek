@@ -34,6 +34,8 @@ export interface Exercise extends Row {
   step?: number | null
   rest?: number | null
   bar?: number | null
+  /** Eigene Gewichtseinheit, zuletzt verwendet. Leer: Einstellung im Profil */
+  unit?: 'kg' | 'lb' | null
   showPct?: boolean | null
   refManual?: number | null
   refSource?: RefSource
@@ -52,6 +54,12 @@ export interface EnduranceTarget {
 }
 /* ---------- Aufwärmprogramme, Cool-down, Mobility ---------- */
 export type MoveCat = 'Cardio' | 'Mobilisation' | 'Dynamisches Dehnen' | 'Aktivierung' | 'Dehnen'
+export interface OwnMove {
+  id: string; name: string; cat: MoveCat; mode: 'time' | 'reps' | 'dist'; amount: number; side?: boolean; how: string
+  rounds?: number; rest?: number | null; note?: string
+  /** Letzte Änderung und Löschvermerk, damit sich mehrere Geräte ergänzen */
+  at?: number; gone?: boolean
+}
 export interface RoutineStep {
   id: string; move?: string | null; name: string; cat: MoveCat
   mode: 'time' | 'reps' | 'dist'; sec?: number | null; reps?: number | null; dist?: number | null
@@ -188,6 +196,8 @@ export interface BodyEntry extends Row { key: string; date: string; value: numbe
 export interface Location extends Row {
   name: string; equipment: string[]
   bar: number; plates: { kg: number; n: number }[]
+  /** Einheit je Übung an diesem Ort, weil Geräte überall anders beschriftet sind */
+  units?: Record<string, 'kg' | 'lb'>
   steps: { barbell: number; dumbbell: number; machine: number }
   setup: Record<string, string>
 }
@@ -234,6 +244,7 @@ export interface Settings extends Row {
   trackEndurance: boolean
   /** Beim Ende der Zeit von selbst zur nächsten Aufwärmübung */
   flowAuto: boolean; flowSound: boolean
-  moves: { id: string; name: string; cat: MoveCat; mode: 'time' | 'reps' | 'dist'; amount: number; side?: boolean; how: string }[]
+  /** Eigene Übungen für Aufwärmen, Mobility und Cool-down */
+  moves: OwnMove[]
   ocrEngine: 'tesseract' | 'trocr'
 }

@@ -1,7 +1,7 @@
 import type { MoveCat, RoutineStep, Template } from '../lib/types'
 
 export const CATS: MoveCat[] = ['Cardio', 'Mobilisation', 'Dynamisches Dehnen', 'Aktivierung', 'Dehnen']
-export interface Move { id: string; name: string; cat: MoveCat; mode: 'time' | 'reps' | 'dist'; amount: number; side?: boolean; area: string; how: string; gear?: string; own?: boolean }
+export interface Move { id: string; name: string; cat: MoveCat; mode: 'time' | 'reps' | 'dist'; amount: number; side?: boolean; area: string; how: string; gear?: string; own?: boolean; rounds?: number; rest?: number | null; note?: string }
 // id | Name | Kategorie | Bereich | Vorgabe (t Sekunden, r Wiederholungen, s = je Seite) | Gerät | Ausführung
 const RAW = `
 rudern|Rudermaschine|C|Ganzer Körper|t300|Rudermaschine|Locker beginnen. Erst die Beine strecken, dann Oberkörper und Arme ziehen.
@@ -84,7 +84,7 @@ atmen|Ruhig ausatmen|S|Ganzer Körper|t60||Vier Sekunden ein, sechs Sekunden aus
 const K: Record<string, MoveCat> = { C: 'Cardio', M: 'Mobilisation', D: 'Dynamisches Dehnen', A: 'Aktivierung', S: 'Dehnen' }
 export const MOVES: Move[] = RAW.split('\n').map(l => { const [id, name, c, area, v, gear, how] = l.split('|'); return { id, name, cat: K[c], area, mode: v[0] === 't' ? 'time' : 'reps', amount: parseInt(v.slice(1)), side: v.endsWith('s') || undefined, gear: gear || undefined, how } })
 export const moveById = new Map(MOVES.map(m => [m.id, m]))
-export const stepOf = (m: Move, id: string, o: Partial<RoutineStep> = {}): RoutineStep => ({ id, move: m.own ? null : m.id, name: m.name, cat: m.cat, mode: m.mode, sec: m.mode === 'time' ? m.amount : null, reps: m.mode === 'reps' ? m.amount : null, dist: m.mode === 'dist' ? m.amount : null, side: !!m.side, rounds: 1, rest: null, gear: m.gear ?? null, how: m.own ? m.how || null : null, ...o })
+export const stepOf = (m: Move, id: string, o: Partial<RoutineStep> = {}): RoutineStep => ({ id, move: m.own ? null : m.id, name: m.name, cat: m.cat, mode: m.mode, sec: m.mode === 'time' ? m.amount : null, reps: m.mode === 'reps' ? m.amount : null, dist: m.mode === 'dist' ? m.amount : null, side: !!m.side, rounds: m.rounds ?? 1, rest: m.rest ?? null, ...(m.note ? { note: m.note } : {}), gear: m.gear ?? null, how: m.own ? m.how || null : null, ...o })
 
 /** Schritt: Kennung, optional mit eigener Menge */
 const R = (id: string, name: string, role: Template['role'], desc: string, l: (string | [string, number])[], order: number): Template => ({ id: `rt-${id}`, name, color: '#8E8A5E', sport: 'other', desc, muscles: [], items: [], order, role, steps: l.map((x, i) => { const [k, n] = Array.isArray(x) ? x : [x, null]; const m = moveById.get(k)!; return stepOf(n == null ? m : { ...m, amount: n }, `${id}-${i}`) }) })

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ChevronDown, GripVertical, Pause, Play, Plus, Search, SkipForward, Trash2, X } from 'lucide-react'
-import type { MoveCat, RoutineStep, Session, Template } from '../lib/types'
+import { ChevronDown, Copy, Ellipsis, GripVertical, Pause, Pencil, Play, Plus, SkipForward, Trash2, X } from 'lucide-react'
+import type { MoveCat, OwnMove, RoutineStep, Session, Template } from '../lib/types'
 import { CATS, MOVES, stepOf, type Move } from '../data/moves'
 import { useData } from '../lib/data'
 import { active } from '../lib/active'
@@ -11,7 +11,10 @@ import { db, patchSettings, remove } from '../lib/db'
 import { expand, extras, flowLeft, howTo, routineSec, stepText } from '../lib/routine'
 import { ms, plural, uid } from '../lib/format'
 import { chime } from '../lib/effects'
-import { Btn, Card, Chips, IconBtn, NumRow, Row, Seg, Sheet, Text, ToggleRow } from './kit'
+import { search } from '../lib/search'
+import { similarity } from '../lib/notation'
+import { NewRow } from './picker'
+import { Btn, Card, Chips, IconBtn, Label, NumRow, Row, Rows, SearchField, Seg, Sheet, Text, ToggleRow } from './kit'
 import { useSort } from './sort'
 import { go, toast, useNow } from './store'
 
@@ -54,19 +57,35 @@ export function RoutineRun({ s, onEnd }: { s: Session; onEnd: () => void }) {
 }
 
 /* ---------- Übung wählen ---------- */
-export function MovePicker({ onPick, start }: { onPick: (s: RoutineStep) => void; start?: MoveCat }) {
-  const d = useData(); const [q, setQ] = useState(''); const [c, setC] = useState<MoveCat | null>(start ?? null); const [own, setOwn] = useState(false); const [o, setO] = useState<{ cat: MoveCat; mode: 'time' | 'reps'; how: string }>({ cat: 'Mobilisation', mode: 'reps', how: '' }); const t = q.trim().toLowerCase()
-  const all: Move[] = [...d.settings.moves.map(m => ({ ...m, area: 'Eigene Übung', own: true }) as Move), ...MOVES]
-  const l = all.filter(m => (!c || m.cat === c) && (!t || `${m.name} ${m.area} ${m.gear ?? ''} ${m.cat}`.toLowerCase().includes(t)))
+const own = (m: OwnMove): Move => ({ ...m, area: '', own: true })
+const saveMoves = (l: OwnMove[]) => patchSettings({ moves: l })
+type Draft = Omit<OwnMove, 'id' | 'at' | 'gone'>
+/** Eigene Aufwärmübung anlegen oder bearbeiten. Liegt über der Auswahl, das Programm darunter bleibt, wie es ist. */
+function MoveForm({ m, name, cat, onDone, onClose }: { m?: OwnMove; name: string; cat: MoveCat | null; onDone: (m: OwnMove) => void; onClose: () => void }) {
+  const d = useData(); const [o, setO] = useState<Draft>(() => m ?? { name: name.trim(), cat: cat ?? 'Mobilisation', mode: 'reps', amount: 10, side: false, rounds: 1, rest: null, how: '', note: '' }); const set = (p: Partial<Draft>) => setO(x => ({ ...x, ...p }))
+  const save = async () => { if (!o.name.trim()) return toast('Gib der Übung einen Namen'); const n: OwnMove = { ...o, id: m?.id ?? uid(), name: o.name.trim(), how: o.how.trim(), note: o.note?.trim(), amount: Math.max(1, o.amount), at: Date.now() }; await saveMoves([...d.settings.moves.filter(x => x.id !== n.id), n]); onDone(n) }
+  return <Sheet over tall title={m ? 'Übung bearbeiten' : 'Eigene Übung'} onClose={onClose} footer={<Btn className="w-full" onClick={save}>{m ? 'Speichern' : 'Anlegen und hinzufügen'}</Btn>}>
+    <Text label="Name der Übung" placeholder="Name der Übung" value={o.name} set={name => set({ name })} /><Label>Kategorie</Label><Chips wrap label="Kategorie der eigenen Übung" value={o.cat} set={cat => set({ cat })} options={CATS} />
+    <div className="mt-4"><Seg label="Vorgabe" value={o.mode === 'time' ? 'time' : 'reps'} set={mode => set({ mode, amount: mode === 'time' ? 30 : 10 })} options={[['reps', 'Wiederholungen'], ['time', 'Dauer']]} /></div>
+    <Rows className="mt-3">{o.mode === 'time' ? <NumRow label="Dauer" mode="clock" step={5} value={o.amount} set={v => set({ amount: v ?? 0 })} /> : <NumRow label="Wiederholungen" mode="int" value={o.amount} set={v => set({ amount: v ?? 0 })} />}<NumRow label="Durchgänge" mode="int" value={o.rounds ?? 1} set={v => set({ rounds: Math.min(20, Math.max(1, v ?? 1)) })} /><NumRow label="Pause danach" mode="clock" step={5} value={o.rest} set={v => set({ rest: v || null })} placeholder="keine" /><ToggleRow label="Pro Seite" sub="Links und rechts" on={!!o.side} set={side => set({ side })} /></Rows>
+    <div className="grid gap-2 mt-3"><Text area label="Beschreibung" placeholder="Beschreibung, wenn du magst" value={o.how} set={how => set({ how })} /><Text label="Notiz" placeholder="Notiz, wenn du magst" value={o.note ?? ''} set={note => set({ note })} /></div>{m && <p className="sub mt-3 px-1">Programme, in denen die Übung schon steht, behalten ihre Werte.</p>}</Sheet>
+}
+export function MovePicker({ onPick, start }: { onPick: (s: RoutineStep, ready?: boolean) => void; start?: MoveCat }) {
+  const d = useData(); const [q, setQ] = useState(''); const [c, setC] = useState<MoveCat | 'Eigene' | null>(start ?? null); const [form, setForm] = useState<{ m?: OwnMove } | null>(null); const [menu, setMenu] = useState<OwnMove | null>(null)
+  const mine = d.settings.moves.filter(m => !m.gone); const words = !!q.trim()
+  const l = search([...mine.map(own), ...MOVES].filter(m => !c || (c === 'Eigene' ? m.own : m.cat === c)), q, m => m.name, m => `${m.area} ${m.gear ?? ''} ${m.cat}${m.own ? ' eigene' : ''}`, similarity).sort((a, b) => b.s - a.s).map(r => r.x)
   // Auch Übungen aus der Kraftbibliothek lassen sich ins Aufwärmen mischen
-  const lib = t.length > 1 && !c ? d.exList.filter(e => !e.archived && `${e.de} ${e.en}`.toLowerCase().includes(t)).slice(0, 12) : []
-  const add = async () => { const m = { id: uid(), name: q.trim(), cat: o.cat, mode: o.mode, amount: o.mode === 'time' ? 30 : 10, how: o.how.trim() }; await patchSettings({ moves: [...d.settings.moves, m] }); onPick(stepOf({ ...m, area: '', own: true }, uid())) }
-  return <div><label className="field flex items-center gap-2.5 !py-0"><Search size={18} strokeWidth={1.6} className="opacity-55 shrink-0" /><input aria-label="Aufwärmübung suchen" type="search" className="bg-transparent outline-none w-full h-12 text-[16px]" placeholder="Übung suchen oder neu benennen" value={q} onChange={e => setQ(e.target.value)} /></label>
-    <div className="mt-2.5"><Chips label="Kategorie" value={c} set={v => setC(c === v ? null : v)} options={CATS} /></div>
-    <div className="rows -mx-[18px] mt-2">{l.map(m => <div key={m.id} className="flex items-center"><button className="row flex-1 min-w-0 !pr-2" onClick={() => onPick(stepOf(m, uid()))}><span className="min-w-0"><span className="block truncate">{m.name}</span><span className="sub block truncate">{[m.own ? m.cat : m.area, m.gear].filter(Boolean).join(', ')}</span></span></button>{m.own ? <IconBtn label={`${m.name} löschen`} onClick={() => { const old = d.settings.moves; void patchSettings({ moves: old.filter(x => x.id !== m.id) }); toast('Eigene Übung gelöscht', () => patchSettings({ moves: old })) }}><Trash2 size={16} strokeWidth={1.5} className="opacity-45" /></IconBtn> : <span className="sub pr-[18px] shrink-0">{stepText(stepOf(m, ''))}</span>}</div>)}
+  const lib = q.trim().length > 1 && !c ? search(d.exList.filter(e => !e.archived), q, e => e.de, e => e.en).sort((a, b) => b.s - a.s).map(r => r.x).slice(0, 12) : []
+  const del = (m: OwnMove) => { const old = d.settings.moves; setMenu(null); void saveMoves(old.map(x => (x.id === m.id ? { ...x, gone: true, at: Date.now() } : x))); toast('Eigene Übung gelöscht', () => saveMoves(old.map(x => (x.id === m.id ? { ...x, at: Date.now() } : x)))) }
+  const copy = (m: OwnMove) => { const n = { ...m, id: uid(), name: `${m.name} Kopie`, at: Date.now() }; setMenu(null); void saveMoves([...d.settings.moves, n]).then(() => setForm({ m: n })) }
+  return <div><SearchField label="Aufwärmübung suchen" placeholder="Übung suchen" value={q} set={setQ} />
+    <div className="mt-2.5"><Chips label="Kategorie" value={c} set={v => setC(c === v ? null : v)} options={mine.length ? ['Eigene', ...CATS] : CATS} /></div>
+    {!l.length && !lib.length && <p className="mt-5 px-1 text-[var(--ink-2)]">Keine passende Übung gefunden.</p>}
+    <div className="rows -mx-[18px] mt-2">{!words && <NewRow onClick={() => setForm({})} />}{l.map(m => <div key={m.id} className="flex items-center"><button className="row flex-1 min-w-0 !pr-2" onClick={() => onPick(stepOf(m, uid()))}><span className="min-w-0"><span className="block truncate">{m.name}</span><span className="sub block truncate">{(m.own ? ['Eigene Übung', m.cat] : [m.area, m.gear]).filter(Boolean).join(', ')}</span></span></button>{m.own ? <IconBtn label={`${m.name} verwalten`} onClick={() => setMenu(mine.find(x => x.id === m.id)!)}><Ellipsis size={18} strokeWidth={1.6} className="opacity-60" /></IconBtn> : <span className="sub pr-[18px] shrink-0">{stepText(stepOf(m, ''))}</span>}</div>)}
       {lib.map(e => <button key={e.id} className="row" onClick={() => onPick({ ...stepOf({ id: e.id, name: e.de, cat: 'Aktivierung', mode: e.kind === 'time' ? 'time' : 'reps', amount: e.kind === 'time' ? 30 : 12, side: e.unilateral, area: '', how: e.desc, own: true }, uid()), gear: e.equipment === 'Körpergewicht' ? null : e.equipment })}><span className="min-w-0"><span className="block truncate">{e.de}</span><span className="sub block truncate">{e.primary}, {e.equipment}</span></span></button>)}
-      {t && !all.some(m => m.name.toLowerCase() === t) && !own && <button className="row" onClick={() => setOwn(true)}><Plus size={18} className="opacity-70" />„{q.trim()}“ als eigene Übung anlegen</button>}</div>
-    {own && t && <div className="mt-3 grid gap-3"><Chips label="Kategorie der eigenen Übung" value={o.cat} set={cat => setO({ ...o, cat })} options={CATS} /><Seg label="Vorgabe" value={o.mode} set={mode => setO({ ...o, mode })} options={[['reps', 'Wiederholungen'], ['time', 'Dauer']]} /><Text area label="Kurze Erklärung" placeholder="Kurze Erklärung, wenn du magst" value={o.how} set={how => setO({ ...o, how })} /><Btn onClick={add}>Anlegen und hinzufügen</Btn></div>}</div>
+      {words && <NewRow q={q} onClick={() => setForm({})} />}</div>
+    {menu && <Sheet over title={menu.name} sub={menu.cat} onClose={() => setMenu(null)}><div className="rows -mx-[18px]"><Row icon={<Pencil size={18} strokeWidth={1.6} />} label="Bearbeiten" onClick={() => { setForm({ m: menu }); setMenu(null) }} /><Row icon={<Copy size={18} strokeWidth={1.6} />} label="Duplizieren" onClick={() => copy(menu)} /><Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Löschen" onClick={() => del(menu)} /></div></Sheet>}
+    {form && <MoveForm m={form.m} name={q} cat={c === 'Eigene' ? null : c} onClose={() => setForm(null)} onDone={n => { const neu = !form.m; setForm(null); setQ(''); if (neu) { onPick(stepOf(own(n), uid()), true); toast(`${n.name} angelegt und hinzugefügt`) } else toast('Gespeichert') }} />}</div>
 }
 
 /* ---------- Übung einstellen ---------- */
@@ -92,7 +111,7 @@ export function StepList({ steps, set }: { steps: RoutineStep[]; set: (s: Routin
   return <>{!!steps.length && <Card><DndContext sensors={sens} collisionDetection={closestCenter} onDragEnd={({ active: a, over }) => over && a.id !== over.id && set(arrayMove(steps, steps.findIndex(s => s.id === a.id), steps.findIndex(s => s.id === over.id)))}><SortableContext items={steps.map(s => s.id)} strategy={verticalListSortingStrategy}>{steps.map((s, i) => <Item key={s.id} s={s} first={!i} open={() => setEd(s.id)} />)}</SortableContext></DndContext></Card>}
     <button className="btn btn-soft w-full mt-2.5 press" onClick={() => setPick(true)}><Plus size={18} strokeWidth={1.7} />Übung hinzufügen</button>
     {cur && <StepSheet s={cur} set={p => set(steps.map(s => (s.id === cur.id ? { ...s, ...p } : s)))} del={() => { const old = steps; set(steps.filter(s => s.id !== cur.id)); toast(`${cur.name} entfernt`, () => set(old)) }} onClose={() => setEd(null)} />}
-    {pick && <Sheet title="Übung hinzufügen" onClose={() => setPick(false)}><MovePicker onPick={s => { set([...steps, s]); setPick(false); setEd(s.id) }} /></Sheet>}</>
+    {pick && <Sheet tall title="Übung hinzufügen" onClose={() => setPick(false)}><MovePicker onPick={(s, ready) => { set([...steps, s]); setPick(false); if (!ready) setEd(s.id) }} /></Sheet>}</>
 }
 /** Zuweisen, neu anlegen oder entfernen */
 export function RoutineSheet({ role, value, onPick, onClose, forId }: { role: 'warm' | 'cool'; value?: string | null; onPick: (id: string | null) => void; onClose: () => void; forId?: string }) {

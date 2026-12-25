@@ -3,7 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Location, PlanEntry, Recurring, Session, Settings, Template, WarmupTemplate, WeekGoal } from './types'
 import type { Ctx } from './active'
-import { setUnit, weekId } from './format'
+import { setUnit, setUnits, weekId } from './format'
+import { resolveUnits } from './units'
 import { goalFor } from './stats'
 import { syncAwards, type Facts } from './awards'
 import type { Award as A } from './types'
@@ -23,7 +24,7 @@ export function DataProvider({ children, fallback }: { children: ReactNode; fall
   const exercises = useMemo(() => new Map((exList ?? []).map(e => [e.id, e])), [exList])
   const v = useMemo<Data | null>(() => {
     if (!settings || !sessions || !activities || !exList?.length || !templates || !plan || !rest) return null
-    setUnit(settings.unit)
+    setUnit(settings.unit); setUnits(resolveUnits(exList, rest.locations.find(l => l.id === settings.locationId)))
     const w = rest.body.filter(b => b.key === 'weight')
     return { settings, sessions, activities, exercises, exList, templates: templates.filter(t => !t.role), routines: templates.filter(t => t.role), routine: id => (id ? templates.find(t => t.id === id && t.role) : undefined), plan: plan.filter(p => !p.skipped), ...rest, location: rest.locations.find(l => l.id === settings.locationId) ?? null, bodyWeight: w.length ? w[w.length - 1].value : null, goal: m => goalFor(rest.weekGoals, weekId(m), settings) }
   }, [settings, sessions, activities, exercises, exList, templates, plan, rest])
