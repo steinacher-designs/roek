@@ -14,6 +14,12 @@ async function boot() {
 }
 // iOS zeigt den gedrückten Zustand nur, wenn die Seite auf Berührungen hört
 document.addEventListener('touchstart', () => {}, { passive: true })
+// Fokusrahmen nur bei Bedienung mit der Tastatur
+const root = document.documentElement
+addEventListener('keydown', e => { if (e.key === 'Tab') root.dataset.keys = '' }, true); addEventListener('pointerdown', () => { delete root.dataset.keys }, true)
+// Bildschirmtastatur: Auswahlfenster stehen darüber statt dahinter
+const vv = window.visualViewport
+if (vv) { let last = 0; const fit = () => { const h = Math.round(innerHeight - vv.height * vv.scale); const kb = h > 120 && vv.scale < 1.01 ? h : 0; if (kb !== last) { last = kb; root.style.setProperty('--kb', `${kb}px`); root.classList.toggle('typing', !!kb) } }; vv.addEventListener('resize', fit) }
 void boot()
 // Texterkennung in Ruhe nachladen, sobald die App steht
 if (!DEMO && import.meta.env.PROD) setTimeout(() => { if (navigator.onLine && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void import('./lib/scan/ocr').then(o => o.keepOffline()).catch(() => {}) }, 8000)

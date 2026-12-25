@@ -116,7 +116,21 @@ let queue: Promise<unknown> = Promise.resolve()
 // Zusätzliche Sofortkopie: IndexedDB schreibt asynchron, localStorage nicht. So überlebt auch die letzte Ziffer vor einem Absturz.
 const mirror = (s: Session | null) => { try { if (s) localStorage.setItem(MIRROR, JSON.stringify({ at: Date.now(), s })); else localStorage.removeItem(MIRROR) } catch { /* Speicher gesperrt oder voll, IndexedDB bleibt maßgeblich */ } }
 const readMirror = (): { at: number; s: Session } | null => { try { const m = JSON.parse(localStorage.getItem(MIRROR) ?? 'null'); return m?.s?.id && m.s.status === 'active' ? m : null } catch { return null } }
-const persist = (s: Session) => { const c = structuredClone(s); if (s.status === 'active') mirror(c); queue = queue.then(() => db.sessions.put(c)).catch(e => console.error('Speichern fehlgeschlagen', e)); return queue }
+const write = (s: Session) => { const c = structuredClone(s); if (s.status === 'active') mirror(c); queue = queue.then(() => db.sessions.put(c)).catch(e => console.error('Speichern fehlgeschlagen', e)); return queue }
+// Beim Tippen zuerst zeichnen, dann speichern. Spätestens nach 80 ms, beim Verlassen der App sofort.
+let due: number | undefined
+const flushNow = () => { if (due == null) return; clearTimeout(due); due = undefined; if (cur) void write(cur) }
+const later = () => { due ??= window.setTimeout(flushNow, 80) }
+const persist = (s: Session) => { clearTimeout(due); due = undefined; return write(s) }
+if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (document.hidden) flushNow() }); window.addEventListener('pagehide', flushNow) }
+
+const equal = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false
+  const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => equal((a as Record<string, unknown>)[x], (b as Record<string, unknown>)[x]))
+}
+/** Unveränderte Übungen behalten ihr Objekt. So zeichnet eine Ziffer nur die eigene Übung neu, nicht das ganze Training. */
+const share = (old: Session, n: Session) => { const m = new Map(old.exercises.map(e => [e.id, e])); n.exercises = n.exercises.map(e => { const o = m.get(e.id); return o && equal(o, e) ? o : e }); return n }
 
 export const active = {
   get: () => cur,
@@ -129,11 +143,10 @@ export const active = {
     ready = true; emit()
   },
   async start(s: Session) { cur = s; emit(); await persist(s) },
-  /** Jede Änderung wird sofort in IndexedDB geschrieben */
-  update(fn: (s: Session) => void) { if (!cur) return; const n = structuredClone(cur); fn(n); cur = n; emit(); void persist(n) },
+  update(fn: (s: Session) => void) { if (!cur) return; const n = structuredClone(cur); fn(n); cur = share(cur, n); emit(); later() },
   ex(id: string, fn: (e: SessionExercise, s: Session) => void) { active.update(s => { const e = s.exercises.find(x => x.id === id); if (e) fn(e, s) }) },
   set(exId: string, setId: string, fn: (x: WSet, e: SessionExercise, s: Session) => void) { active.ex(exId, (e, s) => { const x = e.sets.find(y => y.id === setId); if (x) fn(x, e, s) }) },
-  flush: () => queue,
+  flush: () => { flushNow(); return queue },
   pause() { active.update(s => { if (!s.pausedAt) { s.pausedAt = Date.now(); if (s.rest && s.rest.pausedLeft == null) s.rest.pausedLeft = restLeft(s.rest); if (s.flow?.endsAt && s.flow.left == null) s.flow.left = flowLeft(s.flow) } }) },
   resume() { active.update(s => { if (s.pausedAt) { s.pausedMs += Date.now() - s.pausedAt; s.pausedAt = null; if (s.rest?.pausedLeft != null) { s.rest.endsAt = Date.now() + s.rest.pausedLeft * 1000; s.rest.pausedLeft = null } if (s.flow?.left != null) { s.flow.endsAt = Date.now() + s.flow.left * 1000; s.flow.left = null } } }) },
   /** Im geführten Abschnitt vor oder zurück. Nach dem letzten Schritt folgt nahtlos das Krafttraining. */
@@ -182,7 +195,7 @@ export const active = {
   restRestart() { active.update(s => { const r = s.rest; if (!r) return; r.endsAt = Date.now() + r.total * 1000; r.pausedLeft = null; r.fired = false }) },
   restSkip() { active.update(s => active.closeRest(s)) },
   setRef(exerciseId: string, ref: number, c: Pick<Ctx, 'settings' | 'location'>, ex?: Exercise) { active.update(s => s.exercises.forEach(e => { if (e.exerciseId === exerciseId) e.sets = recalcWarmup(e.sets, ex?.warmup, ref, stepFor(ex ?? { equipment: e.equipment }, c), c.settings.rounding).map((x, i) => (x !== e.sets[i] && x.weight != null && (ex?.warmup?.round ?? true) ? { ...x, weight: fitLoad(ex ?? { equipment: e.equipment }, (ref * x.pct!) / 100, c) } : x)) })) },
-  async discard() { const s = cur; cur = null; mirror(null); emit(); await queue; if (s) await db.sessions.delete(s.id); return s },
+  async discard() { const s = cur; clearTimeout(due); due = undefined; cur = null; mirror(null); emit(); await queue; if (s) await db.sessions.delete(s.id); return s },
   /** Einheit dauerhaft als abgeschlossen speichern */
   async finish(patch: Partial<Session> = {}): Promise<Session | null> {
     if (!cur) return null

@@ -5,7 +5,7 @@ import { active, useActive } from './lib/active'
 import { db, seed } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
-import { asset, go, pad, route, useHour, useNow, useStore } from './ui/store'
+import { asset, go, route, useHour, useNow, usePadId, useStore } from './ui/store'
 import { AskHost, Btn, Keypad, ToastHost } from './ui/kit'
 import { calm } from './ui/motion'
 import { Mark } from './ui/brand'
@@ -56,7 +56,7 @@ const Screen = memo(function Screen({ path }: { path: string }) {
 /** Eigene Komponente, damit der Sekundentakt nicht die ganze Oberfläche neu zeichnet */
 function Effects() { useEffects(useData().settings); useHour(); return null }
 function Nav({ path }: { path: string }) {
-  const i = tabOf(path); const p = useStore(pad)
+  const i = tabOf(path); const p = usePadId()
   return <nav className={`nav ${p ? 'away' : ''}`} aria-label="Hauptnavigation"><span className="mark" style={{ transform: `translateX(${i * 100}%)` }} />{TABS.map(([to, label, Icon], n) => <a key={to} href={`#${to}`} aria-current={n === i ? 'page' : undefined} className="press" onClick={() => { if (path === to && scrollY > 0) scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }) }}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
 }
 /** Kompakter Hinweis auf die laufende Einheit in allen anderen Bereichen */

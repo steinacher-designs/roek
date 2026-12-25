@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Delete, Minus, Plus, Search, X } from 'lucide-react'
-import { asks, back, closePad, pad, toasts, useStore, type Pad, type Toast } from './store'
+import { asks, back, closePad, pad, toasts, useStore, type Pad, type Toast, usePadId } from './store'
 import { calm, EASE, leave, useLeave } from './motion'
 import { clock, fromDisp, num, parseNum, toDisp, unitLabel, type Unit } from '../lib/format'
 
@@ -40,17 +40,21 @@ export function Text({ value, set, area, label, ...p }: { value: string; set: (v
 }
 
 /** Suchfeld. „Suchen“ auf der Tastatur schließt nur die Tastatur, die Ergebnisse stehen schon da. */
-export const SearchField = ({ label, value, set, placeholder = label, className = '' }: { label: string; value: string; set: (v: string) => void; placeholder?: string; className?: string }) => <label className={`field flex items-center gap-2.5 !py-0 ${className}`}><Search size={18} strokeWidth={1.6} className="opacity-55 shrink-0" /><input aria-label={label} type="search" enterKeyHint="search" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} className="bg-transparent outline-none w-full h-12 text-[16px]" placeholder={placeholder} value={value} onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
+export const SearchField = ({ label, value, set, placeholder = label, className = '' }: { label: string; value: string; set: (v: string) => void; placeholder?: string; className?: string }) => <label className={`field flex items-center gap-2.5 !py-0 ${className}`}><Search size={18} strokeWidth={1.6} className="opacity-55 shrink-0" /><input aria-label={label} type="search" enterKeyHint="search" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} className="bg-transparent w-full h-12 text-[16px]" placeholder={placeholder} value={value} onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
 
 /* ---------- Zahlenfelder ---------- */
 type NumProps = { label: string; value: number | null | undefined; set: (v: number | null) => void; unit?: string; mode?: Pad['mode']; step?: number; weight?: boolean; u?: Unit; placeholder?: string; className?: string }
 export function Num({ label, value, set, unit, mode, step, weight, u: wu, placeholder = '–', className = '' }: NumProps) {
-  const p = useStore(pad); const u = weight ? unitLabel(wu) : unit
+  const at = usePadId(); const u = weight ? unitLabel(wu) : unit
   const shown = value == null ? null : mode === 'clock' ? clock(value) : num(weight ? Math.round(toDisp(value, wu) * 100) / 100 : value, 2)
   const open = () => pad.set({ id: label, label, unit: u, mode, step: step ?? (weight ? 2.5 : 1), value: value == null ? null : weight ? Math.round(toDisp(value, wu) * 100) / 100 : value, onChange: v => set(v == null ? null : weight ? fromDisp(v, wu) : v) })
-  return <button className={`num press ${p?.id === label ? 'act' : ''} ${className}`} aria-label={`${label}: ${shown ?? 'leer'}`} onClick={open}>{shown ?? <span className="dim">{placeholder}</span>}{u && shown != null && <span className="sub ml-1">{u}</span>}</button>
+  return <button className={`num press ${at === label ? 'act' : ''} ${className}`} aria-label={`${label}: ${shown ?? 'leer'}`} onClick={open}>{shown ?? <span className="dim">{placeholder}</span>}{u && shown != null && <span className="sub ml-1">{u}</span>}</button>
 }
 export const NumRow = ({ sub, ...p }: NumProps & { sub?: ReactNode }) => <div className="row"><span className="flex-1"><span className="block">{p.label}</span>{sub && <span className="sub block">{sub}</span>}</span><Num {...p} /></div>
+
+/* Nach dem Loslassen schickt der Browser noch einen Klick hinterher. Inzwischen kann dort schon etwas anderes stehen, also wird genau dieser eine verworfen. */
+let last = { at: -1e9, x: 0, y: 0 }
+if (typeof window !== 'undefined') window.addEventListener('click', e => { if (e.isTrusted && performance.now() - last.at < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) { e.stopPropagation(); e.preventDefault() } }, true)
 
 export function Keypad() {
   const p = useStore(pad)
@@ -68,20 +72,20 @@ function PadShell({ p }: { p: Pad }) {
 }
 function PadBody({ p }: { p: Pad }) {
   const fmt = (v: number | null) => (v == null ? '' : p.mode === 'clock' ? clock(v) : num(v, 2).replace(/\./g, ''))
-  const [s, setS] = useState(fmt(p.value)); const fresh = useRef(true)
-  const push = (t: string) => { setS(t); p.onChange(p.mode === 'clock' ? clockVal(t) : parseNum(t)) }
+  const [s, setS] = useState(fmt(p.value)); const fresh = useRef(true); const cur = useRef(s)
+  const push = (t: string) => { cur.current = t; setS(t); p.onChange(p.mode === 'clock' ? clockVal(t) : parseNum(t)) }
   const clockVal = (t: string) => { const d = t.replace(/\D/g, ''); return d ? Number(d.slice(0, -4) || 0) * 3600 + Number(d.slice(-4, -2) || 0) * 60 + Number(d.slice(-2)) : null }
   const key = (k: string) => {
     navigator.vibrate?.(4)
-    if (k === 'del') { const n = fresh.current ? '' : s.slice(0, -1); fresh.current = false; return push(p.mode === 'clock' ? shape(n) : n) }
-    const b = fresh.current ? '' : s; fresh.current = false
+    if (k === 'del') { const n = fresh.current ? '' : cur.current.slice(0, -1); fresh.current = false; return push(p.mode === 'clock' ? shape(n) : n) }
+    const b = fresh.current ? '' : cur.current; fresh.current = false
     if (p.mode === 'clock') return push(shape(b + k))
     if (k === ',') { if (p.mode === 'int' || b.includes(',')) return; return push((b || '0') + ',') }
     if (b.replace(/\D/g, '').length >= 6 || /,\d\d$/.test(b)) return
     push(b === '0' ? k : b + k)
   }
   const shape = (t: string) => { const d = t.replace(/\D/g, '').replace(/^0+/, '').slice(-6); if (!d) return ''; const q = d.padStart(3, '0'); return q.length > 4 ? `${q.slice(0, -4)}:${q.slice(-4, -2)}:${q.slice(-2)}` : `${q.slice(0, -2)}:${q.slice(-2)}` }
-  const bump = (d: number) => { const v = Math.max(0, Math.round(((p.mode === 'clock' ? clockVal(s) : parseNum(s)) ?? 0) * 100 + d * (p.step ?? 1) * 100) / 100); fresh.current = true; push(fmt(v)) }
+  const bump = (d: number) => { const v = Math.max(0, Math.round(((p.mode === 'clock' ? clockVal(cur.current) : parseNum(cur.current)) ?? 0) * 100 + d * (p.step ?? 1) * 100) / 100); fresh.current = true; push(fmt(v)) }
   const next = () => { closePad(); p.next?.() }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -91,11 +95,23 @@ function PadBody({ p }: { p: Pad }) {
     }
     addEventListener('keydown', h, true); return () => removeEventListener('keydown', h, true)
   })
+  /* Zwei Daumen: Liegen zwei Finger zugleich auf den Tasten, meldet der Browser für keinen einen Klick. Deshalb zählt hier das Loslassen je Finger,
+     und eine noch gedrückte Taste gilt, sobald die nächste berührt wird. Wegziehen bricht ab. */
+  const act = (k: string) => (k === 'go' ? next() : k === '+' ? bump(1) : k === '-' ? bump(-1) : key(k))
+  const down = useRef(new Map<number, HTMLElement>())
+  const commit = (id: number) => { const b = down.current.get(id); if (!b) return; down.current.delete(id); delete b.dataset.down; act(b.dataset.k!) }
+  const keys = {
+    onPointerDown: (e: React.PointerEvent) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-k]'); if (!b || b.disabled || e.button) return; for (const id of [...down.current.keys()]) commit(id); if (!b.isConnected) return; b.dataset.down = ''; down.current.set(e.pointerId, b); b.setPointerCapture?.(e.pointerId) },
+    onPointerUp: (e: React.PointerEvent) => { const b = down.current.get(e.pointerId); if (!b) return; const r = b.getBoundingClientRect(); const mark = () => { last = { at: performance.now(), x: e.clientX, y: e.clientY } }; mark(); if (e.clientX > r.left - 10 && e.clientX < r.right + 10 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10) { commit(e.pointerId); mark() } else { down.current.delete(e.pointerId); delete b.dataset.down } },
+    onPointerCancel: (e: React.PointerEvent) => { const b = down.current.get(e.pointerId); if (b) { delete b.dataset.down; down.current.delete(e.pointerId) } },
+    // Tastatur und Bedienungshilfen lösen nur einen Klick aus, der hier ankommt
+    onClick: (e: React.MouseEvent) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) act(b.dataset.k!) },
+  }
   const K = ['1', '2', '3', '+', '4', '5', '6', '-', '7', '8', '9', 'del', ',', '0']
   return <>
     <div className="flex items-end justify-between px-2 pb-2"><div className="min-w-0"><div className="sub truncate">{p.label}</div>{p.hint && <div className="text-[13px] text-[var(--ink-3)]">{p.hint}</div>}</div><div className="mono text-[30px] leading-none font-medium pr-1" data-testid="pad-value">{s || <span className="dim">0</span>}{p.unit && <span className="font-sans text-[14px] text-[var(--ink-2)] ml-1.5">{p.unit}</span>}</div></div>
     {!!p.chips?.length && <div className="scroller !mx-0 !px-1 pb-2">{p.chips.map(c => <button key={c.label} className="chip press shrink-0" onClick={() => { if (c.run) c.run(); else { fresh.current = true; push(fmt(c.value!)) } }}>{c.label}</button>)}</div>}
-    <div className="keys">{K.map(k => k === '+' || k === '-' ? <button key={k} className="alt" aria-label={k === '+' ? 'Erhöhen' : 'Verringern'} onClick={() => bump(k === '+' ? 1 : -1)}><span className="flex items-center gap-1">{k === '+' ? <Plus size={15} /> : <Minus size={15} />}{p.mode === 'clock' ? `${p.step ?? 1} s` : num(p.step ?? 1)}</span></button> : k === 'del' ? <button key={k} className="alt" aria-label="Ziffer löschen" onClick={() => key('del')}><Delete size={21} strokeWidth={1.6} /></button> : <button key={k} disabled={k === ',' && (p.mode === 'int' || p.mode === 'clock')} onClick={() => key(k)}>{k}</button>)}<button className="go col-span-2" onClick={next}>{p.nextLabel ?? 'Fertig'}</button></div>
+    <div className="keys" {...keys}>{K.map(k => k === '+' || k === '-' ? <button key={k} data-k={k} className="alt" aria-label={k === '+' ? 'Erhöhen' : 'Verringern'}><span className="flex items-center gap-1">{k === '+' ? <Plus size={15} /> : <Minus size={15} />}{p.mode === 'clock' ? `${p.step ?? 1} s` : num(p.step ?? 1)}</span></button> : k === 'del' ? <button key={k} data-k={k} className="alt" aria-label="Ziffer löschen"><Delete size={21} strokeWidth={1.6} /></button> : <button key={k} data-k={k} disabled={k === ',' && (p.mode === 'int' || p.mode === 'clock')}>{k}</button>)}<button data-k="go" className="go col-span-2">{p.nextLabel ?? 'Fertig'}</button></div>
   </>
 }
 

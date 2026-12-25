@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, Pause, Play, RotateCcw } from 'lucide-react'
 import { active, useActive } from '../lib/active'
 import { restLeft } from '../lib/calc'
 import { ms } from '../lib/format'
-import { go, useNow, useStore, pad } from './store'
+import { go, useNow, usePadId } from './store'
 import { IconBtn } from './kit'
 import { useLeave } from './motion'
 
@@ -11,7 +11,7 @@ import { useLeave } from './motion'
 export function RestDock({ compact }: { compact?: boolean }) { return useActive()?.rest ? <Dock compact={compact} /> : null }
 function Dock({ compact }: { compact?: boolean }) {
   const ref = useLeave<HTMLDivElement>({ opacity: 0, transform: 'translateY(8px)' }, 180, 38)
-  const s = useActive(); const now = useNow(); const [open, setOpen] = useState(false); const typing = !!useStore(pad)
+  const s = useActive(); const now = useNow(); const [open, setOpen] = useState(false); const typing = !!usePadId()
   const r = s?.rest; if (!s || !r) return null
   const left = restLeft(r, now); const over = left <= 0; const f = r.total ? 1 - left / r.total : 1
   const big = open && !typing

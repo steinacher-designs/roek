@@ -67,6 +67,8 @@ export const confirmDelete = async (title: string, text?: ReactNode, label = 'L�
 export interface Pad { id: string; label: string; unit?: string; value: number | null; mode?: 'dec' | 'int' | 'clock'; step?: number; onChange: (v: number | null) => void; next?: () => void; nextLabel?: string; chips?: { label: string; value?: number; run?: () => void }[]; hint?: ReactNode }
 export const pad = store<Pad | null>(null)
 export const closePad = () => pad.set(null)
+/** Nur die Kennung des offenen Feldes, damit nicht jede Änderung alle Felder neu zeichnet */
+export const usePadId = () => useSyncExternalStore(pad.sub, () => pad.get()?.id ?? null)
 
 /** Schreibgeschützte Uhr: Komponenten lesen die Zeit neu, gerechnet wird immer aus Zeitstempeln */
 export const clockStore = store(Date.now())

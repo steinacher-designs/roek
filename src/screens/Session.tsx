@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Disc3, Ellipsis, Flag, History, Link2, NotebookPen, Pause, Percent, Play, Plus, Repeat2, Timer, Trash2, Unlink2 } from 'lucide-react'
 import type { Activity, Exercise, Session, SessionExercise, SetType, WSet } from '../lib/types'
 import { useData, checkAwards } from '../lib/data'
@@ -13,7 +13,7 @@ import { alternatives, fitLoad } from '../lib/smart'
 import { routineSec } from '../lib/routine'
 import { about, RoutineRun } from '../ui/routine'
 import { buzz } from '../lib/effects'
-import { ask, closePad, confirmDelete, go, pad, toast, useNow, useStore } from '../ui/store'
+import { ask, closePad, confirmDelete, go, pad, toast, useNow, usePadId } from '../ui/store'
 import { Btn, Card, Header, IconBtn, Num, Page, Row, Seg, Sheet, Swipe, Text } from '../ui/kit'
 import { RestDock } from '../ui/rest'
 import { calm } from '../ui/motion'
@@ -55,12 +55,14 @@ function Guided({ s }: { s: Session }) {
   return <Page><Header left={<button className="pill press" aria-label="Training minimieren" onClick={() => go('/')}><ChevronDown size={21} strokeWidth={1.7} /></button>} title={<span className="text-[21px] tracking-[-.03em]">{s.name}.</span>} right={<div className="flex gap-2"><span className="pill !px-4"><Clock s={s} /></span>{role !== 'cool' && <button className="pill press" aria-label="Training verwerfen" onClick={discard}><Trash2 size={17} strokeWidth={1.6} /></button>}</div>} /><RoutineRun s={s} onEnd={() => void end()} /></Page>
 }
 function Strength({ s }: { s: Session }) {
-  const d = useData(); const [o, setO] = useState<Open>(null); const close = () => setO(null); const typing = useStore(pad)
+  const d = useData(); const [o, setO] = useState<Open>(null); const close = () => setO(null); const typing = !!usePadId()
   const refs = useRef(new Map<string, HTMLDivElement>()); const first = useRef(true)
   // Nur bei Wechsel der Übung scrollen, beim Öffnen direkt zur zuletzt bearbeiteten
   useEffect(() => { const el = s.focus ? refs.current.get(s.focus) : null; const start = first.current; first.current = false; if (!el) return
     // Steht die Übung schon gut im Blick, bleibt die Ansicht ruhig
-    const t = setTimeout(() => { const b = el.getBoundingClientRect(); const top = 92 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0); if (!start && b.top >= top - 24 && (b.bottom <= innerHeight - 96 || b.top <= innerHeight * 0.3)) return; window.scrollTo({ top: b.top + scrollY - top, behavior: start || calm() ? 'instant' : 'smooth' }) }, start ? 0 : 270); return () => clearTimeout(t) }, [s.focus])
+    const t = setTimeout(() => { const b = el.getBoundingClientRect(); const top = 92 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0); if (!start && b.top >= top - 24 && (b.bottom <= innerHeight - 96 || b.top <= innerHeight * 0.3)) return; window.scrollTo({ top: b.top + scrollY - top, behavior: start || calm() ? 'instant' : 'smooth' }) }, start ? 0 : 270)
+    // Greift der Finger vorher selbst zu, bleibt die Ansicht, wo sie ist
+    const stop = () => clearTimeout(t); addEventListener('pointerdown', stop, { once: true }); return () => { stop(); removeEventListener('pointerdown', stop) } }, [s.focus])
   const sx = o && 'sx' in o ? s.exercises.find(e => e.id === o.sx) : undefined; const lib = sx && d.exercises.get(sx.exerciseId)
   const open = s.exercises.reduce((n, e) => n + e.sets.filter(x => !x.done).length, 0); const doneSets = s.exercises.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0)
   const finEx = s.exercises.filter(e => e.sets.length && e.sets.every(x => x.done)).length
@@ -83,7 +85,7 @@ function Strength({ s }: { s: Session }) {
     {!s.exercises.length && <Card className="px-6 py-8"><p className="h3">Womit beginnst du?</p><p className="sub mt-1">Füge die erste Übung hinzu. Als Vorlage speichern geht am Ende.</p></Card>}
     <div className="grid gap-2.5">{s.exercises.map((e, i) => <div key={e.id} className={e.superset && s.exercises[i - 1]?.superset === e.superset ? '-mt-[7px]' : ''} ref={n => { if (n) refs.current.set(e.id, n); else refs.current.delete(e.id) }}>
       {e.superset && s.exercises[i - 1]?.superset !== e.superset && <div className="flex items-center gap-2 sub ml-3 mb-1.5"><Link2 size={14} />Supersatz</div>}
-      <ExerciseCard s={s} e={e} open={s.focus === e.id} set={setO} />
+      <ExerciseCard startedAt={s.startedAt} e={e} open={s.focus === e.id} set={setO} />
     </div>)}</div>
     <div className="grid grid-cols-2 gap-2.5 mt-4"><button className="btn glass press !rounded-full" onClick={() => setO({ t: 'add' })}><Plus size={18} strokeWidth={1.7} />Übung</button><Btn onClick={end}><Flag size={17} strokeWidth={1.8} />Beenden</Btn></div>
     {s.rest && <RestDock />}
@@ -103,13 +105,13 @@ function Strength({ s }: { s: Session }) {
         <Row icon={<Timer size={18} strokeWidth={1.6} />} label="Später fortsetzen" sub="Hält die Zeit an" chevron={false} onClick={() => { active.pause(); go('/') }} />
         <Row icon={<History size={18} strokeWidth={1.6} />} label="Alle Werte vom letzten Mal vorschlagen" sub="Füllt nur offene Sätze" chevron={false} onClick={() => { active.update(x => { x.exercises = x.exercises.map(e => fillFromGhost(e, pickGhost(d.sessions, e, x))) }); toast('Werte als Vorschlag eingetragen'); close() }} />
         <Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Training verwerfen" onClick={() => { close(); void discard() }} /></div></Sheet>}
-    {typing && <div style={{ height: 'var(--pad)' }} />}
+    <div className={`padspace ${typing ? 'on' : ''}`} />
   </Page>
 }
-const pickGhost = (all: Session[], e: SessionExercise, s: Session): Ghost | undefined => { const g = ghosts(all, e.exerciseId, s.startedAt); return (e.ghostId && g.find(x => x.session.id === e.ghostId)) || g[0] }
+const pickGhost = (all: Session[], e: SessionExercise, s: Pick<Session, 'startedAt'>): Ghost | undefined => { const g = ghosts(all, e.exerciseId, s.startedAt); return (e.ghostId && g.find(x => x.session.id === e.ghostId)) || g[0] }
 
-function ExerciseCard({ s, e, open, set }: { s: Session; e: SessionExercise; open: boolean; set: (o: Open) => void }) {
-  const d = useData(); const ex = d.exercises.get(e.exerciseId); const g = useMemo(() => pickGhost(d.sessions, e, s), [d.sessions, e.exerciseId, e.ghostId, s.startedAt]) // eslint-disable-line react-hooks/exhaustive-deps
+const ExerciseCard = memo(function ExerciseCard({ startedAt, e, open, set }: { startedAt: number; e: SessionExercise; open: boolean; set: (o: Open) => void }) {
+  const d = useData(); const ex = d.exercises.get(e.exerciseId); const g = useMemo(() => pickGhost(d.sessions, e, { startedAt }), [d.sessions, e.exerciseId, e.ghostId, startedAt]) // eslint-disable-line react-hooks/exhaustive-deps
   const { value: ref, maxes } = useMemo(() => refFor(ex, d.sessions), [ex, d.sessions]); const prog = useMemo(() => progressionFor(ex, d.sessions, d, e.sets), [ex, d.sessions, d.settings, d.location, e.sets.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const labels = setLabels(e.sets); const nDone = e.sets.filter(x => x.done).length; const all = !!e.sets.length && nDone === e.sets.length; const step = stepFor(ex, d)
   const showPct = (ex?.showPct ?? d.settings.showPct) && !!ref && e.kind === 'weight'; const isTime = e.kind === 'time'; const isDist = e.kind === 'distance'; const noWeight = e.kind === 'bw' || isTime
@@ -146,13 +148,13 @@ function ExerciseCard({ s, e, open, set }: { s: Session; e: SessionExercise; ope
       <div className="flex items-center gap-1.5 px-3 py-3"><button className="chip press flex-1 justify-center !min-h-[44px] text-[var(--ink)]" onClick={addSet}><Plus size={16} />Satz</button>{e.kind === 'weight' && <IconBtn label="Prozentrechner" className="bg-white/[.07]" onClick={() => set({ t: 'pct', sx: e.id })}><Percent size={17} strokeWidth={1.7} /></IconBtn>}{usesBar(e.equipment) && <IconBtn label="Scheibenrechner" className="bg-white/[.07]" onClick={() => set({ t: 'plates', sx: e.id, set: (e.sets.find(x => !x.done) ?? e.sets[e.sets.length - 1])?.id ?? '' })}><Disc3 size={18} strokeWidth={1.6} /></IconBtn>}{g && e.sets.some(x => !x.done) && <IconBtn label="Werte vom letzten Mal vorschlagen" className="bg-white/[.07]" onClick={() => { active.update(y => { y.exercises = y.exercises.map(z => (z.id === e.id ? fillFromGhost(z, g) : z)) }); toast('Werte als Vorschlag eingetragen') }}><History size={17} strokeWidth={1.7} /></IconBtn>}</div>
     </div></div>
   </Card>
-}
+})
 /** Einheit antippen und wechseln. Die Fläche ist größer als die Schrift, sonst ändert sich nichts am Aussehen. */
 function UnitTap({ u, sign, name, set }: { u: Unit; sign: string; name: string; set: (u: Unit) => void }) {
   return <button className="press relative self-center text-[var(--ink-2)] before:absolute before:-inset-x-3 before:-inset-y-3.5 before:content-['']" aria-label={`${name}: Gewicht in ${u === 'kg' ? 'Kilogramm' : 'Pfund'}, auf ${u === 'kg' ? 'Pfund' : 'Kilogramm'} wechseln`} onClick={() => set(u === 'kg' ? 'lb' : 'kg')}><span className="border-b border-dotted border-[rgba(233,232,225,.45)] pb-px">{sign}{u}</span></button>
 }
 function SetRow({ fresh, now, best, e, x, label, prev, pct, noWeight, field, finish, openType }: { fresh: boolean; now: boolean; best: boolean; e: SessionExercise; x: WSet; label: string; prev?: WSet; pct: number | null; noWeight: boolean; field: (id: string, f: 'weight' | 'reps' | 'time' | 'dist') => void; finish: () => void; openType: () => void }) {
-  const u = unitFor(e.exerciseId); const p = useStore(pad); const second = e.kind === 'time' ? 'time' : e.kind === 'distance' ? 'dist' : 'reps'; const el = useRef<HTMLDivElement>(null); const on = p?.id.startsWith(x.id)
+  const u = unitFor(e.exerciseId); const p = usePadId(); const second = e.kind === 'time' ? 'time' : e.kind === 'distance' ? 'dist' : 'reps'; const el = useRef<HTMLDivElement>(null); const on = p?.startsWith(x.id)
   useEffect(() => { if (!on) return; const t = setTimeout(() => { const b = el.current?.getBoundingClientRect(); const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 320; if (b && b.bottom > innerHeight - h - 78) scrollBy({ top: b.bottom - (innerHeight - h - 78), behavior: 'smooth' }) }, 60); return () => clearTimeout(t) }, [on])
   const dW = prev?.weight != null && x.weight != null && !noWeight ? r2(toDisp(x.weight - prev.weight, u)) : 0; const dR = prev?.reps != null && x.reps != null ? x.reps - prev.reps : 0
   const show = (x.done || !x.suggested) && (dW || dR); const good = e.kind === 'assist' ? dW < 0 : dW > 0
@@ -161,8 +163,8 @@ function SetRow({ fresh, now, best, e, x, label, prev, pct, noWeight, field, fin
     <div ref={el} className={`sets setrow px-1.5 ${x.type === 'W' ? 'warm' : ''} ${now ? 'now' : ''} ${x.done ? 'done' : ''}`} aria-current={now || undefined} data-testid={`set-${label}`}>
       <button className={`h-[54px] mono text-[17px] t-${x.type}`} onClick={openType} aria-label={`Satz ${label}, ${SET_TYPES.find(t => t.id === x.type)!.label}. Typ ändern`}>{label}{x.note ? <span className="block text-[9px] leading-none opacity-70">Notiz</span> : null}</button>
       <span className="text-center leading-tight min-w-0"><span className="mono text-[14.5px] text-[var(--ink-2)] block truncate">{prev ? fmtSet(prev, e.kind, u) : x.repMax ? <span className="dim font-sans">{x.repMin && x.repMin !== x.repMax ? `${x.repMin}–${x.repMax}` : x.repMax} Wdh.</span> : '–'}</span>{best ? <span className="bump block text-[12px] text-[var(--accent)]">Neuer Rekord</span> : show ? <span className="bump block text-[12px]" key={`${dW}${dR}`} style={{ color: (dW ? good : dR > 0) ? 'var(--accent)' : 'var(--ink-3)' }}>{dW ? `${signed(dW)} ${u}` : `${signed(dR)} Wdh.`}</span> : null}</span>
-      {noWeight ? <span /> : <button data-pad className={`cell ${p?.id === `${x.id}:weight` ? 'act' : ''} ${wv == null || (x.suggested && !x.done) ? 'ghost' : ''}`} aria-label={`Gewicht Satz ${label}`} onClick={() => field(x.id, 'weight')}><span key={wv} className="bump">{wv != null ? w(wv, u) : prev?.weight != null ? w(prev.weight, u) : '–'}</span>{pct != null ? <small>{num(pct, 0)} %</small> : x.type === 'W' && x.pct && wv == null ? <small>{num(x.pct, 0)} %</small> : x.type === 'W' && x.pct && !x.done ? <small>{num(x.pct, 0)} %</small> : null}</button>}
-      <button data-pad className={`cell ${p?.id === `${x.id}:${second}` ? 'act' : ''} ${sv == null || (x.suggested && !x.done) ? 'ghost' : ''} ${noWeight ? 'col-start-4' : ''}`} aria-label={`${second === 'reps' ? 'Wiederholungen' : second === 'time' ? 'Zeit' : 'Distanz'} Satz ${label}`} onClick={() => field(x.id, second)}>{sv != null ? f2(sv) : prev?.[second] != null ? f2(prev[second]!) : '–'}</button>
+      {noWeight ? <span /> : <button data-pad className={`cell ${p === `${x.id}:weight` ? 'act' : ''} ${wv == null || (x.suggested && !x.done) ? 'ghost' : ''}`} aria-label={`Gewicht Satz ${label}`} onClick={() => field(x.id, 'weight')}><span>{wv != null ? w(wv, u) : prev?.weight != null ? w(prev.weight, u) : '–'}</span>{pct != null ? <small>{num(pct, 0)} %</small> : x.type === 'W' && x.pct && wv == null ? <small>{num(x.pct, 0)} %</small> : x.type === 'W' && x.pct && !x.done ? <small>{num(x.pct, 0)} %</small> : null}</button>}
+      <button data-pad className={`cell ${p === `${x.id}:${second}` ? 'act' : ''} ${sv == null || (x.suggested && !x.done) ? 'ghost' : ''} ${noWeight ? 'col-start-4' : ''}`} aria-label={`${second === 'reps' ? 'Wiederholungen' : second === 'time' ? 'Zeit' : 'Distanz'} Satz ${label}`} onClick={() => field(x.id, second)}>{sv != null ? f2(sv) : prev?.[second] != null ? f2(prev[second]!) : '–'}</button>
       <button className="h-[54px]" aria-pressed={x.done} aria-label={x.done ? `Satz ${label} wieder öffnen` : `Satz ${label} abschließen`} onClick={finish}><span className={`tick ${x.done ? 'on' : ''}`}><Check size={18} strokeWidth={2.2} style={{ opacity: x.done || now ? 1 : setReady(x, e.kind) || prev ? 0.75 : 0.25 }} /></span></button>
     </div></Swipe></div></div>
 }
