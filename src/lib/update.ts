@@ -43,7 +43,9 @@ export async function apply() {
   set({ state: 'applying' }); if (!(await take(w))) set({ state: 'failed' })
 }
 /** Eine gefundene Version bis zum fertigen Download begleiten. Schlägt er fehl, läuft die bisherige einfach weiter. */
+const seen = new WeakSet<ServiceWorker>()
 function follow(w: ServiceWorker) {
+  if (seen.has(w)) return; seen.add(w)
   const f = () => { if (w.state === 'installed') set({ state: navigator.serviceWorker.controller ? 'ready' : 'current' }); else if (w.state === 'activated') { if (!applying) set({ state: 'current' }) } else if (w.state === 'redundant' && !reg?.waiting) set({ state: 'failed' }) }
   if (navigator.serviceWorker.controller && w.state === 'installing') set({ state: 'loading' }); w.addEventListener('statechange', f); f()
 }
@@ -51,7 +53,8 @@ export async function check(manual = false) {
   if (!supported) return set({ state: 'none' })
   if (up.get().state === 'checking' || up.get().state === 'applying') return
   if (reg?.waiting) return set({ state: 'ready' })
-  if (reg?.installing) return set({ state: 'loading' })
+  // Die allererste Installation ist kein Update
+  if (reg?.installing) { follow(reg.installing); return navigator.serviceWorker.controller ? set({ state: 'loading' }) : manual ? set({ state: 'current' }) : undefined }
   if (!navigator.onLine) return manual ? set({ state: 'offline' }) : undefined
   if (!reg) return manual ? set({ state: 'failed' }) : undefined
   set({ state: 'checking' })
@@ -71,6 +74,7 @@ export async function startUpdates() {
   } catch { return }
   if (!reg) return
   if (reg.waiting && navigator.serviceWorker.controller) set({ state: 'ready' })
+  if (reg.installing) follow(reg.installing)
   reg.addEventListener('updatefound', () => { if (reg?.installing) follow(reg.installing) })
   setTimeout(() => void check(), 3000)
   // iOS lädt die App beim Zurückkehren nicht neu, deshalb hier nachsehen
