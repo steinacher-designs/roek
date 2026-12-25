@@ -1,6 +1,7 @@
 import raw from '../data/demo.json'
 import { db, patchSettings } from './db'
 import { restoreBackup, type Backup } from './backup'
+import { go } from '../ui/store'
 import { addDays, dayKey, diffDays, weekStart } from './format'
 import { materialize } from './plan'
 
@@ -17,3 +18,5 @@ export async function seedDemo() {
   await db.templates.update('tpl-push', { warmId: 'rt-push' }); await db.templates.update('tpl-legs', { warmId: 'rt-legs', coolId: 'rt-cool-lower' }); await db.locations.update('loc-gym', { setup: { beinpresse: 'Rückenlehne 3', beinstrecker: 'Sitzhöhe 4', 'kh-schraegbank': 'Bank auf Stufe 2' } })
   await patchSettings({ onboarded: true, name: 'Max', goal: 'Hybrid', experience: 'Fortgeschritten', daysPerWeek: 6, prefDays: [0, 1, 2, 3, 4, 5] }); await materialize(weekStart(today), addDays(weekStart(today), 6)); await (await import('./data')).checkAwards(); await db.meta.put({ id: 'demo', value: Date.now() })
 }
+/** Link mit ?duo: Erweiterungen einschalten und gleich zum Testpartner */
+export async function openDuo() { const s = await db.settings.get('main'); if (s) await patchSettings({ ext: { ...s.ext, duo: true, battle: true, foryou: true } }); go('/duo') }

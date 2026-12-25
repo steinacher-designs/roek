@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronRight, Lock, MailOpen, Plus, Share, Swords, UserRound } from 'lucide-react'
 import { useData, type Data } from '../lib/data'
 import { active, useActive } from '../lib/active'
@@ -16,6 +16,7 @@ import { condText, letter, reachedText } from '../ui/letter'
 import { NoteSheet } from '../ui/note'
 import { startSession } from '../ui/parts'
 
+const DemoPartner = import.meta.env.VITE_DEMO === '1' ? lazy(() => import('../ui/demopartner')) : null
 const when = (t: string) => dateFull(Date.parse(t)); const code4 = (c: string) => `${c.slice(0, 4)}-${c.slice(4)}`; const link = (c: string) => `${appUrl().split('?')[0]}#/duo/code/${c}`
 const Face = ({ p, size }: { p?: Person | null; size: number }) => { const s = useData().settings; return p ? <Avatar a={p.avatar ?? undefined} name={p.name} accent={s.appearance.accent} size={size} /> : <span className="avatar bg-white/[.08]" style={{ width: size, height: size }}><UserRound size={size * 0.38} strokeWidth={1.5} className="opacity-50" /></span> }
 async function send(title: string, text: string, url: string) { if (navigator.share) try { await navigator.share({ title, text, url }); return } catch (e) { if ((e as Error).name === 'AbortError') return } try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Link kopiert') } catch { toast('Teilen ist hier nicht möglich. Schick einfach den Code.') } }
@@ -34,13 +35,13 @@ export default function Duo({ tab, x }: { tab: string; x: string }) {
     {!socialOn(d.settings) ? <Empty title="Noch ausgeschaltet"><p>Duo, Battle und For you. sind freiwillige Erweiterungen.</p><Btn sm className="mt-5" onClick={() => go('/einstellungen/erweiterungen')}>Erweiterungen öffnen</Btn></Empty>
       : auth === false ? <NeedAccount /> : !d.settings.name.trim() ? <Empty title="Wie heißt du?"><p>Die andere Person sieht deinen Vornamen und dein Profilbild.</p><Btn sm className="mt-5" onClick={() => go('/einstellungen/person')}>Namen eintragen</Btn></Empty>
         : <>{tabs.length > 1 && <Seg label="Bereich" value={cur ?? ''} set={v => go(v ? `/duo/${v}` : '/duo', true)} options={tabs.map(t => [t[0], t[1]] as [string, string])} />}{err && <p className="sub mt-3 px-1" role="status">{navigator.onLine ? err : 'Kein Internet. Du siehst den letzten Stand.'}</p>}
-          <div key={cur} className="mt-4 swap">{!s ? <p className="sub px-1 py-6">{auth == null || !err ? 'Wird geladen' : ''}</p> : cur === 'battle' ? <Battles s={s} /> : cur === 'foryou' ? <ForYou s={s} /> : <DuoTab s={s} />}</div></>}</Page>
+          <div key={cur} className="mt-4 swap">{!s ? <p className="sub px-1 py-6">{auth == null || !err ? DemoPartner ? 'Der Testpartner wird vorbereitet. Beim ersten Mal dauert das kurz.' : 'Wird geladen' : ''}</p> : cur === 'battle' ? <Battles s={s} /> : cur === 'foryou' ? <ForYou s={s} /> : <DuoTab s={s} />}</div>{DemoPartner && s && <Suspense fallback={null}><DemoPartner s={s} /></Suspense>}</>}</Page>
 }
 const NeedAccount = () => <Empty title="Dafür brauchst du ein Konto"><p>Damit euch der Server sicher verbinden kann, braucht ihr beide ein RØK-Konto. Deine Trainings auf dem Gerät bleiben dabei erhalten.</p><Btn sm className="mt-5" onClick={() => go('/verbindungen')}>Anmelden</Btn></Empty>
 
 /* ---------- Erweiterungen ---------- */
 export function Extensions() {
-  const d = useData(); const st = d.settings; const e = st.ext; const s = useStore(social); const cfg = !!cloudConfig(st); const { run } = useAct(); const [info, setInfo] = useState(false); const [auth, setAuth] = useState(false); useEffect(() => { void signedIn(st).then(setAuth) }, [st, s])
+  const d = useData(); const st = d.settings; const e = st.ext; const s = useStore(social); const cfg = !!cloudConfig(st) || !!DemoPartner; const { run } = useAct(); const [info, setInfo] = useState(false); const [auth, setAuth] = useState(false); useEffect(() => { void signedIn(st).then(setAuth) }, [st, s])
   const set = async (p: Partial<Settings['ext']>) => { await patchSettings({ ext: { ...e, ...p } }); if (p.duo || p.battle || p.foryou) void tick({ ...st, ext: { ...e, ...p } }) }
   const share = (p: Sh) => void run('social_profile', { p: { ...profileOf(st), share: p } }); const push = async (on: boolean) => { try { await (on ? pushOn(st) : pushOff(st)) } catch (x) { toast(explain(x)) } }
   const leave = async () => { if (!(await confirmDelete('Alles Gemeinsame löschen?', 'Duo, Battles und Nachrichten verschwinden für beide Seiten vom Server. Deine Trainings bleiben.', 'Löschen'))) return; try { const mine = s?.notes.filter(n => n.mine && n.media).map(n => n.media!) ?? []; for (const m of mine) await (await import('../lib/social')).dropMedia(st, m); await rpc(st, 'social_leave'); await forgetSocial(); await patchSettings({ ext: { ...e, duo: false, battle: false, foryou: false } }); toast('Alles Gemeinsame ist gelöscht') } catch (x) { toast(explain(x)) } }

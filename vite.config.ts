@@ -16,7 +16,7 @@ export default defineConfig({
   worker: { format: 'es' },
   build: { target: 'es2022', chunkSizeWarningLimit: 900, // Die Demo wird als wenige Dateien veröffentlicht
     ...(process.env.VITE_DEMO ? { rolldownOptions: { output: { codeSplitting: false, entryFileNames: 'assets/roek.js', assetFileNames: 'assets/[name][extname]' } } } : {}) },
-  plugins: [react(), tailwind(), VitePWA({
+  plugins: [react(), tailwind(), VitePWA({ disable: !!process.env.VITE_DEMO,
     registerType: 'prompt', injectRegister: false,
     includeAssets: ['icons/*.png', 'icons/*.svg', 'bg/*', 'avatar/*'],
     manifest: {

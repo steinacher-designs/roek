@@ -117,6 +117,7 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | platform | 1.3.6 | MIT |
 | protobufjs | 7.6.6 | BSD-3-Clause |
 | raf | 3.4.1 | MIT |
+| @electric-sql/pglite (nur in der Demo) | 0.6.4 | Apache-2.0 |
 | qrcode-generator | 2.0.4 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |

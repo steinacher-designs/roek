@@ -3,7 +3,7 @@ import { LIBRARY } from '../src/data/exercises'
 import { DEFAULT_SETTINGS, TEMPLATES } from '../src/data/templates'
 import { db, wipe } from '../src/lib/db'
 import { decode, encode } from '../src/lib/share'
-import { itemsFrom, stripPlace, turnOf } from '../src/lib/social'
+import { itemsFrom, stripPlace, turnOf, type LiveData } from '../src/lib/social'
 import { deloading, deloadWeek, stalled } from '../src/lib/deload'
 import { makeSession } from '../src/lib/active'
 import { smartTip } from '../src/lib/smart'
@@ -34,3 +34,10 @@ describe('Leichte Woche', () => {
 })
 it('Ort im Video wird unleserlich, die Länge bleibt', () => { const b = new TextEncoder().encode('moov....+47.5547+013.6493+0508.00/xyz'); const o = stripPlace(b); expect(o).toHaveLength(b.length); expect(new TextDecoder().decode(o)).toBe('moov....+00.0000+000.0000+0000.00/xyz') })
 it('Wer ist dran', () => { const x = (now: string, done: number) => ({ now, ex: [{ id: 'a', name: 'A', done, total: 3 }] }); expect(turnOf(x('a', 0), x('a', 0), true)).toBe('me'); expect(turnOf(x('a', 1), x('a', 0), true)).toBe('you'); expect(turnOf(x('a', 1), x('b', 0), true)).toBeNull(); expect(turnOf(x('a', 3), x('a', 2), false)).toBe('you'); expect(turnOf(x('a', 3), x('a', 3), true)).toBeNull() })
+
+describe('Abwechseln', () => {
+  it('kommt damit klar, dass die andere Person gerade erst beigetreten ist', () => {
+    const me = { now: 'a', ex: [{ id: 'a', name: 'A', done: 0, total: 3 }] }
+    expect(turnOf(me, {} as LiveData, true)).toBeNull(); expect(turnOf(me, null, true)).toBeNull(); expect(turnOf(me, structuredClone(me), true)).toBe('me'); expect(turnOf(me, structuredClone(me), false)).toBe('you')
+  })
+})

@@ -106,7 +106,7 @@ export default function App() {
   useEffect(() => {
     void (async () => {
       try {
-        await db.open(); await seed(); if (import.meta.env.VITE_DEMO === '1') await (await import('./lib/demo')).seedDemo(); await active.load()
+        await db.open(); await seed(); if (import.meta.env.VITE_DEMO === '1') { await (await import('./lib/demo')).seedDemo(); if (/[?&]duo\b/.test(location.search)) await (await import('./lib/demo')).openDuo() } await active.load()
         // Smart Resume: läuft ein Training, geht es direkt zur zuletzt bearbeiteten Übung
         if (active.get() && route.get() === '/') go('/session', true)
         setState('ok'); preload(); void checkAwards()
