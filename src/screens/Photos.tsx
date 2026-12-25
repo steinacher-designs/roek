@@ -1,0 +1,31 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Camera, Check, ImagePlus } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../lib/db'
+import type { Media } from '../lib/types'
+import { openPhoto } from '../lib/avatar'
+import { dateFull, dayKey, plural, uid } from '../lib/format'
+import { shareFile } from '../lib/film'
+import { Btn, Empty, Header, Page, Row, Rows, Sheet } from '../ui/kit'
+import { confirmDelete, toast } from '../ui/store'
+
+/* Fortschrittsfotos liegen nur in der Datenbank dieses Geräts. Kein Abgleich, kein Server. */
+const PRE = 'foto:'
+const useUrls = (l: Media[]) => { const [m, setM] = useState<Map<string, string>>(new Map()); useEffect(() => { const n = new Map(l.map(x => [x.id, URL.createObjectURL(x.blob)])); setM(n); return () => n.forEach(u => URL.revokeObjectURL(u)) }, [l]); return m }
+export default function Photos() {
+  const raw = useLiveQuery(() => db.media.where('id').startsWith(PRE).toArray(), []); const l = useMemo(() => [...(raw ?? [])].sort((a, b) => b.at - a.at), [raw]); const url = useUrls(l); const [pick, setPick] = useState<string[] | null>(null); const [open, setOpen] = useState<Media | null>(null); const [cmp, setCmp] = useState<[Media, Media] | null>(null)
+  const add = async (f?: File) => { if (!f) return; try { const c = await openPhoto(f); const b = await new Promise<Blob>((ok, no) => c.toBlob(x => (x ? ok(x) : no(new Error())), 'image/jpeg', 0.85)); const t = f.lastModified && Date.now() - f.lastModified < 864e5 * 3650 ? f.lastModified : Date.now(); await db.media.put({ id: `${PRE}${uid()}`, blob: b, at: Math.min(Date.now(), t) }); toast('Foto gespeichert') } catch { toast('Dieses Bild lässt sich nicht speichern') } }
+  const tap = (m: Media) => { if (!pick) return setOpen(m); const n = pick.includes(m.id) ? pick.filter(x => x !== m.id) : [...pick, m.id].slice(-2); if (n.length === 2) { const two = n.map(id => l.find(x => x.id === id)!).sort((a, b) => a.at - b.at) as [Media, Media]; setCmp(two); setPick(null) } else setPick(n) }
+  const inp = (cam: boolean) => <label className={`btn ${cam ? 'btn-main' : 'btn-soft'} btn-sm !min-h-[48px] press cursor-pointer`}>{cam ? <Camera size={17} strokeWidth={1.7} /> : <ImagePlus size={17} strokeWidth={1.7} />}{cam ? 'Aufnehmen' : 'Auswählen'}<input type="file" accept="image/*" {...(cam ? { capture: 'environment' as const } : { 'data-testid': 'foto-file' })} hidden onChange={e => { void add(e.target.files?.[0]); e.target.value = '' }} /></label>
+  return <Page><Header title="Fortschrittsfotos" /><div className="grid grid-cols-2 gap-2">{inp(true)}{inp(false)}</div>
+    {!raw ? null : !l.length ? <div className="mt-3"><Empty title="Noch kein Foto">Am besten vergleichst du später bei gleichem Licht und gleicher Haltung.</Empty></div> : <><div className="flex items-center justify-between mt-5 mb-2.5 px-1"><span className="sub">{pick ? 'Zwei Fotos antippen' : plural(l.length, 'Foto', 'Fotos')}</span>{l.length > 1 && <button className="chip press" aria-pressed={!!pick} onClick={() => setPick(pick ? null : [])}>{pick ? 'Abbrechen' : 'Vergleichen'}</button>}</div>
+      <div className="grid grid-cols-3 gap-2">{l.map(m => <button key={m.id} className="press relative rounded-[18px] overflow-hidden aspect-[3/4] bg-white/[.06]" aria-label={`Foto vom ${dateFull(m.at)}`} aria-pressed={pick?.includes(m.id)} onClick={() => tap(m)}>{url.get(m.id) && <img src={url.get(m.id)} alt="" className="w-full h-full object-cover" loading="lazy" />}<span className="absolute inset-x-0 bottom-0 pt-6 pb-2 text-[12px] bg-gradient-to-t from-black/60 to-transparent">{dateFull(m.at)}</span>{pick?.includes(m.id) && <span className="absolute right-2 top-2 w-[26px] h-[26px] rounded-full bg-[#e4e3da] text-[#171a16] grid place-items-center"><Check size={15} strokeWidth={2.4} /></span>}</button>)}</div></>}
+    <p className="sub mt-6 px-1 leading-relaxed">Die Fotos liegen nur auf diesem Gerät. Sie werden nie hochgeladen, stehen aber auch nicht in deiner Sicherung. Löschst du RØK, sind sie weg.</p>
+    {open && <Sheet title={dateFull(open.at)} onClose={() => setOpen(null)}><img src={url.get(open.id)} alt={`Foto vom ${dateFull(open.at)}`} className="w-full rounded-[20px]" /><Rows className="mt-3"><div className="row"><span className="flex-1">Aufgenommen am</span><input type="date" className="num !w-auto" aria-label="Aufgenommen am" max={dayKey()} value={dayKey(new Date(open.at))} onChange={e => { if (!e.target.value) return; const at = Date.parse(`${e.target.value}T12:00`); void db.media.update(open.id, { at }); setOpen({ ...open, at }) }} /></div><Row label="In Fotos sichern" chevron={false} onClick={() => void shareFile(open.blob, `RØK ${dayKey(new Date(open.at))}.jpg`)} /><Row danger label="Löschen" onClick={async () => { const m = open; setOpen(null); if (await confirmDelete('Foto löschen?', 'Es lässt sich nicht wiederherstellen.')) await db.media.delete(m.id) }} /></Rows></Sheet>}
+    {cmp && <Sheet tall title="Vergleich" sub={`${plural(Math.round((cmp[1].at - cmp[0].at) / 864e5), 'Tag', 'Tage')} dazwischen`} onClose={() => setCmp(null)}><Compare a={url.get(cmp[0].id)!} b={url.get(cmp[1].id)!} da={dateFull(cmp[0].at)} db={dateFull(cmp[1].at)} /></Sheet>}</Page>
+}
+function Compare({ a, b, da, db: d2 }: { a: string; b: string; da: string; db: string }) {
+  const [over, setOver] = useState(false); const [x, setX] = useState(50)
+  return <>{over ? <div className="relative rounded-[22px] overflow-hidden aspect-[3/4]"><img src={b} alt={d2} className="absolute inset-0 w-full h-full object-cover" /><img src={a} alt={da} className="absolute inset-0 w-full h-full object-cover" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }} /><span className="absolute inset-y-0 w-px bg-[#e9e8e1]" style={{ left: `${x}%` }} /></div> : <div className="grid grid-cols-2 gap-1.5">{[[a, da], [b, d2]].map(([u, t]) => <figure key={u}><img src={u} alt={t} className="w-full aspect-[3/4] object-cover rounded-[18px]" /><figcaption className="sub text-center mt-2">{t}</figcaption></figure>)}</div>}
+    {over && <input type="range" aria-label="Trennlinie" className="mt-3" min={0} max={100} value={x} onChange={e => setX(+e.target.value)} />}<Btn kind="soft" className="w-full mt-3" onClick={() => setOver(!over)}>{over ? 'Nebeneinander' : 'Übereinander'}</Btn></>
+}

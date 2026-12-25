@@ -49,5 +49,5 @@ export const DEFAULT_SETTINGS: Settings = {
   dashboard: ['sessions', 'time', 'km', 'last', 'goal', 'record'],
   appearance: { bg: 'forest', brightness: 38, blur: 4, glass: 55, accent: '#98A18A', sat: 95 },
   rir: false, bigNumbers: false, recapSeen: {}, recapSound: true, shareHide: [], shareFields: ['duration', 'sets', 'volume', 'records'], stravaSend: false, trackEndurance: false, flowAuto: true, flowSound: true, moves: [],
-  supabaseUrl: '', supabaseKey: '', ocrEngine: 'tesseract', avatarHome: true, intro: true,
+  supabaseUrl: '', supabaseKey: '', ocrEngine: 'tesseract', avatarHome: true, intro: true, ext: { duo: false, battle: false, foryou: false, photos: false },
 }

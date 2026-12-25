@@ -13,6 +13,8 @@ import { alternatives, fitLoad } from '../lib/smart'
 import { routineSec } from '../lib/routine'
 import { about, RoutineRun } from '../ui/routine'
 import { buzz } from '../lib/effects'
+import { later, socialOn, summaryOf, tick } from '../lib/social'
+import { LivePanel } from '../ui/live'
 import { ask, closePad, confirmDelete, go, pad, toast, useNow, usePadId } from '../ui/store'
 import { Btn, Card, Header, IconBtn, Num, Page, Row, Seg, Sheet, Swipe, Text } from '../ui/kit'
 import { RestDock } from '../ui/rest'
@@ -28,8 +30,11 @@ export async function finishSession(): Promise<Session | null> {
   const s = await active.finish(); if (!s) return null
   await linkPlan({ planId: s.planId, day: dayKey(s.startedAt), templateId: s.templateId, sport: s.sport, sessionId: s.id })
   reveal.show(await checkAwards())
+  const st = await db.settings.get('main')
+  if (st && s.live) await later(st, 'live_finish', { p_id: s.live.id, p_session: s.id, p_summary: summaryOf(s, await db.sessions.where('status').equals('done').toArray(), st.bwVolume) })
+  if (st && socialOn(st)) void tick(st, true)
   // Freiwillig: fertiges Krafttraining im Hintergrund an Strava senden
-  const st = await db.settings.get('main'); if (st?.stravaSend && s.sport === 'strength' && navigator.onLine && (await db.meta.get('on:strava'))?.value) void import('../lib/cloud').then(c => c.sendToStrava(st, s).catch(e => console.warn('Strava:', c.explain(e))))
+  if (st?.stravaSend && s.sport === 'strength' && navigator.onLine && (await db.meta.get('on:strava'))?.value) void import('../lib/cloud').then(c => c.sendToStrava(st, s).catch(e => console.warn('Strava:', c.explain(e))))
   return s
 }
 function Clock({ s }: { s: Session }) { const now = useNow(); return <span className="mono text-[17px] font-medium" role="timer" aria-label="Trainingszeit">{hms(elapsed(s, now))}</span> }
@@ -66,7 +71,7 @@ function Strength({ s }: { s: Session }) {
   const sx = o && 'sx' in o ? s.exercises.find(e => e.id === o.sx) : undefined; const lib = sx && d.exercises.get(sx.exerciseId)
   const open = s.exercises.reduce((n, e) => n + e.sets.filter(x => !x.done).length, 0); const doneSets = s.exercises.reduce((n, e) => n + e.sets.filter(x => x.done).length, 0)
   const finEx = s.exercises.filter(e => e.sets.length && e.sets.every(x => x.done)).length
-  const discard = async () => { if (await confirmDelete('Training verwerfen?', 'Alle Eingaben dieser Einheit werden gelöscht.', 'Verwerfen')) { const old = await active.discard(); go('/training', true); toast('Training verworfen', async () => { if (old) { await active.start({ ...old, status: 'active' }); go('/session') } }) } }
+  const discard = async () => { if (await confirmDelete('Training verwerfen?', 'Alle Eingaben dieser Einheit werden gelöscht.', 'Verwerfen')) { const old = await active.discard(); if (old?.live) void later(d.settings, 'live_finish', { p_id: old.live.id, p_session: null, p_summary: null }); go('/training', true); toast('Training verworfen', async () => { if (old) { await active.start({ ...old, status: 'active', live: null }); go('/session') } }) } }
   const end = async () => {
     closePad()
     if (!doneSets) { const r = await ask({ title: 'Noch kein Satz erledigt', text: 'Ohne erledigten Satz wird nichts gespeichert.', actions: [{ label: 'Weiter trainieren', value: 'go', kind: 'main' }, { label: 'Training verwerfen', value: 'x', kind: 'rust' }] }); if (r === 'x') { await active.discard(); go('/training', true) } return }
@@ -82,6 +87,7 @@ function Strength({ s }: { s: Session }) {
   return <Page docked>
     <Header left={<button className="pill press" aria-label="Training minimieren" onClick={() => go('/')}><ChevronDown size={21} strokeWidth={1.7} /></button>} title={<span className="text-[21px] tracking-[-.03em]">{s.name}.</span>} right={<button className="pill press !px-4 gap-2" onClick={() => (s.pausedAt ? active.resume() : active.pause())} aria-label={s.pausedAt ? 'Training fortsetzen' : 'Training pausieren'}>{s.pausedAt ? <Play size={14} fill="currentColor" strokeWidth={0} /> : <Pause size={14} fill="currentColor" strokeWidth={0} className="opacity-60" />}<Clock s={s} /></button>} />
     <div className="flex items-center justify-between mb-2.5 mt-1 px-1"><span className="sub">{s.pausedAt ? 'Training pausiert' : `${finEx} von ${plural(s.exercises.length, 'Übung', 'Übungen')}, ${plural(doneSets, 'Satz', 'Sätze')} erledigt`}</span><IconBtn label="Mehr zum Training" className="-mr-2 -my-2" onClick={() => setO({ t: 'more' })}><Ellipsis size={20} strokeWidth={1.6} /></IconBtn></div>
+    {s.live && <LivePanel s={s} />}
     {!s.exercises.length && <Card className="px-6 py-8"><p className="h3">Womit beginnst du?</p><p className="sub mt-1">Füge die erste Übung hinzu. Als Vorlage speichern geht am Ende.</p></Card>}
     <div className="grid gap-2.5">{s.exercises.map((e, i) => <div key={e.id} className={e.superset && s.exercises[i - 1]?.superset === e.superset ? '-mt-[7px]' : ''} ref={n => { if (n) refs.current.set(e.id, n); else refs.current.delete(e.id) }}>
       {e.superset && s.exercises[i - 1]?.superset !== e.superset && <div className="flex items-center gap-2 sub ml-3 mb-1.5"><Link2 size={14} />Supersatz</div>}

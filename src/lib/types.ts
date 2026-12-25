@@ -132,6 +132,10 @@ export interface Session extends Row {
   watch?: { source: string; externalId: string; avgHr?: number | null; maxHr?: number | null; kcal?: number | null } | null
   /** Kennung nach dem Senden an Strava, verhindert den Rückimport */
   stravaId?: string | null
+  /** Gemeinsames Training mit dem Duo */
+  live?: { id: string; name: string; host: boolean; alternate: boolean } | null
+  /** In einer leichten Woche aufgezeichnet */
+  deload?: boolean
 }
 
 export interface Activity extends Row {
@@ -251,6 +255,10 @@ export interface Settings extends Row {
   avatar?: Avatar
   /** Kleines Profilbild neben der Begrüßung */
   avatarHome: boolean
+  /** Freiwillige Erweiterungen, standardmäßig aus */
+  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean }
+  /** Leichte Woche: Zeitraum und wann zuletzt gefragt wurde */
+  deload?: { from: string; to: string } | null; deloadAsked?: number
   /** Logoanimation beim Kaltstart */
   intro: boolean
 }

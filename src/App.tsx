@@ -14,6 +14,7 @@ import { bgLayers, TINT } from './ui/parts'
 import { RestDock } from './ui/rest'
 import { useEffects } from './lib/effects'
 import { autoSync } from './lib/cloud'
+import { loadSocial, socialOn, tick } from './lib/social'
 import Home from './screens/Home'
 import Training from './screens/Training'
 import SessionScreen from './screens/Session'
@@ -21,14 +22,15 @@ import Onboarding from './screens/Onboarding'
 import { AwardReveal } from './ui/plaque'
 
 const LATER = {
-  TemplateView: () => import('./screens/TemplateView'), TemplateEdit: () => import('./screens/TemplateEdit'), ExerciseView: () => import('./screens/ExerciseView'), LogView: () => import('./screens/LogView'), Plan: () => import('./screens/Plan'), Analyse: () => import('./screens/Analyse'), Year: () => import('./screens/Year'), Routine: () => import('./screens/Routine'), Recap: () => import('./screens/Recap'), Profil: () => import('./screens/Profil'), SettingsView: () => import('./screens/SettingsView'), Awards: () => import('./screens/Awards'), Activity: () => import('./screens/Activity'), Scanner: () => import('./screens/Scanner'), Connect: () => import('./screens/Connect'),
+  TemplateView: () => import('./screens/TemplateView'), TemplateEdit: () => import('./screens/TemplateEdit'), ExerciseView: () => import('./screens/ExerciseView'), LogView: () => import('./screens/LogView'), Plan: () => import('./screens/Plan'), Analyse: () => import('./screens/Analyse'), Year: () => import('./screens/Year'), Routine: () => import('./screens/Routine'), Recap: () => import('./screens/Recap'), Profil: () => import('./screens/Profil'), SettingsView: () => import('./screens/SettingsView'), Awards: () => import('./screens/Awards'), Activity: () => import('./screens/Activity'), Scanner: () => import('./screens/Scanner'), Connect: () => import('./screens/Connect'), Duo: () => import('./screens/Duo'), Photos: () => import('./screens/Photos'), SharedView: () => import('./screens/SharedView'),
 }
-const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.TemplateEdit); const ExerciseView = lazy(LATER.ExerciseView); const LogView = lazy(LATER.LogView); const Plan = lazy(LATER.Plan); const Analyse = lazy(LATER.Analyse); const Year = lazy(LATER.Year); const Routine = lazy(LATER.Routine); const Recap = lazy(LATER.Recap); const Profil = lazy(LATER.Profil); const SettingsView = lazy(LATER.SettingsView); const Awards = lazy(LATER.Awards); const Activity = lazy(LATER.Activity); const Scanner = lazy(LATER.Scanner); const Connect = lazy(LATER.Connect)
+const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.TemplateEdit); const ExerciseView = lazy(LATER.ExerciseView); const LogView = lazy(LATER.LogView); const Plan = lazy(LATER.Plan); const Analyse = lazy(LATER.Analyse); const Year = lazy(LATER.Year); const Routine = lazy(LATER.Routine); const Recap = lazy(LATER.Recap); const Profil = lazy(LATER.Profil); const SettingsView = lazy(LATER.SettingsView); const Awards = lazy(LATER.Awards); const Activity = lazy(LATER.Activity); const Scanner = lazy(LATER.Scanner); const Connect = lazy(LATER.Connect); const Duo = lazy(LATER.Duo); const Photos = lazy(LATER.Photos); const SharedView = lazy(LATER.SharedView); const Extensions = lazy(() => LATER.Duo().then(m => ({ default: m.Extensions })))
+const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.LetterHost })))
 /** Übrige Seiten nach dem Start nachladen, damit kein Wechsel wartet */
 const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 3600) }
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
-const tabOf = (p: string) => (p === '/' ? 0 : /^\/(training|vorlage|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
+const tabOf = (p: string) => (p === '/' || p.startsWith('/duo') ? 0 : /^\/(training|vorlage|teilen|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
 
 const Screen = memo(function Screen({ path }: { path: string }) {
   const [, a = '', id = '', x = ''] = path.split('?')[0].split('/').map(decodeURIComponent)
@@ -47,7 +49,10 @@ const Screen = memo(function Screen({ path }: { path: string }) {
     case 'aktivitaet': return <Activity id={id} />
     case 'scanner': return <Scanner id={id} />
     case 'profil': return <Profil />
-    case 'einstellungen': return <SettingsView page={id} />
+    case 'einstellungen': return id === 'erweiterungen' ? <Extensions /> : <SettingsView page={id} />
+    case 'duo': return <Duo tab={id} x={x} />
+    case 'fotos': return <Photos />
+    case 'teilen': return <SharedView data={id} />
     case 'auszeichnungen': return <Awards tab={id} />
     case 'verbindungen': return <Connect />
     default: return <Home />
@@ -85,13 +90,16 @@ function Backdrop() {
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 /** Reiter innerhalb einer Seite behalten ihre Seite, damit die Markierung gleiten kann */
-const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : `${n}/${b}` }
+const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : n === 'duo' ? (p.split('/')[3] ? p.split('?')[0] : n) : `${n}/${b}` }
 function Shell() {
   const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session'); const story = path.startsWith('/rueckblick/')
   useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession && !!s); document.documentElement.classList.toggle('big', d.settings.bigNumbers) }, [inSession, !!s, d.settings.bigNumbers])
   useEffect(() => { const f = () => { if (!document.hidden) void autoSync(d.settings) }; const t = setTimeout(f, 2500); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [d.settings.supabaseUrl, d.settings.supabaseKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Gemeinsames nur abgleichen, wenn es eingeschaltet ist
+  const soc = socialOn(d.settings)
+  useEffect(() => { if (!soc) return; void loadSocial(); const f = () => { if (!document.hidden) void tick(d.settings, true) }; const t = setTimeout(f, 3200); const i = setInterval(() => { if (!document.hidden && !active.get()) void tick(d.settings) }, 90000); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); clearInterval(i); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [soc, d.settings.name]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
-  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal /><Keypad /><UpdateHint quiet={!!s || story} /><AskHost /><ToastHost /></>
+  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><AskHost /><ToastHost /></>
 }
 export default function App() {
   const [state, setState] = useState<'load' | 'ok' | 'error'>('load'); const [msg, setMsg] = useState('')

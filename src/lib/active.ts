@@ -3,6 +3,7 @@ import type { Exercise, Location, Session, SessionExercise, Settings, Template, 
 import { MIRROR, db } from './db'
 import { fitLoad, smartTip, stepFor, usesBar, type Tip } from './smart'
 import { uid } from './format'
+import { deloading } from './deload'
 import { buildWarmup, isWork, pctFrom, r2, recalcWarmup, resolveRef, restLeft, typeIndex } from './calc'
 import { arm, closeFlow, expand, flowLeft, flowOf } from './routine'
 import { exercisePoints, ghosts, ghostSet, maxesOf } from './stats'
@@ -54,6 +55,8 @@ export function makeSession(c: Ctx, o: { template?: Template; planId?: string | 
   }
   if (o.template) base.exercises = easeWarmups(o.template.items.flatMap(i => { const ex = c.exercises.get(i.exerciseId); return ex ? [makeExercise(ex, c, i)] : [] }))
   if (o.shortened) base.shortened = o.shortened
+  // Leichte Woche: ab drei Arbeitssätzen einer weniger
+  if (deloading(c.settings) && base.sport === 'strength') { base.deload = true; base.exercises = base.exercises.map(e => { const a = e.sets.filter(x => x.type === 'A'); return a.length >= 3 ? { ...e, sets: e.sets.filter(x => x !== a[a.length - 1]) } : e }) }
   if (o.repeat) base.exercises = o.repeat.exercises.map(e => ({
     ...structuredClone(e), id: uid(), ghostId: o.repeat!.id,
     sets: e.sets.filter(s => s.done).map(s => ({ id: uid(), type: s.type, done: false, weight: s.weight, reps: s.reps, time: s.time, dist: s.dist, pct: s.pct, ref: s.ref, rest: s.rest, suggested: true })),

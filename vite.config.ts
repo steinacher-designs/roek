@@ -27,7 +27,7 @@ export default defineConfig({
     },
     workbox: {
       // Je Version ein eigener Cache. Erst wenn er vollständig ist, wartet die neue Version, vorher bleibt die alte unverändert.
-      cacheId: `roek-${version}`,
+      cacheId: `roek-${version}`, importScripts: ['push.js'],
       globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'], globIgnores: ['ocr/**', 'icons/splash-*', '**/trocr*', '**/ort*', '**/html2canvas*', '**/purify*', '**/index.es-*', '**/*.woff'], maximumFileSizeToCacheInBytes: 4e6, cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\/demo(\/|$)/],
       // Texterkennung erst bei der ersten Nutzung ablegen, danach auch offline verfügbar
       runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && !/\/demo\//.test(url.pathname) && /\/ocr\/|trocr|ort-/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: `roek-ocr-${tess}`, expiration: { maxEntries: 20 } } }],

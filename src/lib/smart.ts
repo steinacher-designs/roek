@@ -1,7 +1,8 @@
 import type { Activity, Exercise, Location, Session, Settings, Template, TemplateItem, WSet } from './types'
 import { isWork, platesFor, r5, roundTo, suggestProgression } from './calc'
 import { expectedDuration, ghosts } from './stats'
-import { fromDisp, kg, plural, toDisp, unitFor, w as wt, type Unit } from './format'
+import { deloading } from './deload'
+import { dayKey, fromDisp, kg, plural, toDisp, unitFor, w as wt, type Unit } from './format'
 
 export type LoadCtx = { settings: Settings; location?: Location | null }
 type ExLike = Pick<Exercise, 'step' | 'equipment' | 'bar'> & { id?: string }
@@ -48,13 +49,16 @@ export function smartTip(ex: Exercise | undefined, sessions: Session[], c: LoadC
   // Maschinen sind von Studio zu Studio verschieden übersetzt, verglichen wird dort nur am selben Ort
   const own = ex.equipment === 'Maschine' || ex.equipment === 'Kabelzug'; const at = c.location?.id
   const gs = ghosts(sessions, ex.id, now + 1).filter(g => !own || !at || !g.session.locationId || g.session.locationId === at)
-  const g = gs[0]; if (!g || now - g.session.startedAt > 42 * DAY) return null
+  const light = deloading(c.settings, dayKey(new Date(now)))
+  // Nach einer leichten Woche dort weitermachen, wo es davor war
+  const g = (light ? gs : gs.filter(x => !x.session.deload))[0] ?? gs[0]; if (!g || now - g.session.startedAt > 42 * DAY) return null
   const work = (x: typeof g) => x.ex.sets.filter(s => s.type === 'A' && s.done && s.weight != null && s.reps != null)
   const w = work(g); if (!w.length) return null
   const ranged = (plan?.filter(s => s.type === 'A' && s.repMax) ?? []); const old = g.ex.sets.filter(s => s.type === 'A' && s.repMax)
   const src = ranged[0] ?? old[0]; const repMax = ex.prog?.repMax ?? src?.repMax; const repMin = ex.prog?.repMin ?? src?.repMin ?? repMax; if (!repMax || !repMin) return null
   const need = ex.prog?.sets ?? Math.max(1, ranged.length || old.length); const base = w[0].weight!; const step = ex.prog?.step || stepFor(ex, c)
   const u = unitFor(ex.id); const last = w.map(s => `${wt(s.weight, u)} × ${s.reps}`).join(', ')
+  if (light) { const top = (gs.find(x => !x.session.deload) ?? g).ex.sets.filter(s => s.type === 'A' && s.done && s.weight != null); const b0 = top.length ? Math.max(...top.map(s => s.weight!)) : base; const weight = fitLoad(ex, b0 * 0.85, c, 'down'); return ex.kind === 'weight' && weight > 0 && weight < b0 - 0.01 ? { weight, delta: r5(weight - b0), kind: 'down', last, why: `Leichte Woche: rund 15 Prozent unter deinen ${kg(b0, u)}. Hör auf, solange es sich noch leicht anfühlt.` } : null }
   if (w.some(s => Math.abs(s.weight! - base) > 0.01)) return null
   const full = suggestProgression(w, { enabled: true, repMin, repMax, sets: need, step: 0 }) != null
   if (full) {
@@ -64,7 +68,7 @@ export function smartTip(ex: Exercise | undefined, sessions: Session[], c: LoadC
     if (ex.kind === 'weight' && delta / Math.max(base, 1) > 0.12 && !w.every(s => s.reps! >= repMax + 2)) return null
     return { weight, delta, kind: 'up', last, why: `Letztes Mal hast du ${need === 1 ? 'den Arbeitssatz' : `alle ${w.length} Arbeitssätze`} mit mindestens ${repMax} Wiederholungen geschafft. ${kg(weight, u)} ist das nächste Gewicht, das sich einstellen lässt. ${repMin < repMax ? `Schaffst du damit vorerst nur ${repMin}, ist das genau richtig.` : ''}`.trim() }
   }
-  const p = gs[1]; const v = p && work(p); const miss = (l: WSet[]) => l.reduce((n, s) => n + s.reps!, 0) / l.length < repMin
+  const p = gs[gs.indexOf(g) + 1]; const v = p && work(p); const miss = (l: WSet[]) => l.reduce((n, s) => n + s.reps!, 0) / l.length < repMin
   if (v?.length && v.every(s => Math.abs(s.weight! - base) < 0.01) && miss(w) && miss(v) && ex.kind === 'weight') {
     const weight = fitLoad(ex, base * 0.93, c, 'down'); if (weight < base - 0.01 && weight > 0) return { weight, delta: r5(weight - base), kind: 'down', last, why: `In den letzten zwei Trainings lagst du mit ${kg(base, u)} unter ${plural(repMin, 'Wiederholung', 'Wiederholungen')}. Mit etwas weniger Gewicht kommst du wieder in deinen Bereich und kannst von dort steigern.` }
   }

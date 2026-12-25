@@ -1,3 +1,6 @@
+import { social } from '../lib/social'
+import { useLiveResult } from '../ui/live'
+import { Together } from './Duo'
 import { useMemo, useState } from 'react'
 import { CalendarClock, Share, Upload, Copy, Ellipsis, FileDown, FileSpreadsheet, LayoutTemplate, Pencil, Plus, Repeat, Trash2 } from 'lucide-react'
 import type { Session, Template, WSet, SetType } from '../lib/types'
@@ -10,7 +13,7 @@ import { db, remove } from '../lib/db'
 import { linkPlan, unlinkPlan } from '../lib/plan'
 import { download, setsCsv, signature } from '../lib/backup'
 import { Btn, Card, Chips, Empty, Header, IconBtn, Label, Num, Page, Row, Rows, Section, Sheet, Text } from '../ui/kit'
-import { back, confirmDelete, go, toast } from '../ui/store'
+import { back, confirmDelete, go, toast, useStore } from '../ui/store'
 import { startSession } from '../ui/parts'
 import { fmtSet } from '../ui/tools'
 import { Picker } from '../ui/picker'
@@ -25,6 +28,8 @@ function vs(a: SessionStats, b: SessionStats, dt: number): string {
   const m = Math.round(dt / 60); if (Math.abs(m) >= 3) p.push(`${Math.abs(m)} min ${m > 0 ? 'länger' : 'kürzer'}`); return p.join(', ') || 'Etwa gleich wie beim letzten Mal'
 }
 const FEEL = ['Sehr leicht', 'Leicht', 'Passend', 'Hart', 'Maximal']
+/** Gemeinsame Zusammenfassung, sobald beide fertig sind */
+function LiveCard({ id }: { id: string }) { const s = useStore(social); const r = useLiveResult(id); if (!s?.duo || !r) return null; return <Card className="mt-3 px-5 py-6"><p className="h3 text-center mb-5">{r.mine?.summary && r.theirs?.summary ? 'Gemeinsam trainiert' : `${s.duo.other.name} trainiert noch`}</p><Together a={r.mine?.summary ?? null} b={r.theirs?.summary ?? null} me={s.me} you={s.duo.other} /></Card> }
 export default function LogView({ id, fresh }: { id: string; fresh: boolean }) {
   const d = useData(); const s = d.sessions.find(x => x.id === id); const [edit, setEdit] = useState(false); const [m, setM] = useState(false); const [card, setCard] = useState(false); const [all, setAll] = useState(!fresh)
   const prs = useMemo(() => (s ? records(d.sessions).filter(r => r.sessionId === s.id) : []), [d.sessions, s]); const prev = useMemo(() => (s ? comparable(s, d.sessions) : undefined), [d.sessions, s])
@@ -43,6 +48,7 @@ export default function LogView({ id, fresh }: { id: string; fresh: boolean }) {
       {prev && <button className="press flex items-center gap-2 text-left mt-7" onClick={() => go(`/log/${prev.id}`)}><span><span className="block text-[17px]">{vs(st, pv!, s.duration - prev.duration)}</span><span className="sub block mt-0.5">Verglichen mit {prev.name} vom {dateShort(prev.startedAt)}</span></span></button>}{s.watch && <p className="sub mt-4">Von der Uhr: {[s.watch.avgHr ? `Ø ${num(s.watch.avgHr, 0)} bpm` : null, s.watch.maxHr ? `max. ${num(s.watch.maxHr, 0)}` : null, s.watch.kcal ? `${num(s.watch.kcal, 0)} kcal` : null].filter(Boolean).join(', ') || 'aufgezeichnet'}</p>}</div>
     {all ? <Card className="mt-7"><dl className="rows">{([['Wiederholungen', st.reps], ['Arbeitsvolumen', `${num(toDisp(st.workVolume), 0)} ${unitLabel()}`], ...(st.warm ? [['Aufwärmsätze', `${st.warm}, ${num(toDisp(st.totalVolume - st.workVolume), 0)} ${unitLabel()}`]] : []), ...(st.avgRest ? [['Durchschnittliche Pause', `${clock(st.avgRest)} min`]] : [])] as [string, string | number][]).map(([k, v]) => <div key={k} className="flex justify-between px-5 py-3"><dt className="text-[var(--ink-2)]">{k}</dt><dd className="mono">{v}</dd></div>)}</dl></Card> : <button className="link mt-3 px-0.5" onClick={() => setAll(true)}>Weitere Werte</button>}
     {!!prs.length && <Section title={prs.length === 1 ? 'Neuer Rekord' : 'Neue Rekorde'}><Rows>{prs.map(p => <Row key={p.exerciseId} label={p.name} sub={`Vorher ${p.kind === 'weight' ? kg(p.prev, unitFor(p.exerciseId)) : `${p.prev} Wdh.`}`} value={<span className="mono text-[18px] text-[var(--accent)]">{p.kind === 'weight' ? `${kg(p.value, unitFor(p.exerciseId))} × ${p.reps}` : `${p.value} Wdh.`}</span>} chevron={false} onClick={() => go(`/uebung/${p.exerciseId}`)} />)}</Rows></Section>}
+    {s.live && <LiveCard id={s.live.id} />}
     {fresh && refAsk.map(({ p, e }) => <Card key={p.exerciseId} className="mt-3 px-5 py-4"><p>Referenzgewicht für {p.name} von {kg(e!.refManual, unitFor(p.exerciseId))} auf {kg(p.value, unitFor(p.exerciseId))} anheben?</p><p className="sub mt-1">Aufwärmsätze und Prozentangaben rechnen danach mit dem neuen Wert. Vergangene Trainings bleiben unverändert.</p><Btn sm kind="soft" className="mt-3" onClick={async () => { const old = e!.refManual; await db.exercises.update(e!.id, { refManual: p.value }); toast('Referenzgewicht aktualisiert', () => db.exercises.update(e!.id, { refManual: old })) }}>Auf {kg(p.value, unitFor(p.exerciseId))} setzen</Btn></Card>)}
     {!!aw.length && <Section title="Auszeichnungen"><div className="grid grid-cols-3 gap-[11px]">{aw.map(a => <button key={a.id} className="glass press p-2 pb-3 text-center" onClick={() => go(`/auszeichnungen?a=${encodeURIComponent(a.id)}`)}><span className="grid place-items-center"><Plaque symbol={a.symbol} serial={a.serial} size={84} /></span><span className="block text-[13.5px] mt-1 truncate">{a.name}</span></button>)}</div></Section>}
     <Section title="Wie war es?"><Chips label="Bewertung" value={s.rating ? String(s.rating) : null} set={v => up({ rating: s.rating === +v ? null : +v })} options={FEEL.map((f, i) => [String(i + 1), f] as [string, string])} /><div className="mt-2.5"><Text area label="Trainingsnotizen" placeholder="Notizen zum Training" value={s.notes ?? ''} set={notes => up({ notes })} /></div></Section>

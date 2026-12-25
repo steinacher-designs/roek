@@ -11,6 +11,7 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
     if (url.pathname === '/auth/v1/user') return H.get('authorization') === 'Bearer gut' ? J({ id: UID, aud: 'authenticated' }) : J({ message: 'bad jwt' }, 401)
     if (url.pathname === '/auth/v1/settings') return H.get('apikey') === 'pub' ? J({ disable_signup: closed }) : J({}, 401)
     if (url.pathname === '/auth/v1/admin/users' && method === 'POST') { const b = JSON.parse(init.body); if (made.some(x => x.email === b.email)) return J({ code: 422, error_code: 'email_exists', msg: 'A user with this email address has already been registered' }, 422); made.push(b); return J({ id: UID, email: b.email }) }
+    if (url.pathname.startsWith('/storage/')) return J([])
     if (url.pathname.startsWith('/auth/v1/admin/users')) return J({})
     if (url.pathname.endsWith('/signup_log')) { if (method === 'POST') { tables.signup_log.push(JSON.parse(init.body)); return new Response(null, { status: 201 }) } return J(method === 'DELETE' ? [] : tables.signup_log) }
     const t = tables[url.pathname.split('/').pop()!]; const f = [...url.searchParams].filter(([, v]) => v.startsWith('eq.')); const hit = (r: any) => f.every(([k, v]) => String(r[k]) === v.slice(3)); const one = H.get('accept')?.includes('pgrst.object')
@@ -76,4 +77,13 @@ Deno.test({ name: 'Registrierung: prüft Eingaben, legt bestätigtes Konto an, b
   eq(await go('quatsch', '12345678'), 400); eq(await go('a@b.at', 'kurz'), 400); eq(await go('a@b.at', '12345678', '1.1.1.1', 'falsch'), 401); eq(made.length, 0)
   eq(await go('A@b.at ', '12345678'), 200); eq([made[0].email, made[0].email_confirm], ['a@b.at', true]); eq(await go('a@b.at', '12345678'), 409); if (JSON.stringify(tables.signup_log).includes('1.1.1.1')) throw new Error('Adresse liegt im Klartext')
   for (const n of [1, 2, 3]) eq(await go(`x${n}@b.at`, '12345678'), 200); eq(await go('y@b.at', '12345678'), 429); eq(await go('z@b.at', '12345678', '2.2.2.2'), 200); closed = true; eq(await go('w@b.at', '12345678', '3.3.3.3'), 403); closed = false
+} })
+
+Deno.test({ name: 'Push: verschlüsselt nach Norm, das Gegenstück kann es lesen, Signatur stimmt', ...opt, fn: async () => {
+  const w = await import('../functions/push/webpush.ts'); const te = new TextEncoder(); const ua = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair; const pub = new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)); const auth = crypto.getRandomValues(new Uint8Array(16))
+  const m = await w.encrypt('Hallo Ø', w.b64u(pub), w.b64u(auth)); const salt = m.slice(0, 16); const as = m.slice(21, 86); const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', as, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, ua.privateKey, 256))
+  const h = async (s: Uint8Array, i: Uint8Array, info: Uint8Array, n: number) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: s as any, info: info as any }, await crypto.subtle.importKey('raw', i as any, 'HKDF', false, ['deriveBits']), n * 8))
+  const ikm = await h(auth, shared, new Uint8Array([...te.encode('WebPush: info\0'), ...pub, ...as]), 32); const d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await h(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12) }, await crypto.subtle.importKey('raw', await h(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']), m.slice(86))); eq(new TextDecoder().decode(d.slice(0, -1)), 'Hallo Ø')
+  const k = await w.newKeys(); const old = globalThis.fetch; let a = ''; globalThis.fetch = (async (_: any, i: any) => { a = i.headers.authorization; return new Response('', { status: 201 }) }) as any; eq(await w.send({ endpoint: 'https://web.push.apple.com/x', p256dh: w.b64u(pub), auth: w.b64u(auth) }, 'x', k, 'https://a.b/'), 201); globalThis.fetch = old
+  const [hd, pl, sg] = a.match(/t=([^,]+)/)![1].split('.'); eq(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('raw', w.unb64u(k.pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']), w.unb64u(sg), te.encode(`${hd}.${pl}`)), true); eq(JSON.parse(new TextDecoder().decode(w.unb64u(pl))).aud, 'https://web.push.apple.com')
 } })
