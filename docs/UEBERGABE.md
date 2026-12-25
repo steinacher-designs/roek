@@ -81,7 +81,7 @@ GitHub (Auslieferung), Supabase (Konto und Abgleich, freiwillig), Garmin und Str
 - Bei gesperrtem Bildschirm hält das iPhone Web-Apps an. Der Pausenton kommt dann erst beim Entsperren, die Zeit stimmt trotzdem.
 - Garmin und Strava werden beim Öffnen abgeglichen, nicht im Hintergrund.
 - Web-Apps können am iPhone nicht vibrieren.
-- Druckschrift liest der Scanner gut. Bei Handschrift gibt es Fehler, eine von zwei Testseiten hatte zwei falsche Zeilen. Unsichere Werte sind markiert, gespeichert wird erst nach deiner Kontrolle.
+- Druckschrift liest der Scanner gut, auf der Testseite war eine Zahl falsch. Bei Handschrift passiert mehr, eine von zwei Testseiten hatte zwei falsche Zeilen. Unsichere Werte sind markiert, gespeichert wird erst nach deiner Kontrolle.
 
 ## 8. Getestet
 
