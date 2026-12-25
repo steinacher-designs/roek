@@ -9,7 +9,7 @@ import { asset, ask, go, toast } from './store'
 import type { ReactNode } from 'react'
 
 /** Farbstich je Hintergrund, damit Foto und Oberfläche zusammengehören */
-const TINT: Record<string, string> = { forest: '#6b7452', obsidian: '#5c6152', concrete: '#6c6d62', iron: '#5b6468' }
+export const TINT: Record<string, string> = { forest: '#6b7452', obsidian: '#5c6152', concrete: '#6c6d62', iron: '#5b6468' }
 export const bgLayers = (bg: string, url: string) => (TINT[bg] ? `linear-gradient(${TINT[bg]}, ${TINT[bg]}), url(${url})` : `url(${url})`)
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 /** Detailfoto je Trainingsart. Kraftvorlagen wechseln zwischen Stahl, Stein und Beton, der Ausschnitt hängt am Namen. */

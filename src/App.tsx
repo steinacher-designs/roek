@@ -10,7 +10,7 @@ import { AskHost, Btn, Keypad, ToastHost } from './ui/kit'
 import { calm } from './ui/motion'
 import { Mark } from './ui/brand'
 import { UpdateHint } from './ui/update'
-import { bgLayers } from './ui/parts'
+import { bgLayers, TINT } from './ui/parts'
 import { RestDock } from './ui/rest'
 import { useEffects } from './lib/effects'
 import { autoSync } from './lib/cloud'
@@ -25,7 +25,7 @@ const LATER = {
 }
 const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.TemplateEdit); const ExerciseView = lazy(LATER.ExerciseView); const LogView = lazy(LATER.LogView); const Plan = lazy(LATER.Plan); const Analyse = lazy(LATER.Analyse); const Year = lazy(LATER.Year); const Routine = lazy(LATER.Routine); const Recap = lazy(LATER.Recap); const Profil = lazy(LATER.Profil); const SettingsView = lazy(LATER.SettingsView); const Awards = lazy(LATER.Awards); const Activity = lazy(LATER.Activity); const Scanner = lazy(LATER.Scanner); const Connect = lazy(LATER.Connect)
 /** Übrige Seiten nach dem Start nachladen, damit kein Wechsel wartet */
-const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 700) }
+const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 3600) }
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
 const tabOf = (p: string) => (p === '/' ? 0 : /^\/(training|vorlage|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
@@ -71,9 +71,17 @@ function Backdrop() {
   const { settings: { appearance: a, intro } } = useData(); const [own, setOwn] = useState<string | null>(null)
   useEffect(() => { if (a.bg !== 'custom') return setOwn(null); let u = ''; void db.media.get('background').then(m => { if (m) { u = URL.createObjectURL(m.blob); setOwn(u) } }); return () => { if (u) URL.revokeObjectURL(u) } }, [a.bg])
   useEffect(() => { const s = document.documentElement.style; s.setProperty('--bg-bright', String(a.brightness / 100)); s.setProperty('--bg-blur', `${a.blur}px`); s.setProperty('--bg-sat', String(a.sat / 100)); s.setProperty('--glass-a', String(a.glass / 100)); s.setProperty('--accent', a.accent) }, [a])
-  // Hintergrund für die Startanimation merken, sie läuft, bevor die Datenbank offen ist
-  useEffect(() => { try { const img = a.bg === 'black' || a.bg === 'custom' ? null : bgLayers(a.bg, `./bg/${a.bg}.webp`); localStorage.setItem(START, JSON.stringify({ intro, img, filter: `blur(${a.blur + 12}px) brightness(${(a.brightness / 100) * 0.55}) saturate(${a.sat / 100})` })) } catch { /* Speicher gesperrt */ } }, [a, intro])
   const url = a.bg === 'black' ? null : a.bg === 'custom' ? own : asset(`bg/${a.bg}.webp`)
+  // Für die Startanimation: winzige Fassung des Hintergrunds. Vergrößert wirkt sie von selbst weichgezeichnet und kostet beim Start nichts.
+  useEffect(() => {
+    let off = false; const put = (img: string | null) => { if (!off) try { localStorage.setItem(START, JSON.stringify({ intro, img })) } catch { /* Speicher gesperrt */ } }
+    if (!url) { put(null); return }
+    const i = new Image(); i.onload = () => {
+      const w = 36; const h = 78; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; const k = Math.max(w / i.naturalWidth, h / i.naturalHeight); const iw = i.naturalWidth * k; const ih = i.naturalHeight * k
+      try { x.imageSmoothingQuality = 'high'; x.drawImage(i, (w - iw) / 2, (h - ih) / 2, iw, ih); const tint = TINT[a.bg]; if (tint) { x.globalCompositeOperation = 'color'; x.fillStyle = tint; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over' } x.fillStyle = `rgba(10,12,10,${1 - (a.brightness / 100) * 0.62})`; x.fillRect(0, 0, w, h); put(c.toDataURL('image/png')) } catch { put(null) }
+    }; i.src = url
+    return () => { off = true }
+  }, [url, intro, a.bg, a.brightness])
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 /** Reiter innerhalb einer Seite behalten ihre Seite, damit die Markierung gleiten kann */
