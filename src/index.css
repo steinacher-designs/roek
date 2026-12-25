@@ -90,7 +90,7 @@ input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: 
 /* Bottom Sheets */
 .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(8, 9, 8, .5); animation: fade .26s ease-out; }
 .sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 61; max-width: 560px; margin: 0 auto; max-height: calc(var(--vh, 100dvh) - var(--safe-t) - 26px); display: flex; flex-direction: column; border-radius: 30px 30px 0 0; background: rgba(33, 36, 31, .94); -webkit-backdrop-filter: blur(40px) saturate(125%); backdrop-filter: blur(40px) saturate(125%); border: 1px solid rgba(255, 255, 255, .08); border-bottom: 0; animation: up .36s var(--sheet); }
-.sheet .body { overflow-y: auto; overscroll-behavior: contain; padding: 0 18px calc(var(--safe-b) + 22px); }
+.sheet .body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 18px calc(var(--safe-b) + 22px); }
 .sheet.tall { height: calc(var(--vh, 100dvh) - var(--safe-t) - 26px); }
 .sheet.over { z-index: 71; } .scrim.over { z-index: 70; }
 @keyframes up { from { transform: translateY(100%) } } @keyframes fade { from { opacity: 0 } }
@@ -111,8 +111,8 @@ input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: 
 .btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
 .chip { min-height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; background: rgba(233, 232, 225, .075); color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; }
 .chip[aria-pressed='true'], .chip.on { background: #dddcd2; color: #171a16; }
-.scroller { display: flex; gap: 7px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; scrollbar-width: none; } .scroller::-webkit-scrollbar { display: none; }
-.sheet .scroller { margin: 0 -18px; padding: 2px 18px; }
+.scroller { display: flex; gap: 7px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; margin: -2px -16px; padding: 4px 16px; scrollbar-width: none; } .scroller::-webkit-scrollbar { display: none; }
+.sheet .scroller { margin: -2px -18px; padding: 4px 18px; }
 .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 999px; background: rgba(10, 12, 9, .34); }
 .seg button { position: relative; height: 37px; border-radius: 999px; font-size: 14px; color: var(--ink-2); transition: color .2s; } .seg button[aria-pressed='true'] { color: var(--ink); }
 .seg .mark { position: absolute; inset: 4px auto 4px 4px; border-radius: 999px; background: rgba(120, 127, 108, .36); transition: transform .22s var(--ease); }
