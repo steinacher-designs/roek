@@ -62,7 +62,7 @@ const PAGE = 500
 export const SNAPSHOT = 'before-login'
 async function keepSnapshot(key: string) {
   if ((await db.meta.get(`snap:${key}`))?.value) return
-  const { makeBackup } = await import('./backup'); await db.media.put({ id: SNAPSHOT, blob: new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }), at: Date.now() }); await db.meta.put({ id: `snap:${key}`, value: Date.now() })
+  const { makeBackup } = await import('./backup'); await db.meta.put({ id: SNAPSHOT, value: { at: Date.now(), text: JSON.stringify(await makeBackup()) } }); await db.meta.put({ id: `snap:${key}`, value: Date.now() })
 }
 /** Erster Abgleich, und dieselbe Zeile gibt es hier wie dort mit eigenen Änderungen. Nichts davon geht verloren. */
 async function reconcile(r: Remote, old: (Row & Record<string, unknown>) | undefined, preferCloud: boolean): Promise<boolean> {

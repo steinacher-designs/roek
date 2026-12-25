@@ -13,7 +13,7 @@ import { db, patchSettings, remove } from '../lib/db'
 import { call, cloudConfig, appUrl, explain, forgetStrava, getAuth, getClient, importFiles, ingest, register, resolveMaybe, syncNow, syncProvider } from '../lib/cloud'
 import { ago, dateFull, plural } from '../lib/format'
 import { Btn, Card, Header, Page, Row, Rows, Section, Seg, Sheet, Text, ToggleRow } from '../ui/kit'
-import { ask, confirmDelete, go, recovery, route, toast } from '../ui/store'
+import { ask, confirmDelete, go, recovery, route, toast, useStore } from '../ui/store'
 import { reveal } from '../ui/plaque'
 
 type St = { configured: boolean; connected: boolean; name?: string | null; write?: boolean; partner?: boolean; error?: string }
@@ -23,6 +23,7 @@ const BACK: Record<string, string> = { ok: 'verbunden', abgelehnt: 'nicht freige
 const Logo = ({ k }: { k: string }) => <span className="w-10 h-10 rounded-[13px] bg-white/[.07] grid place-items-center shrink-0"><svg viewBox="0 0 24 24" width={k === 'garmin' ? 27 : 19} height={k === 'garmin' ? 27 : 19} fill="currentColor" aria-hidden><path d={BRANDS[k]} /></svg></span>
 
 export default function Connect() {
+  const path = useStore(route)
   const d = useData(); const s = d.settings; const cfg = cloudConfig(s); const [auth, setAuth] = useState<Auth | null>(null); const [st, setSt] = useState<Record<string, St>>({}); const [busy, setBusy] = useState(''); const [sheet, setSheet] = useState<'cloud' | 'login' | 'newpass' | 'garminkey' | P | 'apple' | 'cloudmenu' | null>(null); const file = useRef<HTMLInputElement>(null); const health = useRef<HTMLInputElement>(null); const meta = useLiveQuery(() => db.meta.toArray(), []) ?? []; const m = (k: string) => meta.find(x => x.id === k)?.value as number | undefined; const [res, setRes] = useState<string | null>(null); const [pct, setPct] = useState(0)
   // Gewünschte Verbindung, solange noch die Anmeldung dazwischenliegt
   const want = useRef<P | null>(null); const linked = useRef(false)
@@ -37,10 +38,10 @@ export default function Connect() {
   const run = async (k: string, f: () => Promise<string | void>) => { setBusy(k); setRes(null); try { const t = await f(); if (t) setRes(t); void load() } catch (e) { setRes(explain(e)) } setBusy('') }
   const pull = (p: P, history = false) => run(p, async () => { const r = await syncProvider(s, p, history); reveal.show(await checkAwards()); return text(r) })
   // Rückkehr von der Freigabeseite: Webhook anmelden und die letzten Wochen holen
-  useEffect(() => { const q = new URLSearchParams(route.get().split('?')[1]); for (const p of ['strava', 'garmin'] as const) { const v = q.get(p); if (!v) continue; toast(v === 'rechte' ? BACK[v] : `${p === 'strava' ? 'Strava' : 'Garmin'}: ${BACK[v] ?? v}`); go('/verbindungen', true); if (v === 'ok' && p === 'strava' && !linked.current) { linked.current = true; void firstStrava.current() } } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const q = new URLSearchParams(route.get().split('?')[1]); for (const p of ['strava', 'garmin'] as const) { const v = q.get(p); if (!v) continue; toast(v === 'rechte' ? BACK[v] : `${p === 'strava' ? 'Strava' : 'Garmin'}: ${BACK[v] ?? v}`); setSheet(null); go('/verbindungen', true); if (v === 'ok' && p === 'strava' && !linked.current) { linked.current = true; void firstStrava.current() } } }, [path]) // eslint-disable-line react-hooks/exhaustive-deps
   const files = async (l: FileList | null) => { if (!l?.length) return; await run('file', async () => { const r = await importFiles([...l], s.maxHr); reveal.show(await checkAwards()); if (r.added.length === 1 && !r.errors.length) go(`/aktivitaet/${r.added[0].id}`); return [`${plural(r.added.length, 'Aktivität', 'Aktivitäten')} importiert`, r.dup ? `${r.dup} schon vorhanden` : '', ...r.errors].filter(Boolean).join('. ') }) }
   const appleFile = async (f?: File) => { if (!f) return; setSheet(null); setPct(0); await run('apple', async () => { const r = await storeHealth(await readAppleExport(f, setPct)); await checkAwards(); return `Apple Health: ${plural(r.values, 'Tageswert', 'Tageswerte')}, ${text({ ...r, added: r.added.length })}` }) }
-  const drop = async (p: P) => { const n = p === 'strava' ? 'Strava' : 'Garmin'; if (!(await confirmDelete(`${n} trennen?`, p === 'strava' ? 'Alle von Strava geladenen Aktivitäten verschwinden aus RØK, so verlangt es Strava. In deinem Strava-Konto bleibt alles.' : 'Der gespeicherte Schlüssel wird gelöscht. Bereits importierte Aktivitäten bleiben in RØK.', 'Trennen'))) return; setSheet(null); await run(p, async () => { await call(s, p, { action: 'disconnect' }); if (p === 'strava') await forgetStrava(); await db.meta.put({ id: `on:${p}`, value: false }); return `${n} ist getrennt` }) }
+  const drop = async (p: P) => { const n = p === 'strava' ? 'Strava' : 'Garmin'; if (!(await confirmDelete(`${n} trennen?`, p === 'strava' ? 'Alle von Strava geladenen Aktivitäten verschwinden aus RØK, so verlangt es Strava. In deinem Strava-Konto bleibt alles.' : 'Der gespeicherte Schlüssel wird gelöscht. Bereits importierte Aktivitäten bleiben in RØK.', 'Trennen'))) return; setSheet(null); await run(p, async () => { await call(s, p, { action: 'disconnect' }); if (p === 'strava') { await forgetStrava(); linked.current = false } await db.meta.put({ id: `on:${p}`, value: false }); return `${n} ist getrennt` }) }
   const startStrava = (write = s.stravaSend) => run('strava', async () => { location.href = (await call<{ url: string }>(s, 'strava', { action: 'start', write })).url })
   /** Nach der Anmeldung zuerst die eigenen Daten zusammenführen, dann mit der gewünschten Verbindung weitermachen */
   const signedIn = async () => {

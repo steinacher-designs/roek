@@ -54,6 +54,7 @@ export const NumRow = ({ sub, ...p }: NumProps & { sub?: ReactNode }) => <div cl
 
 /* Nach dem Loslassen schickt der Browser noch einen Klick hinterher. Inzwischen kann dort schon etwas anderes stehen, also wird genau dieser eine verworfen. */
 let last = { at: -1e9, x: 0, y: 0 }
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { last.at = -1e9 }, true)
 if (typeof window !== 'undefined') window.addEventListener('click', e => { if (e.isTrusted && performance.now() - last.at < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) { e.stopPropagation(); e.preventDefault() } }, true)
 
 export function Keypad() {

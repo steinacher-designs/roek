@@ -57,7 +57,7 @@ describe('Erste Anmeldung mit vorhandenen Daten', () => {
     const t = transport(A); await phone1(t); await patchSettings({ onboarded: true, daysPerWeek: 5 }); await db.recurring.add(recur('w2', 3)); await db.plan.add({ id: 'rec:w2:2026-12-30', date: '2026-12-30', order: 0, name: 'Push', color: '#000', sport: 'strength', recurringId: 'w2' })
     for (let i = 0; i < 2; i++) await sync(t)
     expect(await db.settings.get('main')).toMatchObject({ name: 'Judith', height: 170, daysPerWeek: 5 }); expect((await db.settings.get('main'))!.moves.map(m => m.name)).toEqual(['Hüftwelle']); expect(await db.exercises.get('bankdruecken')).toMatchObject({ unit: 'lb', notes: 'Bank Stufe 3' }); expect((await db.templates.get('tpl-push'))!.name).toBe('Mein Push')
-    expect((await db.recurring.toArray()).map(r => r.id)).toEqual(['w1']); expect(await db.plan.count()).toBe(0); expect(await db.sessions.count()).toBe(1); expect(await db.media.get(SNAPSHOT)).toBeTruthy()
+    expect((await db.recurring.toArray()).map(r => r.id)).toEqual(['w1']); expect(await db.plan.count()).toBe(0); expect(await db.sessions.count()).toBe(1); expect(await db.meta.get(SNAPSHOT)).toBeTruthy()
     const cloud = await t.pull(0, 5000); expect(cloud.find(r => r.tbl === 'templates' && r.id === 'tpl-push')!.data!.name).toBe('Mein Push'); expect(cloud.find(r => r.tbl === 'exercises' && r.id === 'bankdruecken')!.data!.unit).toBe('lb')
   })
   it('zwei benutzte Geräte ergänzen sich', async () => {

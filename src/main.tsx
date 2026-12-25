@@ -19,7 +19,10 @@ const root = document.documentElement
 addEventListener('keydown', e => { if (e.key === 'Tab') root.dataset.keys = '' }, true); addEventListener('pointerdown', () => { delete root.dataset.keys }, true)
 // Bildschirmtastatur: Auswahlfenster stehen darüber statt dahinter
 const vv = window.visualViewport
-if (vv) { let last = 0; const fit = () => { const h = Math.round(innerHeight - vv.height * vv.scale); const kb = h > 120 && vv.scale < 1.01 ? h : 0; if (kb !== last) { last = kb; root.style.setProperty('--kb', `${kb}px`); root.classList.toggle('typing', !!kb) } }; vv.addEventListener('resize', fit) }
+if (vv) { let last = ''
+  // iOS schiebt beim Tippen den sichtbaren Ausschnitt nach oben, deshalb zählt auch dessen Lage
+  const fit = () => { const on = innerHeight - vv.height > 120 && vv.scale < 1.01; const kb = on ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0; const k = on ? `${kb}|${Math.round(vv.height)}` : ''; if (k === last) return; last = k; if (on) { root.style.setProperty('--kb', `${kb}px`); root.style.setProperty('--vh', `${Math.round(vv.height)}px`) } else { root.style.removeProperty('--kb'); root.style.removeProperty('--vh') } }
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit) }
 void boot()
 // Texterkennung in Ruhe nachladen, sobald die App steht
 if (!DEMO && import.meta.env.PROD) setTimeout(() => { if (navigator.onLine && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) void import('./lib/scan/ocr').then(o => o.keepOffline()).catch(() => {}) }, 8000)

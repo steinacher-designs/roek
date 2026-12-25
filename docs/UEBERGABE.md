@@ -1,3 +1,42 @@
+# RØK 2.2: Funktionen und Fehlerbehebungen
+
+Stand: 25. Dezember 2026. Die Fassung davor steht darunter.
+
+## Ursachen
+- **Suche und Anmeldung nahmen keine Eingaben an.** In Version 2.0 zeichnete sich die Oberfläche viermal pro Sekunde neu, und jedes offene Fenster holte sich dabei den Fokus zurück. Jeder Buchstabe ging verloren. Seit 2.1 behoben, jetzt in Chromium und WebKit mit echtem Tippen geprüft.
+- **Registrierung wäre für fast alle Adressen gescheitert,** weil der kostenlose Maildienst nur ans eigene Team zustellt.
+- **Daten wären in Gefahr gewesen:** Ein neues Gerät hätte beim ersten Abgleich mit seinen Standardvorgaben eigene Vorlagen, Übungen und Einstellungen im Konto überschrieben. Aufgefallen ist das vor dem ersten Konto, es war niemand betroffen.
+- **Zahlenfeld verschluckte Ziffern:** Liegen zwei Finger zugleich auf den Tasten, meldet der Browser keinen Klick. Aus 123456 wurde 0. Dazu zeichnete jede Ziffer das ganze Training neu und speicherte sofort.
+- **Eckiger Rahmen im Suchfeld:** Eine allgemeine Fokusregel galt auch für Textfelder nach Berührung.
+
+## Was neu ist
+| Punkt | Umsetzung |
+|---|---|
+| 01 Einheit je Übung | „kg“ in der Satztabelle antippen. Gilt dauerhaft für die Übung und zusätzlich je Trainingsort, auch in den Einstellungen der Übung. Gespeichert wird immer in kg mit voller Genauigkeit |
+| 02 Eigene Aufwärmübungen | im Auswahlfenster, für Warm-up, Mobility und Cool-down |
+| 03 Suche | eine gemeinsame Suche für Bibliothek, Hinzufügen, Ersetzen, Aufwärmen und Trainingsbuch. Vorlagen und Plan haben kein Suchfeld |
+| 04, 05 Konto | Registrierung, Anmeldung, Passwort vergessen, danach automatisch weiter zu Strava oder Garmin |
+| 06 Datenschutz | erste Anmeldung ergänzt Feld für Feld, vorher automatische Sicherung auf dem Gerät |
+| 08 Bediengefühl | Rechenzeit je Ziffer im gebremsten Test von 64 auf 14 ms, Feldwechsel von 88 auf 12 ms |
+| 09 Profilbilder | 37 Motive, Monogramm, eigenes Foto mit Zuschnitt |
+| 10 Rahmen | Felder hellen beim Antippen auf, Rahmen nur bei Tastaturbedienung |
+| 11 Startanimation | nur beim Kaltstart, abschaltbar unter Darstellung |
+
+## Geprüft
+- 136 automatische Tests, 7 Tests der Serverfunktionen.
+- Alle Abläufe in Chromium und WebKit mit nachgebautem Server.
+- Auf dem echten Server mit zwei Testkonten: Registrieren, Anmelden, falsches Passwort, Angemeldet bleiben, Sichern, Lesen, keine Einsicht in fremde Daten, Löschen. Danach entfernt.
+
+## Nicht geprüft
+- Ein echtes iPhone. Besonders die Bildschirmtastatur über Auswahlfenstern, die Kamera und das Bediengefühl bitte dort ansehen.
+- Echte Verbindungen zu Strava und Garmin. Strava ist noch nicht eingerichtet, siehe [ZUGANGSDATEN.md](ZUGANGSDATEN.md).
+- Die Mail „Passwort vergessen“. Dafür fehlt noch die Site URL im Supabase-Dashboard.
+
+## Aufräumen
+Die Funktion `selbsttest` auf dem Server ist stillgelegt und kann im Dashboard unter Edge Functions gelöscht werden.
+
+---
+
 # RØK 2.1 – Übergabe
 
 Stand 25. Dezember 2026. Version 2.1 ist online.

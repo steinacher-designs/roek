@@ -17,14 +17,13 @@ Für Krafttraining, Warm-up, Plan, Analyse, Rückblicke, Dateiimport, Apple-Expo
 
 Der Server ist fertig eingerichtet: Supabase-Projekt **roek** in Frankfurt, kostenloser Tarif, Datenbank und Funktionen laufen. Die App kennt ihn schon.
 
-Du musst nur ein Konto anlegen:
-1. In RØK **Profil → Verbindungen → Anmelden → Neues Konto**.
-2. Auf den Link in der Mail tippen. Zeigt der Browser danach einen Fehler, macht das nichts, die Bestätigung hat trotzdem geklappt.
-3. Zurück in RØK anmelden.
+Du musst nur ein Konto anlegen: **Profil → Verbindungen → Anmelden → Neues Konto**, E-Mail und ein selbst gewähltes Passwort ab 8 Zeichen. Danach bist du sofort angemeldet, eine Bestätigungsmail gibt es nicht. Was schon auf dem Gerät ist, bleibt und wird mit dem Konto zusammengeführt. Der Stand davor liegt unter **Profil → Sichern, Export und Löschen → Stand vor der ersten Anmeldung**.
+
+Warum keine Bestätigungsmail: Der kostenlose Maildienst von Supabase stellt nur an Adressen des eigenen Supabase-Teams zu. Alle anderen Konten blieben für immer unbestätigt. RØK legt Konten deshalb über die eigene Funktion `signup` an, mit Obergrenze pro Stunde.
 
 Empfohlen, je eine Minute:
-- <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration>: bei **Site URL** `https://steinacher-designs.github.io/roek/` eintragen. Dann führt der Link in der Mail zurück in die App.
-- <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>: nach deiner eigenen Anmeldung **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
+- **Passwort vergessen einschalten:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration>, bei **Site URL** `https://steinacher-designs.github.io/roek/` eintragen und speichern. Ohne diesen Schritt führt der Link in der Mail ins Leere. Die Mail kommt nur an, wenn dein RØK-Konto dieselbe Adresse hat wie dein Supabase-Zugang. Für andere Adressen braucht es einen eigenen Mailversand (SMTP).
+- **Fremde Konten sperren:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>, nach deiner eigenen Registrierung **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
 
 ### Eigener Server an anderer Stelle
 Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein neues Projekt dort beide Werte tauschen, `APP_URL` als Secret setzen und die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` in GitHub anlegen. **Actions → Backend einrichten** erledigt den Rest.
