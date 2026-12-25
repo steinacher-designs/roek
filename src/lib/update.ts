@@ -15,6 +15,18 @@ const write = (s: Storage, k: string) => { try { s.setItem(k, String(Date.now())
 
 let reg: ServiceWorkerRegistration | null = null
 let applying = false
+/** Der Service Worker hat gewechselt, diese Ansicht läuft aber noch mit der vorigen Version */
+let stale = false
+let touched = false
+if (supported) {
+  const f = () => { touched = true }; addEventListener('pointerdown', f, { once: true, capture: true }); addEventListener('keydown', f, { once: true, capture: true })
+  let had = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (applying) return; if (!had) { had = true; return } outdated() })
+}
+/** Noch nichts berührt: gleich neu laden. Sonst nur den Hinweis zeigen. */
+function outdated() { stale = true; if (!touched && !training() && mayReload()) reload(); else set({ state: 'ready' }) }
+/** Gehört der Cache des aktiven Service Workers zu einer anderen Version als diese Ansicht? */
+async function differs() { const k = (await caches.keys()).filter(x => /^roek-.*-precache-/.test(x) && x.endsWith(new URL('./', location.href.split('#')[0]).href.split('?')[0])); return k.length > 0 && !k.some(x => x.startsWith(`roek-${__APP_VERSION__}-`)) }
 
 const training = () => { try { return !!localStorage.getItem(MIRROR) } catch { return false } }
 /** Höchstens ein Neuladen je Minute, damit nie eine Schleife entsteht */
@@ -33,12 +45,13 @@ function take(w: ServiceWorker): Promise<boolean> {
 export async function takeOnStart(): Promise<boolean> {
   if (!supported || training() || !mayReload()) return false
   try {
-    const r = await Promise.race([navigator.serviceWorker.getRegistration('./'), new Promise<undefined>(ok => setTimeout(ok, 700))])
+    const r = await Promise.race([navigator.serviceWorker.getRegistration('./'), new Promise<undefined>(ok => setTimeout(ok, 2500))])
     return r?.waiting && r.active ? await take(r.waiting) : false
   } catch { return false }
 }
 export async function apply() {
   if (training()) return
+  if (stale && !reg?.waiting) { set({ state: 'applying' }); return location.reload() }
   const w = reg?.waiting; if (!w) return void check(true)
   set({ state: 'applying' }); if (!(await take(w))) set({ state: 'failed' })
 }
@@ -46,13 +59,13 @@ export async function apply() {
 const seen = new WeakSet<ServiceWorker>()
 function follow(w: ServiceWorker) {
   if (seen.has(w)) return; seen.add(w)
-  const f = () => { if (w.state === 'installed') set({ state: navigator.serviceWorker.controller ? 'ready' : 'current' }); else if (w.state === 'activated') { if (!applying) set({ state: 'current' }) } else if (w.state === 'redundant' && !reg?.waiting) set({ state: 'failed' }) }
+  const f = () => { if (w.state === 'installed') set({ state: navigator.serviceWorker.controller ? 'ready' : 'current' }); else if (w.state === 'activated') { if (!applying && !stale) set({ state: 'current' }) } else if (w.state === 'redundant' && !reg?.waiting) set({ state: 'failed' }) }
   if (navigator.serviceWorker.controller && w.state === 'installing') set({ state: 'loading' }); w.addEventListener('statechange', f); f()
 }
 export async function check(manual = false) {
   if (!supported) return set({ state: 'none' })
   if (up.get().state === 'checking' || up.get().state === 'applying') return
-  if (reg?.waiting) return set({ state: 'ready' })
+  if (reg?.waiting || stale) return set({ state: 'ready' })
   // Die allererste Installation ist kein Update
   if (reg?.installing) { follow(reg.installing); return navigator.serviceWorker.controller ? set({ state: 'loading' }) : manual ? set({ state: 'current' }) : undefined }
   if (!navigator.onLine) return manual ? set({ state: 'offline' }) : undefined
@@ -60,7 +73,7 @@ export async function check(manual = false) {
   set({ state: 'checking' })
   try {
     await reg.update(); write(localStorage, LAST); set({ checked: Date.now() })
-    if (reg.waiting) set({ state: 'ready' }); else if (reg.installing) follow(reg.installing); else if (up.get().state === 'checking') set({ state: 'current' })
+    if (reg.waiting) set({ state: 'ready' }); else if (reg.installing) follow(reg.installing); else if (await differs()) outdated(); else if (up.get().state === 'checking') set({ state: 'current' })
   } catch { set({ state: navigator.onLine ? 'failed' : 'offline' }) }
 }
 export async function startUpdates() {
@@ -73,7 +86,11 @@ export async function startUpdates() {
     reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
   } catch { return }
   if (!reg) return
-  if (reg.waiting && navigator.serviceWorker.controller) set({ state: 'ready' })
+  if (reg.waiting && navigator.serviceWorker.controller) {
+    // Beim Start nicht rechtzeitig übernommen und noch nichts berührt: jetzt nachholen
+    if (!touched && !training() && mayReload() && (await take(reg.waiting))) return
+    set({ state: 'ready' })
+  }
   if (reg.installing) follow(reg.installing)
   reg.addEventListener('updatefound', () => { if (reg?.installing) follow(reg.installing) })
   setTimeout(() => void check(), 3000)

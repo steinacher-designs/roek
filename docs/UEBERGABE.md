@@ -1,6 +1,6 @@
 # RØK 2.1 – Übergabe
 
-Stand 25. Dezember 2026. Deine öffentliche App ist noch die alte Version 2.0. Diese hier geht erst nach deiner Freigabe online.
+Stand 25. Dezember 2026. Version 2.1 ist online.
 
 ## 1. Was sich geändert hat
 
