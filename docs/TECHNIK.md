@@ -38,7 +38,7 @@ RØK enthält keine Werbung und keine Dienste zur Verfolgung. Nutzungsstatistik 
 
 ## Kontakt zum Server ohne Konto
 
-Beim Öffnen ruft die App einmal Freischaltungen, Nachrichten und veröffentlichte Inhalte ab und überträgt dabei ihre Version. Abschalten: **Profil → Datenschutz → Neuigkeiten abrufen**. Ohne Internet gilt der letzte bekannte Stand, aufzeichnen lässt sich immer.
+Beim Öffnen ruft die App einmal Freischaltungen, Nachrichten und veröffentlichte Inhalte ab und überträgt dabei ihre Version. Abschalten: **Profil → Datenschutz & Datenverwaltung → Neuigkeiten abrufen**. Ohne Internet gilt der letzte bekannte Stand, aufzeichnen lässt sich immer.
 
 ## Texterkennung
 
@@ -85,3 +85,15 @@ Schätzt aus Belastung, Schlaf, Erholung und eigenen Angaben eine Trainingsberei
 - Geplante Trainings lassen sich nicht an Garmin-Uhren senden. Dafür ist eine Freigabe von Garmin nötig.
 - Bestätigungs- und Passwortmails an beliebige Adressen setzen einen eigenen Mailversand (SMTP) voraus.
 - Für den Betrieb mit fremden Nutzern sind Impressum und Datenschutzerklärung sowie Freigaben von Garmin und Strava erforderlich.
+
+## Einwilligungen
+
+`src/lib/consent.ts` ist die einzige Stelle, die entscheidet, ob eine freiwillige Verarbeitung stattfinden darf (`may`). Ohne gültiges Ja gilt Nein.
+
+- Jede Entscheidung ist ein eigener Eintrag mit Kennung, Zeitpunkt, Fassung der Datenschutzerklärung (`POLICY`) und Kategorien samt Nummer (`VERSION`). Einträge werden nie geändert.
+- **Neuer Zweck:** Nummer der Kategorie in `VERSION` erhöhen, `POLICY` und [DATENSCHUTZERKLAERUNG.md](DATENSCHUTZERKLAERUNG.md) anpassen, dazu `src/data/consents.ts`. Die Kategorie ruht dann, und beim nächsten Start wird nur nach ihr gefragt.
+- Frühere Antworten zur Statistik und die Einwilligung in ADAPT werden beim ersten Start übernommen.
+- Ohne Konto bleibt die Liste auf dem Gerät. Mit Konto gleicht `consent_sync` sie ab, es gilt die jüngste Entscheidung. Auf dem Server liegt sie in `adm.consents` und verschwindet mit dem Konto.
+- Ein Ja schaltet keine Erweiterung ein. Ein Nein beendet ADAPT oder die Vorschläge nach dem Training und verwirft wartende Ereignisse.
+- Vor Inbetriebnahme von `garmin-partner` muss die Funktion Gesundheitswerte ohne Einwilligung verwerfen, weil Garmin dort von selbst sendet.
+

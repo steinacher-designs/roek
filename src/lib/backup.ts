@@ -2,15 +2,16 @@ import { db, SCHEMA, SYNC_TABLES, asRemote, restricted } from './db'
 import type { Session, WSet, SetType } from './types'
 import { dayKey, parseNum, uid } from './format'
 import { matchExercise } from './notation'
+import { log } from './consent'
 
-export interface Backup { app: 'roek'; schema: number; createdAt: string; tables: Record<string, Record<string, unknown>[]> }
+export interface Backup { app: 'roek'; schema: number; createdAt: string; tables: Record<string, Record<string, unknown>[]>; /** Nur zur Auskunft, wird beim Einspielen nicht übernommen */ consents?: unknown[] }
 /** Schrittweise Umstellung älterer Sicherungen: MIGRATIONS[n] hebt Version n auf n + 1 */
 const MIGRATIONS: Record<number, (b: Backup) => Backup> = {}
 
 export async function makeBackup(): Promise<Backup> {
   const tables: Backup['tables'] = {}
   for (const t of SYNC_TABLES) tables[t] = (await db.table(t).toArray()).filter(r => !restricted(t, r))
-  return { app: 'roek', schema: SCHEMA, createdAt: new Date().toISOString(), tables }
+  return { app: 'roek', schema: SCHEMA, createdAt: new Date().toISOString(), tables, consents: log.get() }
 }
 export function readBackup(text: string): Backup {
   let b: Backup

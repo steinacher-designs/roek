@@ -3,6 +3,7 @@ import type { Activity, Row, Session, Settings } from './types'
 import { forCloud } from './avatar'
 import { flag, paused } from './remote'
 import { report, track } from './usage'
+import { may, syncConsent } from './consent'
 import { FIELDWISE, mergeMoves, mergeRow, same, sameRow } from './merge'
 import { AUTH, asRemote, db, FUEL_TABLES, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
 import { addDays, clock, dayKey, num } from './format'
@@ -141,6 +142,7 @@ export async function syncNow(s: Settings) {
   if (running) return running
   running = (async () => {
     const c = await getClient(s); const a = c && (await c.auth.getSession()).data.session; if (!c || !a) throw new Error('Bitte zuerst anmelden.')
+    await syncConsent()
     return sync({
       push: async rows => { const { error } = await c.rpc('push_records', { rows }); if (error) throw error },
       pull: async (after, limit) => { const { data, error } = await c.from('records').select('tbl,id,data,deleted,client_at,seq').gt('seq', after).order('seq').limit(limit); if (error) throw error; return data as Remote[] },
@@ -262,6 +264,7 @@ export async function syncProvider(s: Settings, p: Provider, history = false): P
 }
 /** Schlaf, HRV, Ruhepuls und Schritte aus Garmin. Fehlende Werte bleiben leer. */
 export async function syncHealth(s: Settings, full = false, weeks = full ? 4 : 1): Promise<number> {
+  if (!may('health')) return 0
   const to = dayKey(); let n = 0
   for (let i = weeks - 1; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b, more: !!s.ext.adapt && !!s.adapt?.garmin }); if (r.values.length) await db.body.bulkPut(r.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' }))); n += r.values.length }
   return n
@@ -269,7 +272,7 @@ export async function syncHealth(s: Settings, full = false, weeks = full ? 4 : 1
 /** Garmin über das Partnerprogramm: Garmin hat die Daten schon an das Backend geschickt, hier werden sie nur abgeholt */
 export async function syncPartner(s: Settings): Promise<number> {
   let n = 0; for (let page = 0; page < 60; page++) { const r = await call<{ activities: Incoming[]; more: boolean }>(s, 'garmin-partner', { action: 'sync', page }); n += (await ingest(r.activities, 'garmin')).added.length; if (!r.more) break }
-  const h = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin-partner', { action: 'health', more: !!s.ext.adapt && !!s.adapt?.garmin }); if (h.values.length) await db.body.bulkPut(h.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' })))
+  const h = !may('health') ? { values: [] } : await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin-partner', { action: 'health', more: !!s.ext.adapt && !!s.adapt?.garmin }); if (h.values.length) await db.body.bulkPut(h.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' })))
   await db.meta.bulkPut([{ id: 'last:garmin', value: Date.now() }, { id: 'on:garmin-partner', value: true }]); return n
 }
 export async function loadTrack(s: Settings, a: Activity): Promise<boolean> {

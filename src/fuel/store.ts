@@ -5,6 +5,7 @@ import { db, FUEL_TABLES, patchSettings, remove, type SyncTable } from '../lib/d
 import { addDays, dayKey, uid } from '../lib/format'
 import { useData, type Data } from '../lib/data'
 import { flag } from '../lib/remote'
+import { may } from '../lib/consent'
 import { download, toCsv } from '../lib/backup'
 import { expectedDuration } from '../lib/stats'
 import { fuelOf, goalOn, grams, KEYS, NONE, sum, total, trainsOn } from './core'
@@ -12,7 +13,7 @@ import { fromOwn, INGS, LIB, LIBMAP, type Recipe } from './recipes'
 import type { Train } from './planner'
 
 export const fuelOn = (s: Settings) => !!s.ext.fuel && flag('fuel')
-export const part = (s: Settings, k: keyof FuelCfg['parts']) => fuelOn(s) && !!s.fuel?.at && fuelOf(s.fuel).parts[k]
+export const part = (s: Settings, k: keyof FuelCfg['parts']) => fuelOn(s) && !!s.fuel?.at && fuelOf(s.fuel).parts[k] && (k !== 'after' || may('food'))
 export const setFuel = async (p: Partial<FuelCfg> | ((c: FuelCfg) => Partial<FuelCfg>)) => { const s = await db.settings.get('main'); const c = fuelOf(s?.fuel); return patchSettings({ fuel: { ...c, ...(typeof p === 'function' ? p(c) : p) } }) }
 export function useFuel() { const d = useData(); const cfg = useMemo(() => fuelOf(d.settings.fuel), [d.settings.fuel]); return { d, cfg } }
 

@@ -9,6 +9,7 @@ import { burned, addEntries, changeAmount, copies, drop, eatenSum, goalFor, note
 import { dayState, gr, hasGoal, kcal, mealsOn, sum, total, trainsOn, type Sum } from './core'
 import { AddFlow, Bar, BigNum, MACRO, macros, NutTable, Ring, unitsOf } from './ui'
 import { StillEat } from './Suggest'
+import { need } from '../ui/consent'
 
 const title = (day: string) => { const t = dayKey(); return day === t ? 'Heute' : day === addDays(t, -1) ? 'Gestern' : day === addDays(t, 1) ? 'Morgen' : dateLong(day) }
 export function DayView({ day }: { day: string }) {
@@ -37,7 +38,7 @@ export function DayView({ day }: { day: string }) {
       {ready && !hasGoal(goal) && !cfg.goals.length && <Rows className="mt-4"><Row label="Tagesziele festlegen" sub="Freiwillig, FUEL geht auch ohne" chevron onClick={() => go('/fuel/ziele')} /></Rows>}
       <div className="mt-7 grid gap-2.5">{mealsOn(cfg).concat(cfg.meals.filter(m => !m.on && log.some(e => e.meal === m.id))).map(m => { const l = log.filter(e => e.meal === m.id); const t = sum(l.filter(e => e.kind !== 'free').map(total)); return <div key={m.id} className="glass overflow-hidden"><div className="flex items-center pl-[18px] pr-1.5 min-h-[58px]"><button className="flex-1 min-w-0 text-left press py-3" onClick={() => (l.length ? setMeal(m.id) : setAdd(m.id))}><span className="h3">{m.name}</span>{!!l.length && t.count > 0 && <span className="sub ml-2.5">{kcal(t.n.kcal)} kcal{t.missing.has('kcal') ? ' und mehr' : ''}</span>}</button><button className="press w-12 h-12 grid place-items-center rounded-full" aria-label={`Zu ${m.name} hinzufügen`} onClick={() => setAdd(m.id)}><Plus size={21} strokeWidth={1.6} /></button></div>
         {!!l.length && <div className="rows border-t border-white/[.06]">{l.map(e => <Entry key={e.id} e={e} open={() => setOpen(e.id)} />)}</div>}</div> })}</div>
-      {day >= dayKey() && (cfg.parts.recipes || cfg.parts.plan) && <Btn kind="soft" className="w-full mt-3" onClick={() => setAsk(true)}>Was kann ich noch essen?</Btn>}
+      {day >= dayKey() && (cfg.parts.recipes || cfg.parts.plan) && <Btn kind="soft" className="w-full mt-3" onClick={() => void need('food').then(y => { if (y) setAsk(true) })}>Was kann ich noch essen?</Btn>}
       <Rows className="mt-3"><Row label="Auswertung" onClick={() => go('/fuel/statistik')} />{day <= dayKey() && st !== 'none' && <Row label={st === 'full' ? 'Tag ist vollständig' : 'Tag als vollständig markieren'} sub={st === 'full' ? 'Zählt in der Auswertung' : 'Unvollständige Tage zählen nicht in den Durchschnitt'} value={st === 'full' ? <Check size={18} strokeWidth={1.8} /> : undefined} chevron={false} onClick={() => void patchDay(day, { state: st === 'full' ? 'open' : 'done' })} />}<CopyDay day={day} log={log} /></Rows>
     </div></div>
     {add && <AddFlow cfg={cfg} day={day} meal={add} onClose={() => setAdd(null)} />}{cur && <EntrySheet key={cur.id} e={cur} cfg={cfg} onClose={() => setOpen(null)} />}{meal && <MealSheet cfg={cfg} day={day} meal={meal} log={log.filter(e => e.meal === meal)} onClose={() => setMeal(null)} />}{all && <AllSheet s={s} onClose={() => setAll(false)} />}{ask && <StillEat day={day} onClose={() => setAsk(false)} />}</>

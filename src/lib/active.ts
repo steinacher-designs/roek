@@ -4,6 +4,7 @@ import { MIRROR, db } from './db'
 import { fitLoad, smartTip, stepFor, usesBar, type Tip } from './smart'
 import { uid } from './format'
 import { deloading } from './deload'
+import { may } from './consent'
 import { buildWarmup, isWork, pctFrom, r2, recalcWarmup, resolveRef, restLeft, typeIndex } from './calc'
 import { arm, closeFlow, expand, flowLeft, flowOf } from './routine'
 import { exercisePoints, ghosts, ghostSet, maxesOf } from './stats'
@@ -218,7 +219,7 @@ export const active = {
 }
 export const useActive = () => useSyncExternalStore(active.subscribe, active.get)
 
-export const progressionFor = (ex: Exercise | undefined, sessions: Session[], c: Pick<Ctx, 'settings' | 'location'>, plan?: WSet[], now?: number): Tip | null => smartTip(ex, sessions, c, plan, now)
+export const progressionFor = (ex: Exercise | undefined, sessions: Session[], c: Pick<Ctx, 'settings' | 'location'>, plan?: WSet[], now?: number): Tip | null => !may('training') ? null : smartTip(ex, sessions, c, plan, now)
 
 /** Übung in der laufenden Einheit ersetzen. Erledigte Sätze der alten Übung bleiben als eigener Eintrag stehen. */
 export function replaceExercise(s: Session, sxId: string, n: SessionExercise) {

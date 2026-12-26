@@ -8,6 +8,7 @@ import { planState } from './stats'
 import { deloadWeek } from './deload'
 import { dayKey, uid } from './format'
 import { flag, remote } from './remote'
+import { may } from './consent'
 import { DEFAULT_ADAPT, index, learn, muscles, propose, readiness, type Change, type Learned, type Proposal } from './adapt'
 
 /* Übernommene Anpassungen eines Tages. Sie liegen neben Vorlage und Plan und lassen sich zurücknehmen. */
@@ -15,7 +16,7 @@ export interface AdaptLog { id: string; at: number; day: string; name: string; c
 const KEY = 'adapt:log'
 const read = async () => ((await db.meta.get(KEY))?.value ?? []) as AdaptLog[]
 const write = (l: AdaptLog[]) => db.meta.put({ id: KEY, value: l.slice(-200) })
-export const adaptOn = (s: Settings) => !!s.ext.adapt && !!s.adapt?.at && flag('adapt')
+export const adaptOn = (s: Settings) => !!s.ext.adapt && !!s.adapt?.at && flag('adapt') && may('training') && may('health')
 /** Strava zählt erst, wenn die Freigabe von Strava vorliegt und der Schalter in der Verwaltung an ist */
 export const stravaOk = () => remote.get().flags.adaptstrava === true
 export const setAdapt = (s: Settings, p: Partial<NonNullable<Settings['adapt']>>) => patchSettings({ adapt: { ...DEFAULT_ADAPT, ...s.adapt, ...p } })
@@ -66,4 +67,8 @@ export async function forgetAdapt(o: { garmin: boolean }) {
   await db.meta.delete(KEY); await db.sessions.filter(s => !!s.adapt).modify(s => { s.adapt = s.adapt?.ease ? { id: '', score: null, ease: true } : null }); cache = null
   const s = await db.settings.get('main'); if (s) await patchSettings({ adapt: null, ext: { ...s.ext, adapt: false } })
 }
+const HEALTH = ['c:sq', 'c:feel', 'c:mot', 'c:areas', 'c:pain', 'c:hurt', 'c:sleep', 'c:energy', 'c:sore', 'score', 'stress', 'bb', 'sleep', 'hrv', 'rhr', 'steps', 'kcal']
+export const hasHealth = async () => (await db.body.where('key').anyOf(HEALTH).count()) > 0
+/** Alle Gesundheits- und Regenerationswerte löschen, auch in der Sicherung */
+export async function forgetHealth() { await forgetAdapt({ garmin: true }); for (const b of await db.body.where('key').anyOf(HEALTH).toArray()) await remove('body', b.id) }
 export const painToday = (d: Pick<Data, 'body'>, day = dayKey()) => d.body.some(b => b.id === `c:pain:${day}` && b.value === 1)

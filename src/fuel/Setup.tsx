@@ -7,6 +7,7 @@ import { Btn, Card, Chips, Header, IconBtn, Label, NumRow, Page, Row, Rows, Sect
 import { back, confirmDelete, go, toast } from '../ui/store'
 import { DEFAULT_FUEL, FLOOR, fromMacros, kcal, MEALS, NOGOAL } from './core'
 import { keepFuel } from './foods'
+import { need } from '../ui/consent'
 import { ALLERGENS, allowed, CUISINES, EQUIP, INGS, LIB, LIBMAP, norm } from './recipes'
 import { exportFuel, setFuel, toggleHide, useFuel, wipeFuel } from './store'
 
@@ -15,7 +16,7 @@ export const PARTS: [FuelPart, string, string][] = [
   ['shop', 'Einkaufsliste', 'Aus dem Plan und von Hand'], ['prep', 'Meal Prep', 'Einmal kochen, mehrmals essen'], ['after', 'Nach dem Training', '„Was gibt’s zu essen?“ unter der Zusammenfassung'], ['duo', 'Gemeinsam kochen mit DUO', 'Gerichte und Einkaufsliste teilen'],
 ]
 const setPart = (k: FuelPart, on: boolean, first = false) => { void setFuel(c => ({ at: first ? c.at : c.at || Date.now(), parts: { ...c.parts, [k]: on, ...(k === 'train' && on ? { plan: true } : {}), ...(k === 'plan' && !on ? { train: false } : {}), ...(k === 'prep' && on ? { plan: true } : {}) } })); if (on) void keepFuel() }
-const Parts = ({ cfg, duo, first }: { cfg: FuelCfg; duo: boolean; first?: boolean }) => <Rows>{PARTS.map(([k, l, s]) => <ToggleRow key={k} label={l} sub={k === 'duo' && !duo ? 'Braucht eine Verbindung im DUO' : s} on={cfg.parts[k]} set={v => setPart(k, v, first)} />)}</Rows>
+const Parts = ({ cfg, duo, first }: { cfg: FuelCfg; duo: boolean; first?: boolean }) => <Rows>{PARTS.map(([k, l, s]) => <ToggleRow key={k} label={l} sub={k === 'duo' && !duo ? 'Braucht eine Verbindung im DUO' : s} on={cfg.parts[k]} set={v => void (async () => { if (v && ['after', 'plan', 'train', 'prep'].includes(k) && !(await need('food'))) return; setPart(k, v, first) })()} />)}</Rows>
 
 /** Erste Schritte: nichts ist vorausgewählt */
 export function Welcome() {

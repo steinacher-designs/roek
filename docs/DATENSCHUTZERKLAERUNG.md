@@ -1,0 +1,100 @@
+# Datenschutzerklärung RØK
+
+**Entwurf, Fassung 1.0, 26. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
+
+## Wer verantwortlich ist
+
+STEINACHER DESIGNS. 【Fehlt: vollständiger Name oder Firma, Anschrift, E-Mail-Adresse für Datenschutzanfragen】
+
+【Zu prüfen: Pflicht zu einem Impressum nach ECG und Mediengesetz und zu einer oder einem Datenschutzbeauftragten】
+
+## Das Wichtigste
+
+- RØK funktioniert ohne Konto. Trainings, Pläne, Körperwerte, Fotos und Ernährung liegen dann nur auf deinem Gerät.
+- Mit Konto liegt eine Kopie in deiner Sicherung auf einem Server in Frankfurt am Main.
+- Statistik, Fehlerberichte, persönliche Empfehlungen und Gesundheitsdaten gibt es nur mit deiner Einwilligung.
+- RØK enthält keine Werbung, keine Werbekennungen und keine fremden Analysedienste. Daten werden nicht verkauft.
+
+## Was ohne Einwilligung verarbeitet wird
+
+| Vorgang | Daten | Zweck und Rechtsgrundlage | Dauer |
+|---|---|---|---|
+| App laden | IP-Adresse und technische Angaben beim Aufruf von GitHub Pages | Auslieferung der App, Art. 6 Abs. 1 lit. f DSGVO 【zu prüfen】 | Nach den Regeln von GitHub |
+| Speicher auf dem Gerät | Alles, was du einträgst, Einstellungen und deine Entscheidungen zum Datenschutz | Betrieb der App, die du nutzen möchtest, § 165 Abs. 3 TKG 2021 【zu prüfen】 | Bis du es löschst oder der Browser es entfernt |
+| Konto | E-Mail-Adresse, verschlüsselt geprüftes Passwort, Zeitpunkt der Anmeldung, Sicherung deiner Einträge | Sicherung und Abgleich, Art. 6 Abs. 1 lit. b DSGVO | Bis du das Konto löschst |
+| Neuigkeiten abrufen | App-Version, IP-Adresse beim Aufruf | Nachrichten, neue Übungen und Freischaltungen, Art. 6 Abs. 1 lit. f DSGVO 【zu prüfen】. Abschaltbar im Profil. | Die App-Version wird nicht gespeichert |
+| Schutz vor Missbrauch | Prüfwert aus IP-Adresse und Tagesdatum, nicht die Adresse selbst | Begrenzung von Anfragen, Art. 6 Abs. 1 lit. f DSGVO | Etwa ein Tag |
+| Feedback | Dein Text, freiwillig Kontakt, Bild und technische Angaben, mit Konto auch das Konto | Bearbeitung deiner Nachricht, Art. 6 Abs. 1 lit. b oder f DSGVO 【zu prüfen】 | Höchstens zwei Jahre |
+
+## Was nur mit Einwilligung geschieht
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO, bei Gesundheitsdaten zusätzlich Art. 9 Abs. 2 lit. a DSGVO. Jede Kategorie wird einzeln entschieden. Ein Nein hat keine Folgen für das Trainingstagebuch.
+
+| Kategorie | Daten | Zweck | Ort und Dauer |
+|---|---|---|---|
+| Nutzungsstatistik und Produktverbesserung | Feste Ereignisse wie App geöffnet oder Training beendet, Sportart und Dauer, App-Version, Betriebssystem, Browser, Gerätetyp, zufällige Gerätekennung | Verbesserung der App | Server in Frankfurt, ohne Verbindung zum Konto, höchstens zwei Jahre. Widerruf löscht alles, was das Gerät gesendet hat. |
+| Fehlerberichte und Diagnosedaten | Technische Fehlermeldung ohne Eingaben, Stelle im Programm, App-Version | Fehler finden | Server in Frankfurt, ohne Bezug zu Konto oder Gerät, höchstens ein Jahr |
+| Persönliche Trainingsempfehlungen | Trainings, Sätze, Gewichte, Wiederholungen | Vorschläge zu Gewicht, leichter Woche und ADAPT | Berechnung nur auf dem Gerät |
+| Gesundheits- und Regenerationsdaten | Schlaf, HRV, Ruhepuls, Stress, Body Battery, Schritte, aktive Energie, Angaben im Check-in | Anzeige der Erholung und ADAPT | Gerät, mit Konto auch die Sicherung in Frankfurt, bis zur Löschung |
+| Persönliche Ernährungsempfehlungen | Einträge, Ziele, Vorlieben, Unverträglichkeiten und Zutaten in FUEL | Rezeptvorschläge und Essensplanung | Berechnung nur auf dem Gerät |
+| Zusätzliche Angaben zu deinem Konto | Letzter Besuch, App-Version, eingeschaltete Erweiterungen außer ADAPT und FUEL | Auswertung und Hilfe bei Problemen | Server in Frankfurt, nur der letzte Stand, bis zum Widerruf |
+
+Persönliche Empfehlungen sind Vorschläge. Es gibt keine automatisierte Entscheidung mit rechtlicher Wirkung.
+
+【Zu prüfen: Körpergewicht, Puls aus Aktivitäten, Schmerzangaben, Unverträglichkeiten und Ernährungstagebuch können auch außerhalb der Empfehlungen Gesundheitsdaten sein. Zu klären ist, ob dafür eine eigene ausdrückliche Einwilligung nötig ist.】
+
+## Einwilligung geben, ändern, widerrufen
+
+Unter Profil, Datenschutz & Datenverwaltung lässt sich jede Einwilligung jederzeit ändern. Der Widerruf gilt ab sofort. Was davor geschehen ist, bleibt rechtmäßig. Vor einer Zustimmung wird nichts auf Vorrat erfasst.
+
+Zu jeder Entscheidung speichert RØK eine Kennung, die Fassung dieser Erklärung, den Zeitpunkt und die gewählten Kategorien. Ohne Konto bleibt das auf dem Gerät. Mit Konto wird es zum Nachweis auch beim Konto gespeichert und mit ihm gelöscht 【zu prüfen: Nachweis nach Löschung des Kontos】.
+
+Ändert sich der Zweck einer Kategorie wesentlich, fragt RØK nur für diese erneut.
+
+## Dienste, die beteiligt sind
+
+| Dienst | Wann | Was er erhält |
+|---|---|---|
+| GitHub Pages (GitHub, Inc., USA) | Beim Laden der App und von Updates | IP-Adresse und technische Angaben. GitHub speichert IP-Adressen aus Sicherheitsgründen. |
+| Supabase (Supabase, Inc., USA) | Mit Konto, bei Neuigkeiten, Feedback und erlaubter Statistik | Betreibt Datenbank und Anmeldung in Frankfurt am Main. Protokolle und Betriebsdaten können außerhalb der EU verarbeitet werden. |
+| Garmin | Nur wenn du es verbindest | RØK liest Aktivitäten und, mit Einwilligung, Gesundheitswerte. Der Zugangsschlüssel liegt verschlüsselt auf dem Server. |
+| Strava | Nur wenn du es verbindest | RØK liest Aktivitäten. Kopien liegen höchstens sieben Tage auf dem Gerät. Krafttrainings gehen nur an Strava, wenn du es einschaltest. |
+| Apple Health | Nur wenn du eine Datei auswählst | Nichts. Die Datei wird auf dem Gerät gelesen. |
+| Open Food Facts (Frankreich) | Bei Produktsuche und Barcode in FUEL | Suchbegriff oder Barcode und technisch deine IP-Adresse |
+| Hugging Face (USA) | Beim ersten Gebrauch der Handschrifterkennung im Scanner | IP-Adresse beim Laden des Modells. Deine Bilder bleiben auf dem Gerät. |
+| Mitteilungsdienst deines Browsers (Apple, Google oder Mozilla) | Nur wenn du Mitteilungen einschaltest | Verschlüsselte Mitteilung und eine technische Adresse deines Geräts |
+
+【Fehlt: Bestätigung, dass Verträge zur Auftragsverarbeitung nach Art. 28 DSGVO abgeschlossen sind, vor allem mit Supabase】
+
+【Zu prüfen: Grundlage für Übermittlungen in die USA, etwa Standardvertragsklauseln oder EU-US Data Privacy Framework, je Anbieter】
+
+【Zu prüfen: Garmin und Strava erlauben die Nutzung nur nach ihren Entwicklerbedingungen】
+
+## Gemeinsame Funktionen
+
+DUO, BATTLE, FOR YOU und gemeinsames Kochen sind aus, bis du sie einschaltest und dich mit einer Person verbindest. Diese Person sieht deinen Namen, dein Profilbild und das, was du freigibst. Beim Trennen endet der Zugriff.
+
+## Wer bei RØK etwas sieht
+
+Die Verwaltung zeigt E-Mail-Adresse, Namen, Zeitpunkt der Anmeldung und dein Feedback, dazu Summen aus der Statistik. Trainings, Fotos, Nachrichten, Gesundheits- und Ernährungsdaten zeigt sie nicht. Anteile bei Einwilligungen erscheinen erst ab fünf Konten. Zugriffe und Änderungen in der Verwaltung werden bis zu zwei Jahre protokolliert.
+
+Technisch hat der Betreiber als Inhaber der Datenbank Zugriff auf die gespeicherten Sicherungen. Sie sind nicht Ende zu Ende verschlüsselt.
+
+## Deine Rechte
+
+- Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch nach Art. 15 bis 21 DSGVO
+- Widerruf jeder Einwilligung, jederzeit und mit Wirkung für die Zukunft
+- Export und Löschung direkt in der App unter Profil, Datenschutz & Datenverwaltung
+- Beschwerde bei der Österreichischen Datenschutzbehörde, Barichgasse 40–42, 1030 Wien, dsb@dsb.gv.at, <https://www.dsb.gv.at>
+
+【Fehlt: E-Mail-Adresse für Anfragen, die in der App nicht möglich sind】
+
+## Alter
+
+In Österreich können Personen ab 14 Jahren selbst in Online-Dienste einwilligen (§ 4 Abs. 4 DSG). In anderen Ländern der EU gelten Grenzen bis 16 Jahre. RØK fragt das Alter derzeit nicht ab 【zu prüfen】.
+
+## Noch zu klären
+
+- 【Datenschutz-Folgenabschätzung nach Art. 35 DSGVO wegen der Gesundheitsdaten】
+- 【Verzeichnis der Verarbeitungstätigkeiten nach Art. 30 DSGVO】
+- 【Prüfung aller Rechtsgrundlagen und Fristen durch eine fachkundige Person】

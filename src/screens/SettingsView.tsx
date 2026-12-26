@@ -6,7 +6,7 @@ import { Check, Download, FileSpreadsheet, GripVertical, History, ImagePlus, Plu
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Appearance, Break, Location, Settings } from '../lib/types'
 import { useData, checkAwards } from '../lib/data'
-import { db, mediaUrl, patchSettings, persistStorage, remove, wipe } from '../lib/db'
+import { db, mediaUrl, patchSettings, persistStorage, remove } from '../lib/db'
 import { DEFAULT_SETTINGS } from '../data/templates'
 import { EQUIPMENT } from '../data/exercises'
 import { SET_TYPES } from '../lib/calc'
@@ -14,7 +14,7 @@ import { addDays, ago, dateFull, dayKey, dateLong, kg, num, plural, uid } from '
 import { Btn, Card, Chips, Empty, Header, IconBtn, Label, Num, NumRow, Page, PickRow, Row, Rows, Section, Sheet, Text, ToggleRow } from '../ui/kit'
 import { asset, ask, back, confirmDelete, go, toast, useStore } from '../ui/store'
 import { SNAPSHOT } from '../lib/cloud'
-import { activitiesCsv, bodyCsv, download, importSetsCsv, makeBackup, readBackup, restoreBackup, setsCsv } from '../lib/backup'
+import { activitiesCsv, bodyCsv, download, importSetsCsv, readBackup, restoreBackup, setsCsv } from '../lib/backup'
 import { askNotify, beep, notify, unlockAudio } from '../lib/effects'
 import { bgLayers } from '../ui/parts'
 import { useSort } from '../ui/sort'
@@ -24,16 +24,17 @@ import { active, useActive } from '../lib/active'
 import { apply, check, up as updates, type UpState } from '../lib/update'
 import { Wordmark } from '../ui/brand'
 import { loadImage } from '../lib/scan/image'
-import { PrivacyPage } from './Privacy'
+import { eraseDevice, exportAll } from '../lib/own'
+import { PolicyPage, PrivacyPage } from './Privacy'
 
 export const BGS: [string, string, string][] = [['forest', 'Forest', 'Nebliger Kiefernwald'], ['obsidian', 'Obsidian', 'Dunkler Stein'], ['alpine', 'Alpine', 'Dolomiten, schwarzweiß'], ['concrete', 'Concrete', 'Roher Sichtbeton'], ['iron', 'Iron', 'Lackiertes Stahlblech'], ['black', 'Pure Black', 'Ohne Bild, für OLED'], ['custom', 'Eigenes Bild', 'Aus deiner Galerie']]
 /** Jede Vorlage ist für sich abgestimmt, weil die Fotos unterschiedlich hell sind */
 const TUNE: Record<string, Partial<Appearance>> = { forest: { brightness: 38, blur: 4, sat: 95, glass: 55 }, obsidian: { brightness: 92, blur: 2, sat: 70, glass: 50 }, alpine: { brightness: 32, blur: 3, sat: 0, glass: 55 }, concrete: { brightness: 32, blur: 2, sat: 70, glass: 52 }, iron: { brightness: 78, blur: 1, sat: 60, glass: 50 }, black: { glass: 62 }, custom: { brightness: 36, blur: 7, sat: 60, glass: 55 } }
 const ACC = ['#98A18A', '#C7BAA0', '#8FA3A9', '#B98A76', '#AAA99E', '#A7AD7C']
-const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'App-Updates', datenschutz: 'Datenschutz' }
+const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'App-Updates', datenschutz: 'Datenschutz & Datenverwaltung', erklaerung: 'Datenschutzerklärung' }
 
 export default function SettingsView({ page }: { page: string }) {
-  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates, datenschutz: PrivacyPage } as Record<string, () => React.ReactNode>)[page]
+  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates, datenschutz: PrivacyPage, erklaerung: PolicyPage } as Record<string, () => React.ReactNode>)[page]
   return <Page><Header title={TITLES[page] ?? 'Einstellungen'} onBack={() => back('/profil')} />{P ? <P /> : <Empty title="Diese Seite gibt es nicht" />}</Page>
 }
 const up = (p: Partial<Settings>) => void patchSettings(p)
@@ -102,13 +103,11 @@ function DataPage() {
   useEffect(() => { void (async () => { const e = await navigator.storage?.estimate?.(); setInfo({ used: e?.usage ?? 0, safe: (await navigator.storage?.persisted?.()) ?? false }) })() }, [])
   const restore = async (file?: File) => { if (!file) return; try { const b = readBackup(await file.text()); const n = b.tables.sessions?.length ?? 0; const r = await ask({ title: 'Sicherung einspielen?', text: `Vom ${dateLong(Date.parse(b.createdAt))}, mit ${plural(n, 'Krafttraining', 'Krafttrainings')} und ${plural(b.tables.activities?.length ?? 0, 'Ausdauereinheit', 'Ausdauereinheiten')}.`, actions: [{ label: 'Mit vorhandenen Daten zusammenführen', value: 'merge', kind: 'main' }, { label: 'Alles durch die Sicherung ersetzen', value: 'replace', kind: 'rust' }, { label: 'Abbrechen', value: 'x', kind: 'soft' }] }); if (r !== 'merge' && r !== 'replace') return; await restoreBackup(b, r); await active.load(); await checkAwards(); toast('Sicherung eingespielt') } catch (e) { toast((e as Error).message) } }
   const csv = async (file?: File) => { if (!file) return; try { const r = await importSetsCsv(await file.text()); await checkAwards(); toast(`${plural(r.added, 'Training', 'Trainings')} importiert${r.skipped ? `, ${r.skipped} schon vorhanden` : ''}${r.unknown.length ? `. Unbekannt: ${r.unknown.slice(0, 3).join(', ')}` : ''}`) } catch (e) { toast((e as Error).message) } }
-  const del = async () => { if ((await ask({ title: 'Alle Daten auf diesem Gerät löschen?', text: `${plural(d.sessions.length + d.activities.length, 'Einheit', 'Einheiten')}, Vorlagen, Pläne und Einstellungen werden unwiderruflich entfernt. Gesicherte Daten in deinem Konto bleiben bestehen.`, actions: [{ label: 'Zuerst sichern', value: 'b', kind: 'main' }, { label: 'Endgültig löschen', value: 'y', kind: 'rust' }, { label: 'Abbrechen', value: 'x', kind: 'soft' }] }).then(async r => { if (r === 'b') await save(); return r })) !== 'y') return; if (active.get()) await active.discard(); await wipe(); go('/', true); location.reload() }
-  const save = async () => { download(`RØK Sicherung ${stamp}.json`, JSON.stringify(await makeBackup()), 'application/json'); await db.meta.put({ id: 'lastBackup', value: Date.now() }) }
   const last = useLiveQuery(() => db.meta.get('lastBackup'), [])?.value as number | undefined
   const before = useLiveQuery(() => db.meta.get(SNAPSHOT), [])?.value as { at: number; text: string } | undefined
   return <><input ref={f} type="file" accept=".json,application/json" hidden data-testid="restore" onChange={e => { void restore(e.target.files?.[0]); e.target.value = '' }} /><input ref={c} type="file" accept=".csv,text/csv" hidden data-testid="csv" onChange={e => { void csv(e.target.files?.[0]); e.target.value = '' }} />
-    <Rows><Row icon={<Download size={18} strokeWidth={1.6} />} label="Vollständig sichern" sub={last ? `Zuletzt am ${dateFull(last)}` : 'Alle Daten als Datei speichern'} chevron={false} onClick={save} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Sicherung einspielen" chevron={false} onClick={() => f.current?.click()} />{before && <Row icon={<History size={18} strokeWidth={1.6} />} label="Stand vor der ersten Anmeldung" sub={`Automatisch gesichert am ${dateFull(before.at)}`} chevron={false} onClick={() => void restore(new File([before.text], 'vorher.json'))} />}</Rows>
+    <Rows><Row icon={<Download size={18} strokeWidth={1.6} />} label="Vollständig sichern" sub={last ? `Zuletzt am ${dateFull(last)}` : 'Alle Daten als Datei speichern'} chevron={false} onClick={() => void exportAll()} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Sicherung einspielen" chevron={false} onClick={() => f.current?.click()} />{before && <Row icon={<History size={18} strokeWidth={1.6} />} label="Stand vor der ersten Anmeldung" sub={`Automatisch gesichert am ${dateFull(before.at)}`} chevron={false} onClick={() => void restore(new File([before.text], 'vorher.json'))} />}</Rows>
     <Section title="Tabellen"><Rows><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Kraftsätze als CSV" chevron={false} onClick={() => download(`RØK Sätze ${stamp}.csv`, setsCsv(d.sessions), 'text/csv')} /><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Ausdauer als CSV" chevron={false} onClick={async () => download(`RØK Ausdauer ${stamp}.csv`, await activitiesCsv(), 'text/csv')} /><Row icon={<FileSpreadsheet size={18} strokeWidth={1.6} />} label="Körperwerte als CSV" chevron={false} onClick={async () => download(`RØK Körperwerte ${stamp}.csv`, await bodyCsv(), 'text/csv')} /><Row icon={<Upload size={18} strokeWidth={1.6} />} label="Kraftsätze aus CSV importieren" sub="Spalten Datum, Übung, Gewicht, Wiederholungen" chevron={false} onClick={() => c.current?.click()} /></Rows></Section>
     <Section title="Speicher"><Rows><Row label="Belegt" value={info ? `${num(info.used / 1e6, 1)} MB` : '–'} /><Row label="Vor automatischem Löschen geschützt" sub={info?.safe ? undefined : 'Bei Platzmangel darf der Browser Daten entfernen. Auf dem Home-Bildschirm ist RØK besser geschützt.'} value={info?.safe ? 'Ja' : 'Nein'} chevron={false} onClick={info?.safe ? undefined : async () => { const ok = await persistStorage(); setInfo({ used: info?.used ?? 0, safe: ok }); toast(ok ? 'Speicher ist geschützt' : 'Der Browser hat den Schutz noch nicht gewährt') }} /></Rows></Section>
-    <Rows className="mt-6"><Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Alle Daten löschen" onClick={del} /></Rows></>
+    <Rows className="mt-6"><Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Alle Daten löschen" onClick={() => void eraseDevice()} /></Rows></>
 }

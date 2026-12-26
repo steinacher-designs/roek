@@ -2,7 +2,7 @@ import { lazy, memo, Suspense, useEffect, useState } from 'react'
 import { ChartNoAxesColumn, CalendarDays, Dumbbell, House, UserRound, Play, Pause } from 'lucide-react'
 import { DataProvider, useData, checkAwards } from './lib/data'
 import { active, useActive } from './lib/active'
-import { db, mediaUrl, seed, START } from './lib/db'
+import { AUTH, db, mediaUrl, seed, START } from './lib/db'
 import { elapsed, restLeft } from './lib/calc'
 import { hms } from './lib/format'
 import { asset, go, route, useHour, useNow, usePadId, useStore } from './ui/store'
@@ -13,15 +13,17 @@ import { UpdateHint } from './ui/update'
 import { bgLayers, TINT } from './ui/parts'
 import { RestDock } from './ui/rest'
 import { useEffects } from './lib/effects'
-import { autoSync } from './lib/cloud'
+import { autoSync, getAuth } from './lib/cloud'
 import { loadSocial, socialOn, tick } from './lib/social'
 import { flag, loadRemote, pull, remote } from './lib/remote'
 import { loadMoves } from './lib/content'
 import { startUsage } from './lib/usage'
+import { loadConsent, log, missing, syncConsent } from './lib/consent'
 import Home from './screens/Home'
 import Training from './screens/Training'
 import SessionScreen from './screens/Session'
 import Onboarding from './screens/Onboarding'
+import Consent from './screens/Consent'
 import { AwardReveal } from './ui/plaque'
 
 const LATER = {
@@ -112,6 +114,10 @@ function Shell() {
   const soc = socialOn(d.settings)
   useEffect(() => { startUsage(d.settings); void pull(d.settings); const f = () => { if (!document.hidden) void pull(d.settings) }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!soc) return; void loadSocial(); const f = () => { if (!document.hidden) void tick(d.settings, true) }; const t = setTimeout(f, 3200); const i = setInterval(() => { if (!document.hidden && !active.get()) void tick(d.settings) }, 90000); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); clearInterval(i); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [soc, d.settings.name]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Offene Fragen zum Datenschutz einmal beim Start. Ein laufendes Training wird dafür nicht unterbrochen.
+  useStore(log); const [due, setDue] = useState<'wait' | 'ask' | 'no'>(() => (d.settings.onboarded && missing().length && !active.get() ? 'wait' : 'no'))
+  useEffect(() => { if (due !== 'wait') return; let on = true; const show = () => { if (on) { on = false; setDue(missing().length ? 'ask' : 'no') } }; let acc = false; try { acc = !!localStorage.getItem(AUTH) } catch { /* gesperrt */ } if (!acc || !navigator.onLine) return show(); const t = setTimeout(show, 2500); void getAuth(d.settings).then(() => syncConsent()).catch(() => {}).then(show); return () => { on = false; clearTimeout(t) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  if (d.settings.onboarded && due !== 'no') return <><Backdrop />{due === 'ask' && <Consent onDone={() => { setDue('no'); scrollTo(0, 0) }} />}<AskHost /><ToastHost /></>
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
   return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><AskHost /><ToastHost /></>
 }
@@ -120,7 +126,7 @@ export default function App() {
   useEffect(() => {
     void (async () => {
       try {
-        await db.open(); await seed(); if (import.meta.env.VITE_DEMO === '1') { await (await import('./lib/demo')).seedDemo(); if (/[?&]duo\b/.test(location.search)) await (await import('./lib/demo')).openDuo() } await loadRemote(); await loadMoves(); await active.load()
+        await db.open(); await seed(); if (import.meta.env.VITE_DEMO === '1') { await (await import('./lib/demo')).seedDemo(); if (/[?&]duo\b/.test(location.search)) await (await import('./lib/demo')).openDuo() } await loadRemote(); await loadConsent(); await loadMoves(); await active.load()
         // Smart Resume: läuft ein Training, geht es direkt zur zuletzt bearbeiteten Übung
         if (active.get() && route.get() === '/') go('/session', true)
         setState('ok'); preload(); void checkAwards()

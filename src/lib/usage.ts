@@ -44,8 +44,8 @@ export function flush(keepalive = false): Promise<void> {
 /** Zustimmung ändern. Beim Ausschalten verschwinden Warteschlange, Kennung und alles bisher Gesendete. */
 export async function consent(p: { stats?: boolean; reports?: boolean }) {
   const was = privacy.get(); await setPrivacy({ ...p, asked: Date.now() })
-  if (p.stats === false && was.stats) await lock(async () => { const b = await open(); const dev = b.dev; box = { dev: crypto.randomUUID(), q: [], e: b.e }; await save(); if (cfg) { try { await ask(cfg, '/rest/v1/rpc/app_forget', { p_dev: dev }, { anon: true }) } catch { await db.meta.put({ id: 'forget', value: [...(((await db.meta.get('forget'))?.value as string[]) ?? []), dev] }) } } })
-  if (p.reports === false) await lock(async () => { (await open()).e = []; await save() })
+  if (p.stats === false && (was.stats || (await db.meta.get(KEY)))) await lock(async () => { const b = await open(); const dev = b.dev; box = { dev: crypto.randomUUID(), q: [], e: b.e }; if (p.reports === false) { await db.meta.delete(KEY); box = null } else await save(); if (cfg) { try { await ask(cfg, '/rest/v1/rpc/app_forget', { p_dev: dev }, { anon: true }) } catch { await db.meta.put({ id: 'forget', value: [...(((await db.meta.get('forget'))?.value as string[]) ?? []), dev] }) } } })
+  if (p.reports === false) await lock(async () => { if (box) box.e = []; if (await db.meta.get(KEY)) { (await open()).e = []; await save() } })
   if (p.stats && !was.stats) track('app_open')
 }
 const stock = (id?: string | null) => (id ? (/^(tpl|rt|c)-/.test(id) ? id : 'own') : null)

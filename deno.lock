@@ -44,7 +44,8 @@
         "npm:vite-plugin-pwa@2",
         "npm:vite@^8.4.6",
         "npm:vitest@^5.1.2",
-        "npm:wasm-feature-detect@^1.10.1"
+        "npm:wasm-feature-detect@^1.10.1",
+        "npm:zxing-wasm@^3.1.9"
       ]
     }
   }

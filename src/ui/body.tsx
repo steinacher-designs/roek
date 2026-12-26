@@ -6,6 +6,8 @@ import { ago, dayKey } from '../lib/format'
 import { HEALTH_LABEL } from '../lib/health'
 import { Card, Chips, NumRow, Row, Section, Sheet } from './kit'
 import { toast } from './store'
+import { may } from '../lib/consent'
+import { need } from './consent'
 
 const FILL: Record<RecState, string> = { fresh: 'rgba(152,161,138,.5)', almost: '#c0ab83', tired: '#b0705a' }
 /* Rechte Körperhälfte, gespiegelt. Bewusst reduziert, keine anatomische Tafel. */
@@ -31,9 +33,9 @@ export function BodyMap({ rec, sel, set }: { rec: Rec[]; sel: string | null; set
     <div className="flex flex-wrap gap-x-5 gap-y-1">{(Object.keys(FILL) as RecState[]).map(s => <span key={s} className="sub flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: FILL[s] }} />{REC_LABEL[s]}</span>)}</div></>
 }
 export function Recovery() {
-  const d = useData(); const [sel, setSel] = useState<string | null>(null); const [sh, setSh] = useState(false); const l = useMemo(() => recovery(d.sessions, d.activities, d.body, { maxHr: d.settings.maxHr }), [d.sessions, d.activities, d.body, d.settings.maxHr]); const today = dayKey(); const own = d.body.some(b => b.date === today && b.key.startsWith('c:'))
-  const vals = ['sleep', 'hrv', 'rhr'].map(k => ({ k, b: d.body.filter(b => b.key === k).pop() })).filter(x => x.b && x.b.date >= dayKey(Date.now() - 2 * 864e5))
-  return <Section title="Regeneration" action={<button className="link" onClick={() => setSh(true)}>{own ? 'Angaben ändern' : 'Wie geht’s dir?'}</button>}><Card className="px-[18px] pt-5 pb-4"><BodyMap rec={l} sel={sel} set={setSel} /></Card>
+  const d = useData(); const ok = may('health'); const [sel, setSel] = useState<string | null>(null); const [sh, setSh] = useState(false); const l = useMemo(() => recovery(d.sessions, d.activities, ok ? d.body : [], { maxHr: d.settings.maxHr }), [d.sessions, d.activities, d.body, d.settings.maxHr, ok]); const today = dayKey(); const own = d.body.some(b => b.date === today && b.key.startsWith('c:'))
+  const vals = ['sleep', 'hrv', 'rhr'].map(k => ({ k, b: d.body.filter(b => b.key === k).pop() })).filter(x => ok && x.b && x.b.date >= dayKey(Date.now() - 2 * 864e5))
+  return <Section title="Regeneration" action={<button className="link" onClick={() => void need('health').then(y => { if (y) setSh(true) })}>{own ? 'Angaben ändern' : 'Wie geht’s dir?'}</button>}><Card className="px-[18px] pt-5 pb-4"><BodyMap rec={l} sel={sel} set={setSel} /></Card>
     {!!vals.length && <p className="sub mt-2.5 px-1">{vals.map(({ k, b }) => `${HEALTH_LABEL[k][0]} ${HEALTH_LABEL[k][1](b!.value)}`).join(', ')}</p>}<p className="sub mt-1.5 px-1">Grobe Schätzung aus Sätzen, Ausdauer und Erholungszeit. Kein medizinischer Wert.</p>{sh && <CheckIn onClose={() => setSh(false)} />}</Section>
 }
 /** Freiwillig, wird nie von selbst abgefragt */

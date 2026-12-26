@@ -41,11 +41,15 @@ Neue Konten haben keine Rolle. Rollen vergibt nur der Eigentümer.
 
 ## Statistik
 
-Gezählt wird nur auf Geräten, auf denen die Statistik unter **Profil → Datenschutz** eingeschaltet ist. Übertragen werden feste Ereignisnamen, Zeitpunkt, Sportart, Dauer in Minuten, mitgelieferte Vorlage, App-Version, Betriebssystem, Browser und Gerätetyp, dazu eine zufällige Kennung ohne Bezug zum Konto. Beim Ausschalten werden alle Daten dieser Kennung gelöscht. Werte vor der ersten Zustimmung gibt es nicht.
+Gezählt wird nur auf Geräten, auf denen die Statistik unter **Profil → Datenschutz & Datenverwaltung** eingeschaltet ist. Übertragen werden feste Ereignisnamen, Zeitpunkt, Sportart, Dauer in Minuten, mitgelieferte Vorlage, App-Version, Betriebssystem, Browser und Gerätetyp, dazu eine zufällige Kennung ohne Bezug zum Konto. Beim Ausschalten werden alle Daten dieser Kennung gelöscht. Werte vor der ersten Zustimmung gibt es nicht.
 
-Registrierungen und Feedback sind vollständig. Letzte Aktivität und Version eines Kontos stammen vom letzten Öffnen mit Anmeldung.
+Registrierungen und Feedback sind vollständig. Letzte Aktivität, Version und Erweiterungen eines Kontos gibt es nur, wenn „Zusätzliche Angaben zu deinem Konto“ erlaubt ist. Ein Widerruf löscht sie.
 
 Fristen: Statistik 395 Tage, Fehlerberichte 90 Tage, Protokoll und Feedback 730 Tage. Die ersten drei sind unter **Einstellungen** änderbar.
+
+## Datenschutz
+
+Der Bereich **Datenschutz** zeigt Entscheidungen, Widerrufe, offene Konten, Fassungen und die Zustimmung je Kategorie als Summen, ab der Rolle Support. Anteile erscheinen erst ab fünf Konten. Wer welche Entscheidung getroffen hat, gibt der Server nicht heraus. Entscheidungen ohne Konto bleiben auf dem Gerät und fehlen in den Zahlen.
 
 ## Inhalte und Funktionen
 

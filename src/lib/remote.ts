@@ -2,6 +2,7 @@ import { store } from './signal'
 import { cloudConfig } from './cloud'
 import { AUTH, db } from './db'
 import type { Settings } from './types'
+import { may } from './consent'
 
 /* Verbindung zum eigenen Server beim Öffnen: Freischaltungen, Nachrichten, Wartung, Inhalte.
    Alles wird zwischengespeichert. Ohne Internet oder ohne Server gilt der letzte Stand, beim ersten Mal ist alles freigeschaltet. */
@@ -41,7 +42,7 @@ export async function pull(s: Settings, force = false) {
   if (!cloudConfig(s) || !navigator.onLine || !privacy.get().online || (!force && Date.now() - at < 10 * 60e3)) return
   at = Date.now()
   try {
-    const p = privacy.get(); const r = await ask<Remote>(s, '/rest/v1/rpc/app_start', { p: { v: __APP_VERSION__, key: await feedbackKey(), ext: p.stats ? Object.entries(s.ext).filter(e => e[1] && e[0] !== 'adapt' && e[0] !== 'fuel').map(e => e[0]) : null } })
+    const r = await ask<Remote>(s, '/rest/v1/rpc/app_start', { p: { v: __APP_VERSION__, key: await feedbackKey(), ext: may('extra') ? Object.entries(s.ext).filter(e => e[1] && e[0] !== 'adapt' && e[0] !== 'fuel').map(e => e[0]) : null } })
     if (!r?.flags) return; remote.set(r); await db.meta.put({ id: 'remote', value: r })
     if (r.content !== ((await get<number>('content:rev')) ?? 0) || r.beta !== ((await get<boolean>('content:beta')) ?? false)) { const c = await ask<{ rev: number; items: never[] }>(s, '/rest/v1/rpc/app_content', {}); await (await import('./content')).apply(c.items); await db.meta.bulkPut([{ id: 'content:rev', value: c.rev }, { id: 'content:beta', value: r.beta }]) }
   } catch { at = 0 /* nächster Versuch beim nächsten Öffnen */ }

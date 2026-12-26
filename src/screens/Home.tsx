@@ -12,12 +12,11 @@ import { benchValue, fmtBench, lowerIsBetter, milestones } from '../lib/awards'
 import { materialize, moveEntry } from '../lib/plan'
 import { db, patchSettings } from '../lib/db'
 import { extOn, pending, social, socialOn } from '../lib/social'
-import { flag, privacy, remote } from '../lib/remote'
+import { flag, remote } from '../lib/remote'
+import { may } from '../lib/consent'
 import { HomeNotices } from './Feedback'
 import { AdaptCard } from '../ui/adapt'
-import { ConsentCard } from './Privacy'
 import { adaptOn } from '../lib/adaptday'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { deloading, deloadWeek, stalled } from '../lib/deload'
 import { freshRecap } from '../lib/recap'
 import { Btn, Card, Header, Page, Row, Rows, Sheet } from '../ui/kit'
@@ -31,7 +30,7 @@ export const DASH: [string, string][] = [['sessions', 'Einheiten'], ['time', 'Tr
 const FIG = ['sessions', 'time', 'km', 'volume', 'strength', 'endurance', 'streak', 'weight']
 
 export default function Home() {
-  const d = useData(); const s = useActive(); useHour(); const today = dayKey(); const mon = weekStart(today); const pv = useStore(privacy); useStore(remote); const since = useLiveQuery(() => db.meta.get('seeded'))?.value as number ?? Date.now(); const [menu, setMenu] = useState(false); const [tool, setTool] = useState<'pct' | 'plates' | null>(null)
+  const d = useData(); const s = useActive(); useHour(); const today = dayKey(); const mon = weekStart(today); useStore(remote); const [menu, setMenu] = useState(false); const [tool, setTool] = useState<'pct' | 'plates' | null>(null)
   useEffect(() => { void materialize(mon, addDays(mon, 6)) }, [mon])
   const sum = useMemo(() => summarize(d.sessions, d.activities, mon, addDays(mon, 6), d.settings.bwVolume), [d.sessions, d.activities, mon, d.settings.bwVolume]); const goal = d.goal(mon)
   const [pick, setPick] = useState<string | null>(null); const sel = pick && pick >= mon && pick <= addDays(mon, 6) ? pick : today; const pr = useMemo(() => records(d.sessions).pop(), [d.sessions]); const cw = isoWeek(today).week
@@ -55,7 +54,7 @@ export default function Home() {
 
     {fuel === 'top' && <div className="-mt-4 mb-4">{Fuel({ at: 'top' })}</div>}
     {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><LiveClock s={s} /><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <div key={sel} className={pick ? 'swap' : ''}><DayCard day={sel} today={today} /></div>}
-    {Fuel({ at: 'mid' })}<AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <><HomeNotices />{pv.asked == null && !s && (any || Date.now() - since > 864e5) && navigator.onLine && <ConsentCard />}</>}
+    {Fuel({ at: 'mid' })}<AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <HomeNotices />}
 
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
     {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />
@@ -85,7 +84,7 @@ function DeloadHint() {
   const d = useData(); const [open, setOpen] = useState(false); const names = useMemo(() => stalled(d.sessions, d.exercises, d.settings), [d.sessions, d.exercises, d.settings]); const on = deloading(d.settings)
   if (!on && adaptOn(d.settings)) return null // schlägt dann ADAPT vor
   if (on) return <Rows className="mt-3"><Row label="Leichte Woche" sub={`Bis ${dateShort(d.settings.deload!.to)}, weniger Gewicht und ein Satz weniger`} value={<button className="link" onClick={() => { const old = d.settings.deload; void patchSettings({ deload: null }); toast('Leichte Woche beendet', () => patchSettings({ deload: old })) }}>Beenden</button>} /></Rows>
-  if (!names.length) return null
+  if (!names.length || !may('training')) return null
   return <><Rows className="mt-3"><Row label="Zeit für eine leichte Woche?" sub={`${names.length} Übungen stehen seit einer Weile`} chevron onClick={() => setOpen(true)} /></Rows>{open && <Sheet title="Leichte Woche" onClose={() => setOpen(false)}><p className="leading-relaxed text-[var(--ink-2)]">Du trainierst seit mindestens vier Wochen durchgehend, und bei diesen Übungen ging es in den letzten drei Trainings nicht weiter: {names.slice(0, 5).join(', ')}{names.length > 5 ? ` und ${names.length - 5} weitere` : ''}. Eine Woche mit weniger Belastung kann helfen.</p><p className="leading-relaxed text-[var(--ink-2)] mt-3">Sieben Tage lang schlägt RØK etwa 15 Prozent weniger Gewicht vor und lässt bei Übungen ab drei Sätzen einen weg. Dein Plan bleibt gleich, und du kannst alles ändern. Bei Schmerzen frag bitte eine Ärztin oder einen Arzt.</p><div className="grid gap-2 mt-5"><Btn onClick={() => { setOpen(false); void patchSettings({ deload: deloadWeek(), deloadAsked: Date.now() }); toast('Leichte Woche beginnt heute') }}>Heute beginnen</Btn><Btn kind="soft" onClick={() => { setOpen(false); void patchSettings({ deloadAsked: Date.now() }) }}>Nicht jetzt</Btn></div></Sheet>}</>
 }
 /** Kurze Begrüßung aus dem Vornamen im Profil, morgens und abends leicht angepasst */
