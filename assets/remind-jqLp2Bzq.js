@@ -1,0 +1,1 @@
+import{At as e,Mt as t,Nt as n,jt as r}from"./App-C5VsLDU0.js";async function i(i,a){if(!await n(i)){if(!a)return;throw Error(`Dafür brauchst du ein RØK-Konto.`)}if(a){if(!r())throw Error(`Auf dem iPhone geht das nur in der installierten App.`);await e(i)}await t(i,`remind_set`,{p_time:a,p_tz:Intl.DateTimeFormat().resolvedOptions().timeZone})}export{i as remind};
