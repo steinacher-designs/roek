@@ -32,6 +32,9 @@ Empfohlene Einstellungen:
 
 Mitteilungen auf dem Sperrbildschirm sind freiwillig. Auf dem iPhone setzen sie voraus, dass RØK auf dem Home-Bildschirm liegt.
 
+### Verwaltung
+Der erste Zugang wird einmalig im SQL-Editor vergeben, siehe [VERWALTUNG.md](VERWALTUNG.md).
+
 ### Anderes Supabase-Projekt
 Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein anderes Projekt beide Werte ersetzen und in GitHub die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` anlegen. **Actions → Backend einrichten** richtet Datenbank, Umgebungswerte und Funktionen ein.
 

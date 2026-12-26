@@ -1,6 +1,8 @@
 import type { SupabaseClient, Session as Auth } from '@supabase/supabase-js'
 import type { Activity, Row, Session, Settings } from './types'
 import { forCloud } from './avatar'
+import { flag, paused } from './remote'
+import { report, track } from './usage'
 import { FIELDWISE, mergeMoves, mergeRow, same, sameRow } from './merge'
 import { AUTH, asRemote, db, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
 import { addDays, clock, dayKey, num } from './format'
@@ -37,10 +39,11 @@ export function explain(e: unknown): string {
 /** Neues Konto anlegen und gleich anmelden */
 export async function register(s: Settings, email: string, password: string) {
   const c = await getClient(s); const cfg = cloudConfig(s); if (!c || !cfg) throw new Error('Der Server ist nicht eingerichtet.')
+  if (!flag('signup')) throw new Error('Neue Konten sind gerade nicht möglich.')
   const r = await fetch(`${cfg.url}/functions/v1/signup`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ email, password }) })
   if (r.status === 404) { const { data, error } = await c.auth.signUp({ email, password }); if (error) throw error; if (!data.session) throw new Error('Bestätige zuerst den Link in der Mail und melde dich dann an.'); return }
   if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? `Fehler ${r.status}`)
-  const { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error
+  const { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error; track('signup')
 }
 /** Adresse, an der Mails und Anbieter zurückkehren */
 export const appUrl = () => location.href.split('#')[0]
@@ -287,14 +290,14 @@ export async function sendToStrava(s: Settings, x: Session | Activity): Promise<
 let auto = false
 /** Beim Öffnen der App im Hintergrund abgleichen. Meldungen gibt es dabei keine. */
 export async function autoSync(s: Settings) {
-  await purgeStrava(); if (auto || !navigator.onLine || !cloudConfig(s)) return
+  await purgeStrava(); if (auto || !navigator.onLine || !cloudConfig(s) || paused()) return
   auto = true
   try {
     if (!(await getAuth(s))) return
     if (Date.now() - (await metaNum('lastSync')) > 15 * 60e3) await syncNow(s)
     const on = async (p: string) => !!(await db.meta.get(`on:${p}`))?.value; let changed = false; const before = await db.activities.count()
-    if (await on('garmin') && Date.now() - (await metaNum('last:garmin')) > 15 * 60e3) { await syncProvider(s, 'garmin'); changed = true }
-    if (await on('strava')) { if (Date.now() - (await metaNum('last:strava')) > 15 * 60e3) { await syncProvider(s, 'strava'); changed = true } else if (Date.now() - (await metaNum('poll:strava')) > 60e3) { await pollStrava(s); changed = true } }
+    if (flag('garmin') && await on('garmin') && Date.now() - (await metaNum('last:garmin')) > 15 * 60e3) { await syncProvider(s, 'garmin'); changed = true }
+    if (flag('strava') && await on('strava')) { if (Date.now() - (await metaNum('last:strava')) > 15 * 60e3) { await syncProvider(s, 'strava'); changed = true } else if (Date.now() - (await metaNum('poll:strava')) > 60e3) { await pollStrava(s); changed = true } }
     if (changed && before !== (await db.activities.count())) await (await import('./data')).checkAwards()
-  } catch { /* nächster Versuch beim nächsten Öffnen */ } finally { auto = false }
+  } catch (e) { if (navigator.onLine) { report('sync', e); track('sync_failed') } /* nächster Versuch beim nächsten Öffnen */ } finally { auto = false }
 }

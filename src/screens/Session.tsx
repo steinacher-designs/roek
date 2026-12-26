@@ -51,7 +51,7 @@ async function finishMobility() {
   const x = active.get(); if (!x) return; if (x.flow) active.flowEnd(); const s = active.get()!; const sec = Math.round(elapsed(s))
   if (!s.warm?.done) { await active.discard(); go('/training', true); return toast('Nichts gespeichert, weil keine Übung erledigt wurde') }
   const a: Activity = { id: uid(), sport: 'other', kind: MOBILITY, name: s.name, startedAt: s.startedAt, day: dayKey(s.startedAt), duration: sec, distance: null, source: 'live', templateId: s.templateId }
-  await db.activities.add(a); await active.discard(); await db.activities.update(a.id, { planId: await linkPlan({ planId: s.planId, day: a.day, templateId: s.templateId, sport: 'other', activityId: a.id, duration: sec }) }); reveal.show(await checkAwards()); go('/', true); toast(`${a.name} gespeichert`)
+  await db.activities.add(a); await active.discard(true); await db.activities.update(a.id, { planId: await linkPlan({ planId: s.planId, day: a.day, templateId: s.templateId, sport: 'other', activityId: a.id, duration: sec }) }); reveal.show(await checkAwards()); go('/', true); toast(`${a.name} gespeichert`)
 }
 function Guided({ s }: { s: Session }) {
   const role = s.flow!.role

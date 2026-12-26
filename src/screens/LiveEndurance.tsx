@@ -27,7 +27,7 @@ export function LiveEndurance({ s }: { s: Session }) {
     if ((await ask({ title: 'Einheit beenden?', text: 'Distanz und weitere Werte trägst du im nächsten Schritt ein.', actions: [{ label: 'Beenden', value: 'y', kind: 'main' }, { label: 'Weiter', value: 'n', kind: 'soft' }] })) !== 'y') return
     const x = active.get()!; const sec = Math.round(elapsed(x)); const cuts = [0, ...(x.laps ?? []).map(l => l.at), sec]
     const a: Activity = { id: uid(), sport: x.sport, name: x.name, startedAt: x.startedAt, day: dayKey(x.startedAt), duration: sec, distance: null, source: 'live', templateId: x.templateId, notes: x.notes, laps: (x.laps ?? []).length ? cuts.slice(1).map((c, i) => ({ duration: Math.round(c - cuts[i]), distance: 0 })).filter(l => l.duration > 0) : undefined }
-    await db.activities.add(a); await active.discard(); await db.activities.update(a.id, { planId: await linkPlan({ planId: x.planId, day: a.day, templateId: x.templateId, sport: x.sport, activityId: a.id }) })
+    await db.activities.add(a); await active.discard(true); await db.activities.update(a.id, { planId: await linkPlan({ planId: x.planId, day: a.day, templateId: x.templateId, sport: x.sport, activityId: a.id }) })
     reveal.show(await checkAwards()); go(`/aktivitaet/${a.id}?bearbeiten`, true)
   }
   const target = [s.endurance?.km ? `${s.endurance.km} km` : null, s.endurance?.min && !iv ? `${s.endurance.min} min` : null].filter(Boolean).join(', ')

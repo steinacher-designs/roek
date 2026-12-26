@@ -3,6 +3,8 @@ import type { Exercise, Session, Settings, Template, TemplateItem } from './type
 import { cloudConfig, explain, getClient, syncNow } from './cloud'
 import { db } from './db'
 import { store } from '../ui/store'
+import { flag, paused } from './remote'
+import { track } from './usage'
 import { isWork, sessionStats } from './calc'
 import { records } from './stats'
 import { kg, uid, unitFor } from './format'
@@ -30,7 +32,9 @@ export interface Social { me: Person & { share: Share; push: boolean }; invite: 
 export const social = store<Social | null>(null)
 /** Warum gerade nichts Aktuelles da ist */
 export const socialErr = store<string>('')
-export const socialOn = (s: Settings) => s.ext.duo || s.ext.battle || s.ext.foryou
+/** Eingeschaltet und für dieses Gerät freigegeben */
+export const extOn = (s: Settings) => ({ ...s.ext, duo: s.ext.duo && flag('duo'), battle: s.ext.battle && flag('battle'), foryou: s.ext.foryou && flag('foryou') })
+export const socialOn = (s: Settings) => { const e = extOn(s); return e.duo || e.battle || e.foryou }
 const DEMO = import.meta.env.VITE_DEMO === '1'
 /** In der Demo läuft dieselbe Logik im Browser, mit einem Testpartner statt eines Servers */
 const client = async (s: Settings) => (import.meta.env.VITE_DEMO === '1' ? (await import('./duodemo')).client() as unknown as Awaited<ReturnType<typeof getClient>> : getClient(s))
@@ -46,7 +50,7 @@ export async function rpc<T = Social>(s: Settings, fn: string, args: Record<stri
 }
 /** Aktion ausführen und den neuen Stand übernehmen */
 export async function act(s: Settings, fn: string, args: Record<string, unknown> = {}): Promise<Social> {
-  const r = await rpc(s, fn, args); if (r?.error) throw new Error(r.error); keep(r); void nudge(s); return r
+  const r = await rpc(s, fn, args); if (r?.error) throw new Error(r.error); if (fn === 'battle_create') track('battle_start'); else if (fn === 'note_save') track('foryou_used'); keep(r); void nudge(s); return r
 }
 /** Wartende Hinweise an die andere Person losschicken. Klappt das nicht, sieht sie es beim nächsten Öffnen. */
 async function nudge(s: Settings) {
@@ -62,7 +66,7 @@ let busy: Promise<void> | null = null
 export function tick(s: Settings, full = false): Promise<void> {
   if (busy) return full ? busy.then(() => tick(s, true)) : busy
   busy = (async () => {
-    if (!socialOn(s) || (!DEMO && (!cloudConfig(s) || !navigator.onLine))) return; if (!(await signedIn(s))) { if (social.get()) await forgetSocial(); return }
+    if (!socialOn(s) || paused() || (!DEMO && (!cloudConfig(s) || !navigator.onLine))) return; if (!(await signedIn(s))) { if (social.get()) await forgetSocial(); return }
     try {
       if (full && !DEMO) await syncNow(s)
       await flush(s); const me = JSON.stringify(profileOf(s)); const known = (await db.meta.get('social:me'))?.value

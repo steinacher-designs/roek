@@ -10,6 +10,7 @@ serve(async req => {
   if (password.length < 8 || password.length > 72) throw new Fail('Das Passwort braucht 8 bis 72 Zeichen.')
   const url = Deno.env.get('SUPABASE_URL')!; const set = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: req.headers.get('apikey') ?? '' } }); if (!set.ok) throw new Fail('Nicht erlaubt.', 401)
   if ((await set.json()).disable_signup) throw new Fail('Neue Konten sind gerade nicht möglich.', 403)
+  const { data: open, error: fe } = await admin.rpc('flag_on', { p_key: 'signup' }); if (fe) throw fe; if (!open) throw new Fail('Neue Konten sind gerade nicht möglich.', 403)
   // Bremse gegen massenhaftes Anlegen. Gespeichert wird nur ein Prüfwert der Adresse, höchstens eine Stunde.
   const ip = await digest(`${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}|${req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? ''}`)
   await admin.from('signup_log').delete().lt('created_at', new Date(Date.now() - HOUR).toISOString())

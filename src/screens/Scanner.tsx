@@ -1,3 +1,4 @@
+import { track } from '../lib/usage'
 import { useEffect, useRef, useState } from 'react'
 import { Camera, Images, Keyboard, Plus, RotateCw, ScanText, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -30,7 +31,7 @@ function Start() {
   const recognize = async () => {
     try {
       setBusy({ t: 'Perspektive wird korrigiert', p: 0 }); await new Promise(r => setTimeout(r, 30)); const flat: string[] = []; for (const p of pages) { flat.push(toCanvas(enhance(warp(p.img, p.quad))).toDataURL('image/jpeg', 0.82)); await new Promise(r => setTimeout(r)) }
-      const on: Progress = (t, p) => setBusy({ t, p }); const o = await import('../lib/scan/ocr'); const lines = await (eng === 'trocr' ? o.runTrocr : o.runTesseract)(flat, on); const trainings = parseText(lines, lib); const text = lines.map(l => l.text).join('\n')
+      track('scanner'); const on: Progress = (t, p) => setBusy({ t, p }); const o = await import('../lib/scan/ocr'); const lines = await (eng === 'trocr' ? o.runTrocr : o.runTesseract)(flat, on); const trainings = parseText(lines, lib); const text = lines.map(l => l.text).join('\n')
       setBusy(null); if (!trainings.length) toast('Keine Sätze erkannt. Die Seite lässt sich von Hand übertragen.'); await save({ pages: flat, engine: eng, trainings, text })
     } catch (e) { setBusy(null); const r = await ask({ title: 'Die Erkennung hat nicht geklappt', text: explain(e), actions: [{ label: 'Seite von Hand übertragen', value: 'm', kind: 'main' }, { label: 'Zurück', value: 'x', kind: 'soft' }] }); if (r === 'm') await save({ pages: pages.map(p => p.url) }) }
   }

@@ -24,15 +24,16 @@ import { active, useActive } from '../lib/active'
 import { apply, check, up as updates, type UpState } from '../lib/update'
 import { Wordmark } from '../ui/brand'
 import { loadImage } from '../lib/scan/image'
+import { PrivacyPage } from './Privacy'
 
 export const BGS: [string, string, string][] = [['forest', 'Forest', 'Nebliger Kiefernwald'], ['obsidian', 'Obsidian', 'Dunkler Stein'], ['alpine', 'Alpine', 'Dolomiten, schwarzweiß'], ['concrete', 'Concrete', 'Roher Sichtbeton'], ['iron', 'Iron', 'Lackiertes Stahlblech'], ['black', 'Pure Black', 'Ohne Bild, für OLED'], ['custom', 'Eigenes Bild', 'Aus deiner Galerie']]
 /** Jede Vorlage ist für sich abgestimmt, weil die Fotos unterschiedlich hell sind */
 const TUNE: Record<string, Partial<Appearance>> = { forest: { brightness: 38, blur: 4, sat: 95, glass: 55 }, obsidian: { brightness: 92, blur: 2, sat: 70, glass: 50 }, alpine: { brightness: 32, blur: 3, sat: 0, glass: 55 }, concrete: { brightness: 32, blur: 2, sat: 70, glass: 52 }, iron: { brightness: 78, blur: 1, sat: 60, glass: 50 }, black: { glass: 62 }, custom: { brightness: 36, blur: 7, sat: 60, glass: 55 } }
 const ACC = ['#98A18A', '#C7BAA0', '#8FA3A9', '#B98A76', '#AAA99E', '#A7AD7C']
-const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'App-Updates' }
+const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'App-Updates', datenschutz: 'Datenschutz' }
 
 export default function SettingsView({ page }: { page: string }) {
-  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates } as Record<string, () => React.ReactNode>)[page]
+  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates, datenschutz: PrivacyPage } as Record<string, () => React.ReactNode>)[page]
   return <Page><Header title={TITLES[page] ?? 'Einstellungen'} onBack={() => back('/profil')} />{P ? <P /> : <Empty title="Diese Seite gibt es nicht" />}</Page>
 }
 const up = (p: Partial<Settings>) => void patchSettings(p)
@@ -41,7 +42,7 @@ function Person() {
   const d = useData(); const s = d.settings
   return <><Text label="Vorname" placeholder="Vorname" value={s.name} set={name => up({ name })} /><Rows className="mt-3"><NumRow label="Körpergewicht" weight step={0.1} value={d.bodyWeight} set={v => v && void db.body.put({ id: `weight:${dayKey()}`, key: 'weight', date: dayKey(), value: v })} /><NumRow label="Körpergröße" unit="cm" mode="int" value={s.height} set={height => up({ height })} /><NumRow label="Maximale Herzfrequenz" sub="Grundlage für deine Pulszonen" unit="bpm" mode="int" value={s.maxHr} set={maxHr => up({ maxHr })} /><PickRow label="Trainingsziel" value={s.goal} set={goal => up({ goal })} options={GOALS.map(g => [g, g] as [string, string])} /><PickRow label="Erfahrung" value={s.experience} set={experience => up({ experience })} options={LEVELS.map(g => [g, g] as [string, string])} /></Rows>
     <Section title="Woche"><Rows><NumRow label="Einheiten pro Woche" mode="int" value={s.daysPerWeek} set={v => up({ daysPerWeek: Math.max(1, v ?? 1) })} /><ToggleRow label="Krafttraining" on={s.sports.strength} set={v => up({ sports: { ...s.sports, strength: v } })} /><ToggleRow label="Laufen" on={s.sports.run} set={v => up({ sports: { ...s.sports, run: v } })} /><ToggleRow label="Radfahren" on={s.sports.ride} set={v => up({ sports: { ...s.sports, ride: v } })} /></Rows><Label>Bevorzugte Tage</Label><div className="grid grid-cols-7 gap-1.5">{['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((x, i) => <button key={x} className="chip justify-center press !px-0 !min-h-[46px]" aria-pressed={s.prefDays.includes(i)} onClick={() => up({ prefDays: s.prefDays.includes(i) ? s.prefDays.filter(y => y !== i) : [...s.prefDays, i].sort() })}>{x}</button>)}</div></Section>
-    <p className="sub mt-6 px-1">Nur für dich. RØK erstellt keine öffentliche Seite und misst nicht, wie du die App nutzt.</p></>
+    <p className="sub mt-6 px-1">Nur für dich. RØK erstellt keine öffentliche Seite.</p></>
 }
 function Train() {
   const s = useData().settings; const r = (k: keyof Settings['rest']) => (v: number | null) => up({ rest: { ...s.rest, [k]: v ?? 0 } })

@@ -135,7 +135,11 @@ const equal = (a: unknown, b: unknown): boolean => {
 /** Unveränderte Übungen behalten ihr Objekt. So zeichnet eine Ziffer nur die eigene Übung neu, nicht das ganze Training. */
 const share = (old: Session, n: Session) => { const m = new Map(old.exercises.map(e => [e.id, e])); n.exercises = n.exercises.map(e => { const o = m.get(e.id); return o && equal(o, e) ? o : e }); return n }
 
+type Watch = (what: 'start' | 'done' | 'abort', s: Session) => void
+let watch: Watch | null = null
 export const active = {
+  /** Meldet Beginn, Ende und Abbruch, zum Beispiel für die freiwillige Statistik */
+  watch(f: Watch) { watch = f },
   get: () => cur,
   ready: () => ready,
   subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f) } },
@@ -145,7 +149,7 @@ export const active = {
     if (m && (cur ? cur.id === m.s.id && m.at >= (cur.updatedAt ?? 0) - 50 : !(await db.sessions.get(m.s.id)))) { cur = m.s; await db.sessions.put(structuredClone(m.s)) } else if (m) mirror(null)
     ready = true; emit()
   },
-  async start(s: Session) { cur = s; emit(); await persist(s) },
+  async start(s: Session) { cur = s; emit(); watch?.('start', s); await persist(s) },
   update(fn: (s: Session) => void) { if (!cur) return; const n = structuredClone(cur); fn(n); cur = share(cur, n); emit(); later() },
   ex(id: string, fn: (e: SessionExercise, s: Session) => void) { active.update(s => { const e = s.exercises.find(x => x.id === id); if (e) fn(e, s) }) },
   set(exId: string, setId: string, fn: (x: WSet, e: SessionExercise, s: Session) => void) { active.ex(exId, (e, s) => { const x = e.sets.find(y => y.id === setId); if (x) fn(x, e, s) }) },
@@ -198,7 +202,7 @@ export const active = {
   restRestart() { active.update(s => { const r = s.rest; if (!r) return; r.endsAt = Date.now() + r.total * 1000; r.pausedLeft = null; r.fired = false }) },
   restSkip() { active.update(s => active.closeRest(s)) },
   setRef(exerciseId: string, ref: number, c: Pick<Ctx, 'settings' | 'location'>, ex?: Exercise) { active.update(s => s.exercises.forEach(e => { if (e.exerciseId === exerciseId) e.sets = recalcWarmup(e.sets, ex?.warmup, ref, stepFor(ex ?? { equipment: e.equipment }, c), c.settings.rounding).map((x, i) => (x !== e.sets[i] && x.weight != null && (ex?.warmup?.round ?? true) ? { ...x, weight: fitLoad(ex ?? { equipment: e.equipment }, (ref * x.pct!) / 100, c) } : x)) })) },
-  async discard() { const s = cur; clearTimeout(due); due = undefined; cur = null; mirror(null); emit(); await queue; if (s) await db.sessions.delete(s.id); return s },
+  async discard(saved = false) { const s = cur; if (s) watch?.(saved ? 'done' : 'abort', saved ? { ...s, duration: Math.round((Date.now() - s.startedAt - s.pausedMs) / 1000) } : s); clearTimeout(due); due = undefined; cur = null; mirror(null); emit(); await queue; if (s) await db.sessions.delete(s.id); return s },
   /** Einheit dauerhaft als abgeschlossen speichern */
   async finish(patch: Partial<Session> = {}): Promise<Session | null> {
     if (!cur) return null
@@ -208,7 +212,7 @@ export const active = {
     Object.assign(n, { status: 'done', endedAt: now, rest: null, focus: null }, patch)
     n.duration = Math.round((n.endedAt! - n.startedAt - n.pausedMs) / 1000)
     n.exercises.forEach(e => e.sets.forEach(x => { x.suggested = false }))
-    await persist(n); mirror(null); cur = null; emit()
+    await persist(n); mirror(null); cur = null; emit(); watch?.('done', n)
     return n
   },
 }

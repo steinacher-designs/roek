@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { turn, type Way } from './motion'
 
-export function store<T>(init: T) { let v = init; const s = new Set<() => void>(); return { get: () => v, set: (n: T) => { v = n; s.forEach(f => f()) }, sub: (f: () => void) => { s.add(f); return () => { s.delete(f) } } } }
+export { store } from '../lib/signal'
+import { store } from '../lib/signal'
 export function useStore<T>(st: { get: () => T; sub: (f: () => void) => () => void }) { return useSyncExternalStore(st.sub, st.get) }
 
 export const DEMO = import.meta.env.VITE_DEMO === '1'

@@ -1,3 +1,4 @@
+import { track } from '../lib/usage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Download, Film, Pause, Play, RotateCcw, Share, Volume2, VolumeX, X } from 'lucide-react'
@@ -12,6 +13,7 @@ import { Btn, Empty, Header, Page, Row, Rows, Section, Sheet, ToggleRow } from '
 import { asset, back, go, toast, useStore, clockStore } from '../ui/store'
 
 export default function Recap({ id }: { id: string }) {
+  useEffect(() => { if (id) track('recap_view') }, [id])
   const d = useData(); const l = useMemo(() => recaps(d), [d.sessions, d.activities]) // eslint-disable-line react-hooks/exhaustive-deps
   const r = l.find(x => x.key === id); return r ? <Story key={r.key} r={r} /> : <Archive l={l} />
 }

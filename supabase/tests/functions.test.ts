@@ -11,6 +11,7 @@ globalThis.fetch = (async (input: any, init: any = {}) => {
     if (url.pathname === '/auth/v1/user') return H.get('authorization') === 'Bearer gut' ? J({ id: UID, aud: 'authenticated' }) : J({ message: 'bad jwt' }, 401)
     if (url.pathname === '/auth/v1/settings') return H.get('apikey') === 'pub' ? J({ disable_signup: closed }) : J({}, 401)
     if (url.pathname === '/auth/v1/admin/users' && method === 'POST') { const b = JSON.parse(init.body); if (made.some(x => x.email === b.email)) return J({ code: 422, error_code: 'email_exists', msg: 'A user with this email address has already been registered' }, 422); made.push(b); return J({ id: UID, email: b.email }) }
+    if (url.pathname.endsWith('/rpc/flag_on')) return J(true)
     if (url.pathname.startsWith('/storage/')) return J([])
     if (url.pathname.startsWith('/auth/v1/admin/users')) return J({})
     if (url.pathname.endsWith('/signup_log')) { if (method === 'POST') { tables.signup_log.push(JSON.parse(init.body)); return new Response(null, { status: 201 }) } return J(method === 'DELETE' ? [] : tables.signup_log) }
@@ -80,7 +81,7 @@ Deno.test({ name: 'Registrierung: prüft Eingaben, legt bestätigtes Konto an, b
 } })
 
 Deno.test({ name: 'Push: verschlüsselt nach Norm, das Gegenstück kann es lesen, Signatur stimmt', ...opt, fn: async () => {
-  const w = await import('../functions/push/webpush.ts'); const te = new TextEncoder(); const ua = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair; const pub = new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)); const auth = crypto.getRandomValues(new Uint8Array(16))
+  const w = await import('../functions/_shared/webpush.ts'); const te = new TextEncoder(); const ua = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair; const pub = new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)); const auth = crypto.getRandomValues(new Uint8Array(16))
   const m = await w.encrypt('Hallo Ø', w.b64u(pub), w.b64u(auth)); const salt = m.slice(0, 16); const as = m.slice(21, 86); const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', as, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, ua.privateKey, 256))
   const h = async (s: Uint8Array, i: Uint8Array, info: Uint8Array, n: number) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: s as any, info: info as any }, await crypto.subtle.importKey('raw', i as any, 'HKDF', false, ['deriveBits']), n * 8))
   const ikm = await h(auth, shared, new Uint8Array([...te.encode('WebPush: info\0'), ...pub, ...as]), 32); const d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await h(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12) }, await crypto.subtle.importKey('raw', await h(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']), m.slice(86))); eq(new TextDecoder().decode(d.slice(0, -1)), 'Hallo Ø')

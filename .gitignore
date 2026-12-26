@@ -6,3 +6,4 @@ public/ocr
 supabase/.env
 supabase/.temp
 demo
+dist-admin

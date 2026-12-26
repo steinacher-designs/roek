@@ -3,6 +3,8 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } 
 rmSync('dist/demo', { recursive: true, force: true }); cpSync('demo', 'dist/demo', { recursive: true })
 for (const f of readdirSync('dist/demo')) if (/^(sw\.js|workbox-.*|manifest\.webmanifest)$/.test(f)) rmSync(`dist/demo/${f}`)
 for (const f of readdirSync('dist/demo/icons')) if (f.startsWith('splash-')) rmSync(`dist/demo/icons/${f}`)
+// Verwaltung als eigene Anwendung daneben, mit eigenem Service Worker
+rmSync('dist/admin', { recursive: true, force: true }); cpSync('dist-admin', 'dist/admin', { recursive: true })
 const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? '').split('/')
 const site = owner ? `https://${owner.toLowerCase()}.github.io/${repo}/` : ''
 const card = (title, text, url) => site ? `<meta property="og:type" content="website" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${text}" /><meta property="og:url" content="${url}" /><meta property="og:image" content="${site}icons/icon-512.png" />` : ''

@@ -6,6 +6,7 @@ Trainingsbuch für Kraft und Ausdauer. Läuft im Browser und als App auf dem Hom
 
 - App: <https://steinacher-designs.github.io/roek/>
 - Demo mit Beispieldaten: <https://steinacher-designs.github.io/roek/demo/>
+- Verwaltung: <https://steinacher-designs.github.io/roek/admin/>, nur mit freigegebenem Konto
 
 ## Entwicklung
 
@@ -16,7 +17,7 @@ npm install
 npm run dev
 ```
 
-`npm run build:pages` erzeugt App und Demo in `dist/`. Der Ordner braucht einen Webserver, zum Beispiel `npx serve dist`.
+`npm run build:pages` erzeugt App, Demo und Verwaltung in `dist/`. Die Verwaltung startet lokal mit `npm run dev:admin`. Der Ordner braucht einen Webserver, zum Beispiel `npx serve dist`.
 
 ## Veröffentlichung
 
@@ -32,6 +33,7 @@ In Chrome öffnen, Menü **App installieren**.
 
 ## Dokumentation
 - [Technische Dokumentation](docs/TECHNIK.md)
+- [Verwaltung, Statistik und Rollen](docs/VERWALTUNG.md)
 - [Zugangsdaten für Supabase, Garmin und Strava](docs/ZUGANGSDATEN.md)
 - [Apple Health](docs/APPLE-HEALTH.md)
 - [Verwendete Software](docs/DRITTANBIETER.md)
@@ -70,6 +72,7 @@ Backend-Funktionen gegen nachgebildete Antworten von Garmin und Strava.
 | `src/ui` | Designsystem und Bausteine |
 | `src/screens` | Ansichten |
 | `src/data` | 186 Übungen, Vorlagen, Voreinstellungen |
+| `admin` | Verwaltung als eigene Anwendung mit eigenem Build |
 | `supabase` | Datenbank mit Zeilenschutz und Edge Functions |
 | `scripts` | App-Icons, Startbilder, Profilbilder, Texterkennung, Zusammenbau der Demo |
 

@@ -28,8 +28,14 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 | Profilfoto | ja | nur nach Freigabe |
 | Aktivitäten von Strava | höchstens sieben Tage | nein |
 | DUO, BATTLE, FOR YOU | Anzeige des letzten Stands | ja |
+| Feedback mit Bild | nein | ja, auch ohne Konto, höchstens zwei Jahre |
+| Nutzungsstatistik und Fehlerberichte | nur nach Zustimmung | nur nach Zustimmung |
 
-RØK enthält kein Tracking und keine Werbung. Geheime Schlüssel liegen ausschließlich in den Umgebungswerten der Edge Functions. Die Werte in `.env.production` sind öffentlich.
+RØK enthält keine Werbung und keine Dienste zur Verfolgung. Nutzungsstatistik und Fehlerberichte sind freiwillig und anfangs aus, siehe [Verwaltung](VERWALTUNG.md). Geheime Schlüssel liegen ausschließlich in den Umgebungswerten der Edge Functions. Die Werte in `.env.production` sind öffentlich.
+
+## Kontakt zum Server ohne Konto
+
+Beim Öffnen ruft die App einmal Freischaltungen, Nachrichten und veröffentlichte Inhalte ab und überträgt dabei ihre Version. Abschalten: **Profil → Datenschutz → Neuigkeiten abrufen**. Ohne Internet gilt der letzte bekannte Stand, aufzeichnen lässt sich immer.
 
 ## Texterkennung
 
