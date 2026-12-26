@@ -193,3 +193,5 @@ button:active > .tick { transform: scale(.93); transition-duration: .06s; } butt
 .voucher { position: relative; overflow: hidden; border-radius: 20px; padding: 20px 22px 26px; min-height: 176px; color: #e9e8e1; -webkit-mask: radial-gradient(circle 9px at 0 58px, transparent 97%, #000 100%); mask: radial-gradient(circle 9px at 0 58px, transparent 97%, #000 100%); }
 /* Battle entschieden: ruhig eingeblendet, einmalig */
 .verdict .face.a { animation: fromL .7s var(--ease) both; } .verdict .face.b { animation: fromR .7s var(--ease) both; } .verdict .mono { animation: fade .5s ease-out .45s both; } .verdict .won { animation: rise2 .7s var(--ease) .8s both; } @keyframes fromL { from { opacity: 0; transform: translateX(-34px) } } @keyframes fromR { from { opacity: 0; transform: translateX(34px) } }
+/* RØK FUEL: Tageswechsel */
+@keyframes fuel-l { from { opacity: 0; transform: translateX(26px) } } @keyframes fuel-r { from { opacity: 0; transform: translateX(-26px) } }

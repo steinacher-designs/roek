@@ -29,6 +29,7 @@ const LATER = {
   TemplateView: () => import('./screens/TemplateView'), TemplateEdit: () => import('./screens/TemplateEdit'), ExerciseView: () => import('./screens/ExerciseView'), LogView: () => import('./screens/LogView'), Plan: () => import('./screens/Plan'), Analyse: () => import('./screens/Analyse'), Year: () => import('./screens/Year'), Routine: () => import('./screens/Routine'), Recap: () => import('./screens/Recap'), Profil: () => import('./screens/Profil'), SettingsView: () => import('./screens/SettingsView'), Awards: () => import('./screens/Awards'), Activity: () => import('./screens/Activity'), Scanner: () => import('./screens/Scanner'), Connect: () => import('./screens/Connect'), Duo: () => import('./screens/Duo'), Photos: () => import('./screens/Photos'), SharedView: () => import('./screens/SharedView'),
 }
 const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.TemplateEdit); const ExerciseView = lazy(LATER.ExerciseView); const LogView = lazy(LATER.LogView); const Plan = lazy(LATER.Plan); const Analyse = lazy(LATER.Analyse); const Year = lazy(LATER.Year); const Routine = lazy(LATER.Routine); const Recap = lazy(LATER.Recap); const Profil = lazy(LATER.Profil); const SettingsView = lazy(LATER.SettingsView); const Awards = lazy(LATER.Awards); const Activity = lazy(LATER.Activity); const Scanner = lazy(LATER.Scanner); const Connect = lazy(LATER.Connect); const Duo = lazy(LATER.Duo); const Adapt = lazy(LATER.Adapt); const Photos = lazy(LATER.Photos); const SharedView = lazy(LATER.SharedView); const Extensions = lazy(() => LATER.Duo().then(m => ({ default: m.Extensions })))
+const FUEL = () => import('./fuel'); const Fuel = lazy(FUEL)
 const Feedback = lazy(() => import('./screens/Feedback')); const Inbox = lazy(() => import('./screens/Feedback').then(m => ({ default: m.Inbox })))
 const Off = () => <Page><Header title="Derzeit nicht verfügbar" /><Empty title="Diese Funktion ist gerade ausgeschaltet">Deine bisherigen Daten bleiben erhalten.</Empty></Page>
 const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.LetterHost })))
@@ -36,7 +37,7 @@ const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.Lett
 const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 3600) }
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
-const tabOf = (p: string) => (p === '/' || p.startsWith('/duo') || p === '/adapt' ? 0 : /^\/(training|vorlage|teilen|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
+const tabOf = (p: string) => (p === '/' || p.startsWith('/duo') || p === '/adapt' || (p.startsWith('/fuel') && p !== '/fuel/einstellungen') ? 0 : /^\/(training|vorlage|teilen|routine|uebung|session|log|scanner)/.test(p) ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
 
 const Screen = memo(function Screen({ path }: { path: string }) {
   const [, a = '', id = '', x = ''] = path.split('?')[0].split('/').map(decodeURIComponent)
@@ -58,6 +59,7 @@ const Screen = memo(function Screen({ path }: { path: string }) {
     case 'einstellungen': return id === 'erweiterungen' ? <Extensions /> : <SettingsView page={id} />
     case 'duo': return <Duo tab={id} x={x} />
     case 'adapt': return flag('adapt') ? <Adapt page={id} /> : <Off />
+    case 'fuel': return flag('fuel') ? <Fuel page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
     case 'fotos': return <Photos />
     case 'feedback': return <Feedback />
     case 'nachrichten': return <Inbox />
@@ -99,11 +101,13 @@ function Backdrop() {
   return <div className="bg" data-black={a.bg === 'black' || undefined}>{url && <i style={{ backgroundImage: bgLayers(a.bg, url) }} />}</div>
 }
 /** Reiter innerhalb einer Seite behalten ihre Seite, damit die Markierung gleiten kann */
-const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : n === 'duo' ? (p.split('/')[3] ? p.split('?')[0] : n) : `${n}/${b}` }
+const pageKey = (p: string) => { const [, a = '', b = ''] = p.split('/'); const n = a.split('?')[0]; return /^(training|analyse|auszeichnungen)$/.test(n) ? n : n === 'duo' ? (p.split('/')[3] ? p.split('?')[0] : n) : n === 'fuel' ? (/^\/fuel(\/(tag|rezepte|plan|einkauf|kochen)|$)/.test(p.split('?')[0]) ? n : p.split('?')[0]) : `${n}/${b}` }
 function Shell() {
   useStore(remote); const path = useStore(route); const d = useData(); const s = useActive(); const inSession = path.startsWith('/session'); const story = path.startsWith('/rueckblick/')
   useEffect(() => { document.documentElement.classList.toggle('focus-mode', inSession && !!s); document.documentElement.classList.toggle('big', d.settings.bigNumbers) }, [inSession, !!s, d.settings.bigNumbers])
   useEffect(() => { const f = () => { if (!document.hidden) void autoSync(d.settings) }; const t = setTimeout(f, 2500); document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { clearTimeout(t); document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, [d.settings.supabaseUrl, d.settings.supabaseKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  // FUEL nur laden, wenn es eingeschaltet ist
+  const fuel = !!d.settings.ext.fuel; useEffect(() => { if (!fuel) return; const t = setTimeout(() => void FUEL().catch(() => {}), 2600); return () => clearTimeout(t) }, [fuel])
   // Gemeinsames nur abgleichen, wenn es eingeschaltet ist
   const soc = socialOn(d.settings)
   useEffect(() => { startUsage(d.settings); void pull(d.settings); const f = () => { if (!document.hidden) void pull(d.settings) }; document.addEventListener('visibilitychange', f); addEventListener('online', f); return () => { document.removeEventListener('visibilitychange', f); removeEventListener('online', f) } }, []) // eslint-disable-line react-hooks/exhaustive-deps

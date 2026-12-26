@@ -1,0 +1,265 @@
+#nudeln-skyr-pesto|Nudeln mit Skyr und Pesto|MA|1|14|1|quickpasta|h|QN1|it
+nudeln 100, skyr 120, pesto 25, kirschtomate 100, salz, pfeffer
+Nudeln kochen und eine halbe Tasse Kochwasser aufheben. / Topf vom Herd ziehen, Skyr, Pesto und etwas Kochwasser mit den Nudeln verrühren. / Tomaten halbieren und unterheben.
+T: Hüttenkäse statt Skyr, rotes Pesto
+H: k1 Schmeckt auch kalt.
+#reis-ei-schnell|Gebratener Reis mit Eiern|MA|1|10|1|asia|h|QN1|as
+reisgekocht 250, ei 2x, erbsentk 100, sojasauce 15, rapsoel 8, jungzwiebel 1x
+Öl in einer Pfanne erhitzen und Erbsen zwei Minuten braten. / Vorgekochten Reis dazugeben und kräftig heiß braten. / Reis zur Seite schieben, Eier in der Pfanne stocken lassen, dann alles vermischen. / Mit Sojasauce und Jungzwiebel würzen.
+T: Mais oder Karotten statt Erbsen, Mikrowellenreis geht auch
+H: 0 Gekochten Reis nur einmal aufwärmen.
+#thunfisch-kidney-salat|Salat mit Thunfisch und Kidneybohnen|MA|1|8|1|garden|-|QNU|al
+thunfisch 130, kidney 150, mais 60, eisberg 80, rotezwiebel 0.5x, essig 10, olivenoel 10, salz, pfeffer
+Thunfisch, Bohnen und Mais abtropfen lassen. / Zwiebel fein schneiden, Salat zerteilen. / Alles mit Essig, Öl, Salz und Pfeffer vermischen.
+T: Kichererbsen statt Kidneybohnen, dazu ein Stück Brot
+H: k1 Salatblätter erst vor dem Essen dazugeben.
+#protein-kaiserschmarrn|Protein-Kaiserschmarrn mit Skyr|FSA|1|15|1|pancakes|h|QN1ZO|at
+ei 2x, skyr 150, mehl 50, milch 40, zucker 8, butter 8, apfelmus 80
+Eier mit Skyr, Mehl, Milch und Zucker zu einem Teig verrühren. / Butter in der Pfanne schmelzen, Teig eingießen und zugedeckt vier Minuten backen. / Wenden, mit zwei Gabeln zerreißen und goldbraun fertig backen. / Mit Apfelmus servieren.
+T: Topfen statt Skyr. Proteinpulver ist nicht nötig, wer mag, ersetzt damit 15 g Mehl
+H: 0
+#gnocchi-huettenkaese|Gnocchi mit Hüttenkäse und Tomaten|MA|1|10|1|redpasta|h|QN1|it
+gnocchi 250, huettenkaese 150, kirschtomate 150, olivenoel 8, basilikum 3, salz, pfeffer
+Gnocchi ohne Vorkochen im Öl sechs Minuten goldbraun braten. / Tomaten halbieren und zwei Minuten mitbraten. / Vom Herd nehmen, Hüttenkäse unterheben, würzen und mit Basilikum bestreuen.
+T: Topfen oder Mozzarella statt Hüttenkäse
+H: 0
+#spinat-feta-omelett|Spinat-Feta-Omelett|FMA|1|9|1|scramble|h|QN1|gr
+ei 3x, spinat 60, feta 50, olivenoel 6, vkbrot 1x, salz, pfeffer
+Spinat im Öl zusammenfallen lassen. / Verquirlte Eier darübergießen und stocken lassen. / Feta darüberbröseln, zuklappen und mit Brot essen.
+T: Tiefgekühlter Blattspinat, vorher aufgetaut
+H: 0
+#reis-huhn-tk|Reis mit Hühnerfleisch und Tiefkühlgemüse|MA|1|14|1|greens|h|QN1P|al
+huhn 160, reisgekocht 220, kaisergemuese 200, sojasauce 15, rapsoel 8, paprikapulver, salz
+Huhn klein würfeln, würzen und im Öl sechs Minuten durchbraten. / Tiefgekühltes Gemüse mit einem Schuss Wasser zugeben und fünf Minuten zugedeckt garen. / Vorgekochten Reis und Sojasauce untermischen und heiß werden lassen.
+T: Tofu oder Pute statt Huhn
+H: k2
+#tortelloni-spinat|Tortelloni mit Spinat und Frischkäse|MA|1|17|1|gourmet|h|Q1|it
+tortelloni 110, spinattk 150, frischkaese 40, milch 40, parmesan 8, salz, muskat
+Tortelloni nach Packung kochen, Spinat die letzten fünf Minuten mitgaren und abseihen. / Frischkäse und Milch im heißen Topf glatt rühren. / Tortelloni und Spinat unterheben und mit Parmesan bestreuen.
+T: Frische Tortellini aus dem Kühlregal sind in vier Minuten fertig
+H: k1
+#erdaepfel-kraeutertopfen-schnell|Erdäpfel mit Kräutertopfen|MA|1|12|1|potatoes|w|QN|at
+erdaepfelschale 4x, topfen 200, joghurt 40, schnittlauch 8, leinsamen 8, salz, pfeffer
+Erdäpfel waschen, mehrmals einstechen und mit zwei Esslöffeln Wasser zugedeckt bei 700 Watt neun bis elf Minuten garen. / Topfen mit Joghurt, Schnittlauch, Salz und Pfeffer verrühren. / Erdäpfel aufschneiden, mit Topfen füllen und mit Leinsamen bestreuen.
+T: Hüttenkäse statt Topfen
+H: 0
+#eiernudeln-gemuese|Eiernudeln mit Gemüse|MA|1|13|1|asia|h|Q1|as
+einudeln 90, pfannengemuese 250, ei 1x, sojasauce 20, rapsoel 8, sesam 5
+Nudeln kochen und abseihen. / Im selben Topf das Gemüse im Öl fünf Minuten braten. / Ei dazugeben und stocken lassen, Nudeln und Sojasauce untermischen. / Mit Sesam bestreuen.
+T: Tofuwürfel dazu für mehr Eiweiß
+H: k1
+#couscous-feta-kichererbsen|Couscous mit Feta und Kichererbsen|MA|1|9|1|quinoa|k|QU|or
+couscous 70, kichererbsen 125, feta 50, tomate 1x, zitronensaft 10, olivenoel 6, bruehe 2, salz
+Couscous mit Suppenwürze und 110 ml kochendem Wasser übergießen und fünf Minuten zudecken. / Tomate würfeln, Kichererbsen abspülen. / Alles mit Zitronensaft und Öl vermischen und Feta darüberbröseln.
+T: Hüttenkäse statt Feta
+H: k2
+#quesadilla-huhn|Hühner-Quesadillas|MA|1|10|1|tacos|h|QN1|me
+tortilla 2x, huhngegart 100, gouda 40, mais 40, paprika 0.25x, skyr 50, paprikapulver
+Vorgegartes Huhn zerzupfen, Paprika fein würfeln. / Eine Tortilla mit Käse, Huhn, Mais und Paprika belegen, würzen und mit der zweiten bedecken. / In der trockenen Pfanne je Seite drei Minuten braten, bis der Käse schmilzt. / Vierteln und in Skyr tunken.
+T: Kidneybohnen statt Huhn
+H: 0
+#eierspeis-huettenkaese|Eierspeis mit Hüttenkäse|FA|1|7|1|scramble|h|QN1O|at
+ei 2x, huettenkaese 120, butter 5, roggenbrot 1x, schnittlauch 5, salz, pfeffer
+Eier verquirlen und in der Butter bei kleiner Hitze langsam stocken lassen. / Hüttenkäse unterheben und kurz warm werden lassen. / Mit Schnittlauch und Schwarzbrot servieren.
+T: Kernöl statt Butter zum Drüberträufeln
+H: 0
+#shakshuka-schnell|Schnelle Shakshuka|FMA|1|12|1|redpasta|h|QN1|or
+ei 2x, dosentomate 300, ajvar 30, olivenoel 5, vkbrot 2x, kreuzkuemmel, salz
+Tomaten mit Ajvar, Öl und Kreuzkümmel in einer Pfanne aufkochen und vier Minuten einkochen. / Eier hineinschlagen und zugedeckt sechs Minuten stocken lassen. / Mit Brot essen.
+T: Feta darüber, Paprikawürfel statt Ajvar
+H: 0
+#erdnussnudeln-tofu|Erdnussnudeln mit Tofu|MA|1|15|1|thai|h|QN|as
+vknudeln 80, tofu 120, erdnussmus 25, sojasauce 20, limettensaft 8, rapsoel 5, karotte 0.5x
+Nudeln kochen. / Tofu würfeln und im Öl knusprig braten. / Erdnussmus mit Sojasauce, Limettensaft und etwas Kochwasser glatt rühren. / Alles mit geraspelter Karotte vermischen.
+T: Huhn statt Tofu
+H: k2
+#linsenbolo-schnell|Schnelle Linsen-Bolognese|MA|1|15|1|quickpasta|h|QN|it
+nudeln 90, linsendose 130, passata 180, zwiebel 0.5x, olivenoel 6, parmesan 8, oregano, salz
+Nudeln aufsetzen. / Gehackte Zwiebel im Öl anschwitzen, vorgekochte Linsen, Passata und Oregano dazugeben und acht Minuten köcheln. / Mit Nudeln und Parmesan servieren.
+T: Ohne Parmesan vegan
+H: k3 t
+#erdaepfel-ei-pfanne|Erdäpfel-Eier-Pfanne|MA|1|13|1|eggs|h|Q1O|at
+erdgekocht 3x, ei 3x, zwiebel 0.5x, schinken 40, rapsoel 8, schnittlauch 5, salz, kuemmel
+Vorgekochte Erdäpfel in Scheiben mit Zwiebel im Öl sieben Minuten knusprig braten. / Schinken kurz mitbraten. / Verquirlte Eier darübergießen, stocken lassen und mit Schnittlauch bestreuen.
+T: Paprika statt Schinken
+H: 0
+#raeucherlachs-nudeln|Nudeln mit Räucherlachs|MA|1|14|1|carbonara|h|QN1|al
+nudeln 90, raeucherlachs 60, frischkaese 40, erbsentk 80, zitronensaft 6, dille, pfeffer
+Nudeln kochen, Erbsen die letzten drei Minuten mitgaren und etwas Kochwasser aufheben. / Frischkäse, Zitronensaft und Kochwasser im Topf glatt rühren. / Nudeln, Erbsen und Lachsstreifen unterheben.
+T: Thunfisch statt Lachs
+H: 0
+#bohnenreis|Bohnenreis mit Käse|MA|1|9|1|bowl2|h|QN1|me
+reisgekocht 220, kidney 125, passata 100, mais 50, gouda 25, paprikapulver, kreuzkuemmel, salz
+Bohnen, Mais und Passata mit den Gewürzen aufkochen. / Vorgekochten Reis unterrühren und heiß werden lassen. / Käse daraufgeben und zugedeckt schmelzen lassen.
+T: Ohne Käse vegan
+H: k1
+#kaese-schinken-toast|Käse-Schinken-Toast mit Ei|FA|1|8|1|sandwich|h|Q1|al
+toast 2x, schinken 40, gouda 25, ei 1x, tomate 1x, butter 5
+Brot mit Schinken und Käse belegen und zusammenklappen. / In der halben Butter je Seite zwei Minuten braten. / Daneben das Ei in der restlichen Butter braten und auf den Toast legen. Tomate dazu essen.
+T: Ohne Schinken mit Paprikastreifen
+H: 0
+#tomatenreis-thunfisch|Tomatenreis mit Thunfisch|MA|1|8|1|redpasta|w|QN|al
+reisgekocht 220, thunfisch 130, passata 120, erbsentk 80, olivenoel 5, oregano, salz
+Vorgekochten Reis mit Passata, Erbsen und Oregano in einer großen Schüssel mischen. / Zugedeckt bei 700 Watt vier Minuten erhitzen, einmal umrühren. / Thunfisch und Öl unterheben und noch eine Minute erhitzen.
+T: Kichererbsen statt Thunfisch
+H: 0
+#mikrowellen-eierspeis|Eierspeis aus der Mikrowelle|F|1|5|1|scramble|w|QN|al
+ei 3x, milch 30, edamer 25, vkbrot 1x, schnittlauch 4, salz, pfeffer
+Eier mit Milch, Salz und Pfeffer in einem großen Häferl verquirlen. / Bei 600 Watt eine Minute garen, umrühren und in Schritten von 20 Sekunden fertig garen, bis alles fest ist. / Käse unterrühren, mit Schnittlauch bestreuen und mit Brot essen.
+T: Paprikawürfel dazu
+H: 0
+#suppe-ei-nudeln|Schnelle Nudelsuppe mit Ei|MA|1|10|1|soup|h|Q1|al
+einudeln 60, ei 2x, erbsentk 80, karotte 1x, bruehe 8, petersilie 4
+650 ml Wasser mit Suppenwürze und dünnen Karottenscheiben aufkochen. / Nudeln und Erbsen darin garen. / Eier verquirlen und langsam unter Rühren einfließen lassen, eine Minute ziehen lassen. / Mit Petersilie bestreuen.
+T: Vorgegartes Huhn statt Ei
+H: k1
+#huhn-pesto-gnocchi|Gnocchi mit Huhn und Pesto|MA|1|12|1|gourmet|h|QN1|it
+gnocchi 220, huhngegart 110, pesto 20, spinat 60, olivenoel 5
+Gnocchi im Öl sechs Minuten goldbraun braten. / Vorgegartes Huhn in Streifen zugeben und erhitzen. / Spinat zusammenfallen lassen und Pesto unterheben.
+T: Weiße Bohnen statt Huhn
+H: 0
+#couscous-pfanne-huhn|Couscous mit Huhn aus der Schüssel|MA|1|9|1|quinoa|kw|QNU|or
+couscous 80, huhngegart 110, kaisergemuese 150, joghurt 60, bruehe 2, curry, salz
+Gemüse mit einem Schuss Wasser zugedeckt bei 700 Watt vier Minuten garen. / Couscous mit Suppenwürze, Curry und 120 ml kochendem Wasser übergießen und fünf Minuten zudecken. / Vorgegartes Huhn und Gemüse untermischen und mit Joghurt servieren.
+T: Kichererbsen statt Huhn
+H: k1
+#garnelen-reisnudeln|Reisnudeln mit Garnelen|MA|1|12|1|thai|h|QN1|as
+reisnudeln 75, garnelen 150, pfannengemuese 200, sojasauce 20, rapsoel 8, limettensaft 8
+Reisnudeln mit kochendem Wasser übergießen und nach Packung ziehen lassen. / Aufgetaute Garnelen und Gemüse im Öl sechs Minuten braten, bis die Garnelen ganz rosa sind. / Nudeln, Sojasauce und Limettensaft untermischen.
+T: Eier statt Garnelen
+H: 0
+#toast-bohnen|Bohnen auf Toast mit Ei|FA|1|10|1|eggs|h|QN1|al
+toast 2x, weissebohnen 150, passata 80, ei 1x, rapsoel 5, paprikapulver, salz
+Bohnen mit Passata und Paprikapulver fünf Minuten einkochen. / Zur Seite schieben und daneben das Ei im Öl braten. / Brot toasten und alles daraufgeben.
+T: Ohne Ei vegan
+H: 0
+#thunfisch-wrap|Thunfisch-Wrap mit Skyr-Dressing|MSA|1|6|1|wrap|-|QNU|al
+tortilla 1x, thunfisch 130, skyr 50, eisberg 40, mais 40, senf 5, zitronensaft 5, salz, pfeffer
+Skyr mit Senf, Zitronensaft, Salz und Pfeffer verrühren. / Tortilla damit bestreichen. / Mit Thunfisch, Mais und Salat belegen und fest einrollen.
+T: Vorgegartes Huhn statt Thunfisch
+H: k1
+#huettenkaese-avocado|Hüttenkäse mit Avocado und Brot|FSA|1|5|1|avocado|-|QN|al
+vkbrot 2x, huettenkaese 200, avocado 70, zitronensaft 5, salz, pfeffer
+Avocado in Spalten schneiden und mit Zitronensaft beträufeln. / Hüttenkäse auf die Brote geben. / Avocado darauflegen und kräftig würzen.
+T: Tomaten statt Avocado
+H: 0
+#mozzarella-baguette|Mozzarella-Tomaten-Baguette|MSA|1|5|1|sandwich|-|QU|it
+baguette 120, mozzarella 1x, tomate 1x, pesto 12, rucola 15
+Baguette aufschneiden und mit Pesto bestreichen. / Mit Mozzarella, Tomate und Rucola belegen.
+T: Vollkornweckerl statt Baguette
+H: k1
+#caesar-wrap|Hühner-Caesar-Wrap|MSA|1|7|1|wrap|-|QNU|am
+tortilla 1x, huhngegart 110, kopfsalat 50, parmesan 12, skyr 50, senf 4, zitronensaft 5, pfeffer
+Skyr mit Senf, Zitronensaft, der Hälfte vom Parmesan und Pfeffer verrühren. / Vorgegartes Huhn in Streifen schneiden. / Tortilla bestreichen, mit Salat, Huhn und restlichem Parmesan füllen und einrollen.
+T: Putenschinken statt Huhn
+H: k1
+#kidney-mais-feta|Kidneybohnen-Mais-Feta-Salat|MA|1|6|1|garden|-|QU|me
+kidney 200, mais 80, feta 60, tomate 1x, essig 8, olivenoel 6, salz, pfeffer
+Bohnen und Mais abspülen. / Tomate würfeln. / Alles mit Essig, Öl, Salz und Pfeffer mischen und Feta darüberbröseln.
+T: Hüttenkäse statt Feta
+H: k2
+#eiaufstrich-skyr|Eiaufstrich mit Skyr|FSA|1|6|1|rye|-|QNO|at
+eigekocht 2x, skyr 80, senf 5, essiggurkerl 1x, schnittlauch 5, vkbrot 2x, salz, pfeffer
+Hart gekochte Eier fein hacken, Gurkerl klein würfeln. / Mit Skyr, Senf und Schnittlauch verrühren und würzen. / Auf die Brote streichen.
+T: Topfen statt Skyr
+H: k1
+#lachs-wrap|Räucherlachs-Frischkäse-Wrap|MSA|1|5|1|wrap|-|QNU|al
+tortilla 1x, raeucherlachs 80, frischkaese 35, gurke 60, rucola 15, zitronensaft 4, dille
+Tortilla mit Frischkäse bestreichen. / Lachs, Gurkenstreifen, Rucola und Dille darauf verteilen. / Mit Zitronensaft beträufeln und einrollen.
+T: Putenschinken statt Lachs
+H: k1
+#kichererbsen-gurken|Kichererbsen-Gurken-Salat|MA|1|6|1|garden|-|QU|or
+kichererbsen 200, gurke 200, skyr 60, zitronensaft 10, olivenoel 6, minze, salz
+Kichererbsen abspülen, Gurke würfeln. / Skyr mit Zitronensaft, Öl und Salz verrühren. / Alles vermischen und mit Minze bestreuen.
+T: Sojajoghurt statt Skyr, dann vegan
+H: k1
+#pesto-nudelsalat|Pesto-Nudelsalat mit Mozzarella|MA|1|6|1|pastasalad|-|QUP|it
+nudelngekocht 250, mozzarella 1x, kirschtomate 150, pesto 20, rucola 20, balsamico 6
+Tomaten halbieren und Mozzarella zupfen. / Vorgekochte, kalte Nudeln mit Pesto und Balsamico vermischen. / Tomaten, Mozzarella und Rucola unterheben.
+T: Hüttenkäse statt Mozzarella
+H: k1
+#topfenbrot-gurke|Topfenbrot mit Gurke und Ei|FSA|1|5|1|rye|-|QNO|at
+roggenbrot 2x, topfen 150, eigekocht 1x, gurke 80, schnittlauch 5, salz, paprikapulver
+Topfen mit Schnittlauch, Salz und Paprikapulver verrühren. / Auf die Brote streichen. / Mit Gurke und hart gekochtem Ei belegen.
+T: Hüttenkäse statt Topfen
+H: 0
+#linsen-huettenkaese|Linsensalat mit Hüttenkäse|MA|1|6|1|beet|-|QNU|al
+linsendose 200, huettenkaese 120, paprika 0.5x, essig 10, olivenoel 6, senf 4, salz, pfeffer
+Vorgekochte Linsen abspülen, Paprika würfeln. / Essig, Öl und Senf verrühren und untermischen. / Hüttenkäse daraufgeben.
+T: Feta statt Hüttenkäse
+H: k2
+#huhn-couscous-kalt|Reissalat mit Huhn und Mais|MA|1|7|1|chicksalad|-|QNU|al
+reisgekocht 200, huhngegart 110, mais 60, paprika 0.5x, joghurt 60, essig 6, salz, pfeffer
+Paprika würfeln und vorgegartes Huhn klein schneiden. / Joghurt mit Essig, Salz und Pfeffer verrühren. / Alles mit dem vorgekochten, gut gekühlten Reis vermischen.
+T: Thunfisch statt Huhn
+H: k1 Durchgehend kühlen.
+#bohnen-aufstrichbrot|Brot mit Bohnenaufstrich und Tomate|MSA|1|6|1|bread|-|QU|it
+vkbrot 2x, weissebohnen 125, olivenoel 6, zitronensaft 6, tomate 1x, knoblauch 0.5x, salz, pfeffer
+Bohnen abspülen und mit einer Gabel zerdrücken. / Mit Öl, Zitronensaft, Knoblauch, Salz und Pfeffer verrühren. / Auf das Brot streichen und mit Tomate belegen.
+T: Kichererbsen statt Bohnen
+H: k2
+#puten-weckerl|Weckerl mit Putenschinken und Hüttenkäse|FMSA|1|5|1|sandwich|-|QNU|al
+semmel 1x, putenschinken 60, huettenkaese 80, tomate 0.5x, eisberg 20, pfeffer
+Semmel aufschneiden und mit Hüttenkäse bestreichen. / Mit Schinken, Tomate und Salat belegen und würzen.
+T: Vollkornweckerl, Käse statt Schinken
+H: k1
+#skyr-banane-erdnuss|Skyr mit Banane und Erdnussmus|FS|1|3|1|bowl|-|QNZ|al
+skyr 250, banane 1x, erdnussmus 15
+Skyr in eine Schüssel geben. / Banane in Scheiben schneiden und darauflegen. / Mit Erdnussmus beträufeln.
+T: Topfen mit einem Schuss Milch statt Skyr
+H: 0
+#topfencreme-beeren|Topfencreme mit Beeren|FS|1|5|1|cheesecake|w|QNZ|at
+topfen 250, milch 40, beerentk 120, honig 14
+Beeren bei 700 Watt eine Minute antauen lassen. / Topfen mit Milch und Honig cremig rühren. / Beeren darübergeben.
+T: Frisches Obst, dann ganz ohne Mikrowelle
+H: k1
+#protein-pancakes|Protein-Pancakes mit Skyr|F|1|12|1|wholepan|h|QN1Z|am
+skyr 150, ei 2x, hafer 50, rapsoel 5, backpulver 3, beerentk 80
+Skyr, Eier, zarte Haferflocken und Backpulver verrühren und drei Minuten quellen lassen. / Kleine Pancakes im Öl je Seite zwei Minuten backen. / Mit angetauten Beeren servieren.
+T: Topfen statt Skyr. Proteinpulver nur, wenn du willst, dann etwas mehr Milch
+H: k1
+#schoko-bananen-porridge|Schoko-Bananen-Porridge|FS|1|6|1|oats|w|QVNZ|al
+hafer 60, milch 250, banane 1x, kakao 8
+Haferflocken, Milch und Kakao in einer großen Schüssel verrühren. / Bei 700 Watt zwei Minuten erhitzen, umrühren und eine weitere Minute garen. / Halbe Banane zerdrücken und einrühren, den Rest darauflegen.
+T: Haferdrink statt Milch
+H: 0
+#milchreis-skyr|Milchreis mit Skyr|FS|1|8|1|bowl|h|QN1Z|at
+reisgekocht 200, milch 150, skyr 150, zucker 8, zimt
+Vorgekochten Reis mit Milch und Zucker aufkochen und fünf Minuten cremig köcheln. / Vom Herd nehmen, kurz abkühlen lassen und Skyr unterrühren. / Mit Zimt bestreuen.
+T: Apfelmus oder Beeren dazu
+H: 0
+#apfel-zimt-topfen|Apfel-Zimt-Topfen|FS|1|5|1|applecut|-|QNZ|at
+topfen 250, apfel 1x, milch 30, honig 10, zimt
+Apfel grob reiben. / Topfen mit Milch, Honig und Zimt glatt rühren. / Apfel unterheben.
+T: Birne statt Apfel, Nüsse darüber
+H: k1
+#joghurt-granola|Joghurt-Bowl mit Granola|FS|1|3|1|granola|-|QVZ|al
+joghurt 250, granola 45, heidelbeere 80
+Joghurt in eine Schüssel geben. / Granola und Heidelbeeren darüberstreuen.
+T: Skyr für mehr Eiweiß, selbst gemachtes Knuspermüsli
+H: 0
+#haferkuchen-mikro|Schneller Mikrowellen-Haferkuchen|FS|1|5|1|brownie|w|QNZ|al
+hafer 45, ei 1x, banane 0.5x, milch 50, kakao 5, backpulver 3
+Banane in einem großen Häferl zerdrücken. / Mit Ei, Milch, zarten Haferflocken, Kakao und Backpulver verrühren. / Bei 700 Watt zwei bis zweieinhalb Minuten garen, bis die Mitte fest ist, und kurz abkühlen lassen.
+T: Apfelmus statt Banane
+H: 0
+#arme-ritter|Arme Ritter mit Zimt|FS|1|10|1|crepe|h|Q1ZO|at
+toast 3x, ei 1x, milch 100, butter 8, apfelmus 80, zimt
+Ei mit Milch und Zimt verquirlen und die Brotscheiben darin wenden. / In der Butter je Seite drei Minuten goldbraun braten. / Mit Apfelmus servieren.
+T: Altes Weißbrot oder Semmeln
+H: 0
+#kakao-topfen|Kakaotopfen mit Orange|FS|1|5|1|choc|-|QNZ|al
+topfen 250, milch 50, kakao 8, honig 14, orange 1x
+Topfen mit Milch, Kakao und Honig cremig rühren. / Orange schälen und in Stücke schneiden. / Daraufgeben.
+T: Banane statt Orange
+H: k1
+#kakao-brot|Kakao mit Käsebrot|FS|1|5|1|bread|w|QN|al
+milch 300, kakao 8, honig 7, roggenbrot 1x, gouda 30
+Kakao mit Honig und einem Schuss Milch glatt rühren. / Übrige Milch dazugeben und bei 700 Watt zwei Minuten erwärmen. / Käsebrot dazu essen.
+T: Sojadrink statt Milch
+H: 0
+#ofen-bananen-topfen|Warme Banane mit Topfen|S|1|5|1|toastfruit|w|QNZ|al
+banane 1x, topfen 200, milch 30, walnuss 10, zimt
+Banane in Scheiben mit Zimt bei 700 Watt eine Minute erwärmen. / Topfen mit Milch glatt rühren. / Banane und gehackte Walnüsse daraufgeben.
+T: Apfel statt Banane, dann zwei Minuten
+H: 0

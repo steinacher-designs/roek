@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Location, Media, PercentTemplate, PlanEntry, Recurring, Row, Scan, Session, Settings, Template, Track, WarmupTemplate, WeekGoal } from './types'
+import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Food, FoodDay, FoodLog, Location, MealPlanSaved, Media, OwnRecipe, PantryItem, ShopItem, PercentTemplate, PlanEntry, Recurring, Row, Scan, Session, Settings, Template, Track, WarmupTemplate, WeekGoal } from './types'
 import { LIBRARY } from '../data/exercises'
 import { ROUTINES } from '../data/moves'
 import { pristine } from './merge'
@@ -27,6 +27,13 @@ class RoekDB extends Dexie {
   locations!: Table<Location, string>
   scans!: Table<Scan, string>
   media!: Table<Media, string>
+  foods!: Table<Food, string>
+  foodlog!: Table<FoodLog, string>
+  fooddays!: Table<FoodDay, string>
+  recipes!: Table<OwnRecipe, string>
+  pantry!: Table<PantryItem, string>
+  shopping!: Table<ShopItem, string>
+  mealplans!: Table<MealPlanSaved, string>
   tombstones!: Table<Tombstone, string>
   meta!: Table<{ id: string; value: unknown }, string>
   constructor() {
@@ -38,12 +45,16 @@ class RoekDB extends Dexie {
       plan: 'id, date, recurringId', recurring: 'id', weekGoals: 'id', breaks: 'id', benchmarks: 'id', awards: 'id, &key',
       body: 'id, key, date', locations: 'id', scans: 'id, createdAt', media: 'id', tombstones: 'id, at', meta: 'id',
     })
+    // RØK FUEL: nur neue Tabellen, bestehende Daten bleiben unberührt
+    this.version(2).stores({ foods: 'id, code, last', foodlog: 'id, day, ref', fooddays: 'id', recipes: 'id', pantry: 'id', shopping: 'id', mealplans: 'id' })
   }
 }
 export const db = new RoekDB()
 
 /** Tabellen, die in Backup und Synchronisierung enthalten sind */
-export const SYNC_TABLES = ['settings', 'exercises', 'templates', 'warmups', 'percents', 'sessions', 'activities', 'tracks', 'plan', 'recurring', 'weekGoals', 'breaks', 'benchmarks', 'awards', 'body', 'locations', 'scans'] as const
+export const SYNC_TABLES = ['settings', 'exercises', 'templates', 'warmups', 'percents', 'sessions', 'activities', 'tracks', 'plan', 'recurring', 'weekGoals', 'breaks', 'benchmarks', 'awards', 'body', 'locations', 'scans', 'foods', 'foodlog', 'fooddays', 'recipes', 'pantry', 'shopping', 'mealplans'] as const
+/** Tabellen von RØK FUEL, getrennt löschbar */
+export const FUEL_TABLES = ['foods', 'foodlog', 'fooddays', 'recipes', 'pantry', 'shopping', 'mealplans'] as const
 export type SyncTable = (typeof SYNC_TABLES)[number]
 
 /** Strava erlaubt nur eine kurzlebige Kopie auf dem Gerät. Cloud, Sicherung und Tabellenexport bleiben frei davon. */

@@ -1,0 +1,242 @@
+hafer|Haferflocken|C133000|G|p|A|el:8|2.2
+haferkleie|Haferkleie|C138000|G|p|A|el:8|3.5
+dinkelflocken|Dinkelflocken|C236100|G|p|A|el:8|3.5
+muesli|Müsli mit Trockenfrüchten, ungesüßt|C512300|G|p|A?EFGHN||4.5
+mehl|Weizenmehl glatt|C214100|G|p|A|el:10|1.2
+vollkornmehl|Weizenvollkornmehl|C211000|G|p|A|el:10|1.8
+dinkelmehl|Dinkelmehl|C234000|G|p|A|el:10|2.2
+griess|Weizengrieß|C218000|G|p|A|el:12|1.8
+maisstaerke|Maisstärke|C446000|G|p||el:10|3
+broesel|Semmelbrösel|B821000|G|p|A?GEN|el:8|2.5
+reis|Langkornreis|C352000|G|p|||2.5
+naturreis|Naturreis|C351000|G|p|||3
+quinoa|Quinoa|C118000|G|p|||7
+couscous|Couscous|C119200|G|p|A||3.5
+bulgur|Bulgur|C119100|G|p|A||3.5
+hirse|Hirse|C332000|G|p|||4
+buchweizen|Buchweizen|C322000|G|p|||5
+nudeln|Nudeln aus Hartweizen|E401000|G|p|A?C||2.2
+vknudeln|Vollkornnudeln|E510000|G|p|A?C||2.8
+einudeln|Eiernudeln|E432000|G|v|AC||4
+reisnudeln|Reisnudeln|C559000|G|p|||6
+gnocchi|Gnocchi aus dem Kühlregal|K270000|G|v|A?CG||4.5
+schupfnudeln|Schupfnudeln aus Erdäpfeln|E605000|G|v|A?CG||4.5
+vkbrot|Vollkornbrot|B101000|G|p|A?FGHN|Scheibe:50|4.5
+roggenbrot|Roggenmischbrot|B271000|G|p|A?FGHN|Scheibe:50|4
+semmel|Semmel|B511000|G|p|A?FGN|Stück:60|6
+toast|Vollkorntoast|B111200|G|p|A?FGN|Scheibe:30|3.5
+baguette|Baguette|B781200|G|p|A?FGN||5
+fladenbrot|Fladenbrot|B782100|G|p|A?GN||5
+tortilla|Weizentortilla|B783012|G|p|A|Stück:62|6
+knaecke|Roggenknäckebrot|B6A2000|G|p|A?GN|Scheibe:10|6
+reiswaffel|Reiswaffeln, ungesalzen|C532700|G|p|?AGN|Stück:8|9
+pizzateig|Pizzateig, frisch|D079000|G|p|A||4.5
+blaetterteig|Blätterteig|D072000|G|p|A?G||5
+knoedelbrot|Knödelbrot|B511000|G|p|A?G||5
+popcorn|Popcornmais|C533000|S|p|||3
+erdaepfel|Erdäpfel, geschält gewogen|K110100|O|p||Stück:90|1.8
+erdaepfelschale|Erdäpfel mit Schale|K120100|O|p||Stück:100|1.8
+suesskartoffel|Süßkartoffel|K420100|O|p||Stück:300|3
+zwiebel|Zwiebel|G480100|O|p||Stück:80|1.5
+rotezwiebel|Rote Zwiebel|G480100|O|p||Stück:80|2
+jungzwiebel|Jungzwiebel|G482100|O|p||Stück:15|7
+knoblauch|Knoblauch|G490100|O|p||Zehe:3|9
+ingwer|Ingwer, frisch|R211200|O|p||cm:8|8
+karotte|Karotten|G620100|O|p||Stück:80|1.6
+paprika|Rote Paprika|G543100|O|p||Stück:160|4.5
+gelbpaprika|Gelbe Paprika|G542100|O|p||Stück:160|4.5
+tomate|Tomaten|G561100|O|p||Stück:80|3.5
+kirschtomate|Kirschtomaten|G561100|O|p|||6
+gurke|Salatgurke|G520100|O|p||Stück:400|2.5
+zucchini|Zucchini|G582100|O|p||Stück:200|3
+melanzani|Melanzani|G510100|O|p||Stück:300|3.5
+brokkoli|Brokkoli|G312100|O|p|||4
+karfiol|Karfiol|G311100|O|p|||3.5
+spinat|Blattspinat, frisch|G211100|O|p|||9
+champignon|Champignons|K701100|O|p|||7
+eierschwammerl|Eierschwammerl|K713100|O|p|||20
+kopfsalat|Kopfsalat|G105100|O|p|||6
+eisberg|Eisbergsalat|G103100|O|p|||4
+rucola|Rucola|G130100|O|p|||14
+vogerl|Vogerlsalat|G104100|O|p|||16
+weisskraut|Weißkraut|G342100|O|p|||1.5
+rotkraut|Rotkraut|G341100|O|p|||2
+chinakohl|Chinakohl|G321100|O|p|||3
+lauch|Lauch|G470100|O|p||Stange:200|3.5
+stangensellerie|Stangensellerie|G220100|O|p|L||4
+sellerie|Knollensellerie|G660100|O|p|L||3
+kuerbis|Hokkaidokürbis|G581000|O|p|||2.5
+rotebete|Rote Rüben, gekocht|G613132|O|p|||4
+radieschen|Radieschen|G691100|O|p|||6
+fisolen|Fisolen|G710100|O|p|||6
+kohlrabi|Kohlrabi|G331100|O|p|||3
+kohlsprossen|Kohlsprossen|G332100|O|p|||5
+spargel|Spargel|G450100|O|p|||12
+petersilie|Petersilie|G250100|O|p||el:4|15
+schnittlauch|Schnittlauch|G081100|O|p||el:4|25
+basilikum|Basilikum|G061000|O|p||el:3|25
+kren|Kren, frisch|G630100|O|p||el:8|12
+chili|Rote Chilischote|G554100|O|p||Stück:10|15
+apfel|Apfel|F110100|O|p||Stück:150|2.5
+banane|Banane|F503100|O|p||Stück:120|1.8
+birne|Birne|F130100|O|p||Stück:160|3.2
+orange|Orange|F603100|O|p||Stück:160|2.5
+zitronensaft|Zitronensaft|F601600|O|p||el:15|6
+limettensaft|Limettensaft|F602600|O|p||el:15|8
+mango|Mango|F516100|O|p|||6
+ananas|Ananas|F501100|O|p|||3
+kiwi|Kiwi|F514100|O|p||Stück:75|5
+erdbeere|Erdbeeren|F301100|O|p|||8
+heidelbeere|Heidelbeeren|F304100|O|p|||12
+himbeere|Himbeeren|F302100|O|p|||14
+beerentk|Beerenmischung, tiefgekühlt|F092100|T|p|||6
+zwetschke|Zwetschken|F220100|O|p||Stück:30|4
+marille|Marillen|F201100|O|p||Stück:45|5
+traube|Weintrauben|F310100|O|p|||5
+avocado|Avocado|F502100|O|p||Stück:140|9
+dattel|Datteln, getrocknet|F504400|S|p||Stück:8|10
+rosine|Rosinen|F840100|S|p|?O|el:10|6
+preiselbeere|Preiselbeermarmelade|F4A1900|S|p||el:20|8
+marmelade|Marmelade|S132000|S|p||el:20|6
+apfelmus|Apfelmus|F921900|S|p||el:20|3
+zwiebeltk|Suppengemüse, tiefgekühlt|G992200|T|p|?L||4
+erbsentk|Erbsen, tiefgekühlt|G760200|T|p|||3.5
+spinattk|Blattspinat, tiefgekühlt|G211200|T|p|||3.5
+brokkolitk|Brokkoli, tiefgekühlt|G312200|T|p|||3.5
+pfannengemuese|Asiagemüse|G994100|T|p|?FL||4.5
+pommes|Pommes frites fürs Rohr, tiefgekühlt|K130200|T|p|||3
+mais|Mais, Dose, abgetropft|G570902|S|p||Dose:285|5
+dosentomate|Tomaten, gehackt, Dose|G568900|S|p||Dose:400|3
+passata|Passierte Tomaten|R161200|S|p|||2.5
+tomatenmark|Tomatenmark|R160000|S|p||el:15|7
+sauerkraut|Sauerkraut|G345100|S|p|||3
+essiggurkerl|Essiggurkerl|G520802|S|p|?M|Stück:25|8
+kapern|Kapern|G012902|S|p||el:8|25
+oliven|Oliven|H520800|S|p||Stück:4|12
+trockentomate|Getrocknete Tomaten in Öl|G569902|S|p|?O|Stück:8|16
+kidney|Kidneybohnen, Dose, abgetropft|H742902|S|p||Dose:250|4
+weissebohnen|Weiße Bohnen, Dose, abgetropft|H740902|S|p||Dose:250|4
+kichererbsen|Kichererbsen, Dose, abgetropft|H720902|S|p||Dose:250|4
+linsendose|Linsen, Dose, abgetropft|H730902|S|p||Dose:250|4
+rotelinsen|Rote Linsen, trocken|H730000|S|p|||5
+linsen|Berglinsen, trocken|H725100|S|p|||6
+edamame|Edamame ohne Schote|G750100|T|p|F||9
+tofu|Tofu natur|H861000|S|p|F||9
+sojaschnetzel|Sojagranulat, trocken|H765000|S|p|F||10
+hummus|Hummus|H960000|S|p|N||9
+milch|Milch 1,5 % Fett|M111200|M|v|G|el:15|1.5
+vollmilch|Milch 3,5 % Fett|M113300|M|v|G|el:15|1.6
+haferdrink|Haferdrink, ungesüßt|C660000|D|p|A||2
+sojadrink|Sojadrink, ungesüßt|H841100|D|p|F||2
+joghurt|Joghurt 3,5 % Fett|M141300|M|v|G|el:15|2.5
+magerjoghurt|Joghurt 1,5 % Fett|M141200|M|v|G|el:15|2.5
+sojajoghurt|Sojajoghurt, ungesüßt|H844000|M|p|F|el:15|4
+skyr|Skyr|M710100|M|v|G|el:20|5
+topfen|Magertopfen|M713100|M|v|G|el:25|4.5
+topfen20|Topfen 20 % Fett|M713300|M|v|G|el:25|5
+buttermilch|Buttermilch|M150000|M|v|G||1.8
+huettenkaese|Hüttenkäse|M711300|M|v|G|el:20|6.5
+rahm|Sauerrahm|M172500|M|v|G|el:20|4.5
+obers|Schlagobers|M173800|M|v|G|el:10|6
+frischkaese|Frischkäse natur|M710700|M|v|G|el:20|8
+butter|Butter|Q630000|M|v|G|el:12;tl:5|9
+mozzarella|Mozzarella|M032100|M|v|G|Stück:125|9
+feta|Feta|M012200|M|v|G||12
+bergkaese|Bergkäse, gerieben|M302600|M|v|G|el:8|14
+gouda|Gouda|M402600|M|v|G|Scheibe:25|10
+parmesan|Parmesan, gerieben|M306400|M|v|G|el:6|20
+halloumi|Halloumi|M524500|M|v|G||16
+ricotta|Ricotta|M741600|M|v|G|el:20|8
+ei|Ei|E111100|M|v|C|Stück:55|6
+eiklar|Eiklar|E113100|M|v|C|Stück:33|7
+huhn|Hühnerbrust|V416100|F|m|||14
+haxe|Hühnerunterkeulen mit Haut|V4B5100|F|m||Stück:110|7
+pute|Putenbrust|V486100|F|m|||16
+putenschinken|Putenschinken|W561000|F|m|?GFL|Scheibe:20|18
+faschiertes|Rindfaschiertes|U010100|F|m|||13
+gemischt|Gemischtes Faschiertes|U050100|F|ms|||10
+gulasch|Rindsgulaschfleisch|U151100|F|m|||17
+rindhuefte|Rindshüfte|U284100|F|m|||24
+kalbschnitzel|Kalbsschnitzel|U342100|F|m||Stück:140|32
+schnitzel|Schweinsschnitzel|U541100|F|ms||Stück:140|11
+schweinsfilet|Schweinslungenbraten|U611100|F|ms|||15
+schinken|Kochschinken|W424000|F|ms|?GFLM|Scheibe:20|16
+speck|Schinkenspeck, mager|U681700|F|ms|||18
+frankfurter|Frankfurter Würstel|W211200|F|ms|?AFGLM|Stück:50|10
+lachs|Lachsfilet|T410100|F|f|D||26
+raeucherlachs|Räucherlachs|T410600|F|f|D||38
+thunfisch|Thunfisch im eigenen Saft, abgetropft|T121902|S|f|D|Dose:130|14
+kabeljau|Kabeljaufilet|T204100|F|f|D||22
+seelachs|Seelachsfilet|T207100|T|f|D||12
+forelle|Forellenfilet|T422112|F|f|D||24
+garnelen|Garnelen, geschält|T753100|T|f|B||25
+sardinen|Sardinen in Öl, abgetropft|T105702|S|f|D|Dose:90|16
+rapsoel|Rapsöl|Q180000|S|p||el:10;tl:4|3
+olivenoel|Olivenöl|Q120000|S|p||el:10;tl:4|11
+sesamoel|Sesamöl|Q230000|S|p|N|el:10;tl:4|18
+kernoel|Kürbiskernöl|Q250000|S|p||el:10;tl:4|28
+kokosmilch|Kokosmilch|H154000|S|p|||5
+kokosraspel|Kokosraspeln|H150400|S|p||el:6|10
+erdnussmus|Erdnussmus|H110800|S|p|E?HN|el:18;tl:7|10
+erdnuesse|Erdnüsse, geröstet|H110600|S|p|E?HN|el:10|8
+mandeln|Mandeln|H210100|S|p|H?E|el:10|14
+walnuss|Walnüsse|H120100|S|p|H?E|el:10|15
+haselnuss|Haselnüsse, gemahlen|H130400|S|p|H?E|el:8|14
+cashew|Cashewkerne|H170100|S|p|H?E|el:10|16
+kuerbiskerne|Kürbiskerne|H310100|S|p||el:10|14
+sonnenblumenkerne|Sonnenblumenkerne|H430100|S|p||el:10|6
+sesam|Sesam|H420100|S|p|N|el:9|8
+tahin|Tahin|Q901000|S|p|N|el:18;tl:7|14
+leinsamen|Leinsamen, geschrotet|H410400|S|p||el:9|5
+chia|Chiasamen|H480100|S|p||el:11|10
+mohn|Mohn, gemahlen|H450400|S|p||el:8|14
+honig|Honig|S120000|S|v||el:20;tl:7|11
+ahorn|Ahornsirup|S151100|S|p||el:20;tl:7|20
+zucker|Zucker|S111000|S|p||el:13;tl:4|1.5
+staubzucker|Staubzucker|S111100|S|p||el:8|2.5
+vanillezucker|Vanillezucker|S114000|S|p||Päckchen:8|12
+kakao|Kakaopulver, entölt|S713000|S|p||el:6|14
+schoko|Zartbitterschokolade|S560000|S|p|?EFGH|Rippe:16|14
+sojasauce|Sojasauce|R143000|S|p|AF|el:15|8
+senf|Senf|R132000|S|p|M|tl:5;el:15|5
+ketchup|Ketchup|R141100|S|p|?L|el:15|4
+essig|Apfelessig|R123100|S|p|?O|el:12|2.5
+balsamico|Balsamicoessig|R125000|S|p|O|el:12|8
+miso|Misopaste|H862200|S|p|F?A|el:18|18
+bruehe|Gemüsesuppenwürze|R821000|S|p|L?AFGM|tl:5|14
+backpulver|Backpulver|R421100|S|p||Päckchen:16;tl:4|10
+germ|Trockengerm|R458000|S|p||Päckchen:7|35
+hefeflocken|Hefeflocken|K762400|S|p||el:5|30
+mandeldrink|Mandeldrink, ungesüßt|H800000|D|p|H||2.5
+orangensaft|Orangensaft|F603600|D|p|||2.5
+wasser|Wasser|N110000|D|p|||0
+salz|Salz||S|p|||
+pfeffer|Pfeffer||S|p|||
+zimt|Zimt||S|p|||
+curry|Currypulver||S|p|?LM||
+paprikapulver|Paprikapulver, edelsüß||S|p|||
+rauchpaprika|Geräuchertes Paprikapulver||S|p|||
+kuemmel|Kümmel||S|p|||
+kreuzkuemmel|Kreuzkümmel||S|p|||
+oregano|Oregano||S|p|||
+thymian|Thymian||S|p|||
+rosmarin|Rosmarin||S|p|||
+majoran|Majoran||S|p|||
+lorbeer|Lorbeerblatt||S|p|||
+muskat|Muskatnuss||S|p|||
+dille|Dille||O|p|||
+minze|Minze||O|p|||
+koriander|Koriandergrün||O|p|||
+kurkuma|Kurkuma||S|p|||
+garam|Garam Masala||S|p|?LM||
+pesto|Basilikumpesto, Glas|X372012|S|v|GH?EF|el:15|12
+tortelloni|Tortelloni mit Ricotta und Spinat, getrocknet|E609100|G|v|ACG||7
+granola|Knuspermüsli, gekauft|C514200|G|p|A?EFGHN|el:10|5
+huhngegart|Hühnerfleisch, vorgegart|V4A6182|F|m|||18
+reisgekocht|Reis, vorgekocht|C352032|G|p|||3
+nudelngekocht|Nudeln, vorgekocht|E401032|G|p|A?C||2
+erdgekocht|Erdäpfel, vorgekocht|K110132|O|p||Stück:85|2.5
+eigekocht|Ei, hart gekocht|E111132|M|v|C|Stück:55|7
+kaisergemuese|Kaisergemüse, tiefgekühlt|G090200|T|p|||3.5
+ajvar|Ajvar|G898400|S|p||el:20|8
+edamer|Edamer|M401600|M|v|G|Scheibe:25|9

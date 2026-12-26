@@ -1,0 +1,520 @@
+#huhn-reis-brokkoli|Hühnerbrust mit Reis und Brokkoli|MA|2|25|1|greens|h|NP|al
+huhn 320, reis 160, brokkoli 400, olivenoel 14, sojasauce 20, knoblauch 1x, salz, pfeffer
+Reis nach Packung kochen. / Hühnerbrust salzen und im Öl auf jeder Seite fünf bis sechs Minuten braten, bis sie durch ist. / Brokkoli fünf Minuten dämpfen. / Knoblauch kurz in der Pfanne rösten, mit Sojasauce und einem Schuss Wasser ablöschen und darübergeben.
+T: Putenbrust oder Tofu, Naturreis statt Reis
+H: k3 t
+#huhn-curry|Hühnercurry mit Kokosmilch|MA|3|30|1|curry|h|NP|in
+huhn 450, kokosmilch 250, dosentomate 400, zwiebel 1x, knoblauch 2x, ingwer 10, reis 210, rapsoel 10, curry, salz
+Zwiebel, Knoblauch und Ingwer fein hacken und im Öl anschwitzen. / Currypulver kurz mitrösten, Hühnerstücke dazugeben und rundum anbraten. / Tomaten und Kokosmilch zugießen und 15 Minuten köcheln. / Mit Reis servieren.
+T: Kichererbsen statt Huhn, dann vegan
+H: k3 t
+#rotes-linsencurry|Rotes Linsencurry|MA|3|25|1|curry|h|P|in
+rotelinsen 210, kokosmilch 200, dosentomate 400, spinattk 200, zwiebel 1x, knoblauch 2x, ingwer 10, reis 180, rapsoel 10, curry, salz
+Zwiebel, Knoblauch und Ingwer im Öl anschwitzen, Currypulver kurz mitrösten. / Linsen, Tomaten, Kokosmilch und 400 ml Wasser zugeben und 15 Minuten köcheln. / Spinat unterrühren und erwärmen, mit Salz abschmecken. / Mit Reis servieren.
+T: Fladenbrot statt Reis
+H: k4 t
+#chili-con-carne|Chili con Carne|MA|4|40|1|bowl2|h|PN1|me
+faschiertes 400, kidney 500, mais 200, dosentomate 800, zwiebel 2x, knoblauch 2x, tomatenmark 30, rapsoel 10, reis 200, kreuzkuemmel, paprikapulver, chili 1x, salz
+Zwiebel und Knoblauch im Öl anschwitzen, Faschiertes dazugeben und krümelig braten, bis es durch ist. / Tomatenmark und Gewürze kurz mitrösten. / Tomaten, Bohnen und Chili zugeben und 25 Minuten köcheln, Mais zuletzt erwärmen. / Mit Reis servieren.
+T: Sojagranulat statt Faschiertem
+H: k3 t
+#chili-sin-carne|Chili sin Carne|MA|4|35|1|bowl2|h|PN1|me
+sojaschnetzel 100, kidney 500, mais 200, dosentomate 800, zwiebel 2x, paprika 1x, knoblauch 2x, tomatenmark 30, rapsoel 15, reis 200, kreuzkuemmel, rauchpaprika, salz
+Sojagranulat mit 250 ml heißem Wasser übergießen und zehn Minuten quellen lassen. / Zwiebel, Paprika und Knoblauch im Öl anbraten, Granulat und Gewürze mitrösten. / Tomatenmark, Tomaten und Bohnen zugeben und 20 Minuten köcheln. / Mais unterrühren und mit Reis servieren.
+T: Rote Linsen statt Sojagranulat
+H: k4 t
+#spaghetti-bolognese|Spaghetti Bolognese|MA|4|45|1|pasta|h|PN|it
+nudeln 360, faschiertes 400, passata 600, karotte 2x, zwiebel 1x, sellerie 80, knoblauch 2x, tomatenmark 30, olivenoel 12, parmesan 30, oregano, salz, pfeffer
+Zwiebel, Karotten und Sellerie sehr fein würfeln und im Öl weich braten. / Faschiertes dazugeben und kräftig anbraten, bis es durch ist. / Tomatenmark, Knoblauch und Oregano mitrösten, Passata und 150 ml Wasser zugeben und 30 Minuten sanft köcheln. / Mit Nudeln und Parmesan servieren.
+T: Berglinsen statt Faschiertem
+H: k3 t
+#linsen-bolognese|Linsenbolognese|MA|3|35|1|pasta|h|P|it
+vknudeln 270, rotelinsen 150, passata 500, karotte 2x, zwiebel 1x, knoblauch 2x, tomatenmark 20, olivenoel 12, oregano, salz
+Gemüse fein würfeln und im Öl weich braten. / Linsen, Tomatenmark und Oregano dazugeben, Passata und 300 ml Wasser zugießen. / 18 Minuten köcheln, bis die Linsen weich sind. / Mit Vollkornnudeln servieren.
+T: Berglinsen aus der Dose, dann reichen zehn Minuten
+H: k4 t
+#carbonara|Spaghetti Carbonara mit Ei|MA|2|20|2|carbonara|h||it
+nudeln 200, speck 80, ei 2x, parmesan 40, pfeffer, salz
+Nudeln bissfest kochen, eine Tasse Kochwasser aufheben. / Speck in Streifen knusprig braten. / Eier mit Parmesan und viel Pfeffer verquirlen. / Nudeln in der Pfanne vom Herd ziehen, Eier und etwas Kochwasser unterrühren, bis eine cremige Sauce entsteht.
+T: Champignons statt Speck
+H: 0 Sofort essen, die Eier sind nicht ganz durchgegart.
+#thunfischnudeln|Thunfisch-Tomaten-Pasta|MA|2|18|1|quickpasta|h|QN|it
+nudeln 200, thunfisch 260, dosentomate 400, zwiebel 1x, knoblauch 1x, kapern 10, olivenoel 10, oregano, salz
+Nudeln kochen. / Zwiebel und Knoblauch im Öl anschwitzen, Tomaten und Oregano zugeben und zehn Minuten köcheln. / Thunfisch und Kapern unterheben und mit den Nudeln vermischen.
+T: Oliven statt Kapern
+H: k2
+#pasta-aglio|Nudeln mit Knoblauch, Öl und Chili|MA|2|15|1|pasta|h|Q|it
+nudeln 200, olivenoel 30, knoblauch 4x, chili 1x, petersilie 12, parmesan 20, salz
+Nudeln kochen und etwas Kochwasser aufheben. / Knoblauch in Scheiben und Chili im Öl langsam goldgelb ziehen lassen. / Nudeln mit einem Schuss Kochwasser untermischen, Petersilie und Parmesan dazugeben.
+T: Ohne Parmesan vegan
+H: k1
+#nudeln-brokkoli-huhn|Nudeln mit Huhn und Brokkoli|MA|2|22|1|greens|h|N|it
+nudeln 180, huhn 280, brokkoli 300, frischkaese 60, milch 100, knoblauch 1x, olivenoel 8, salz, pfeffer
+Nudeln kochen und Brokkoli die letzten vier Minuten mitgaren. / Huhn in Streifen im Öl durchbraten, Knoblauch kurz mitbraten. / Frischkäse und Milch einrühren und alles vermengen.
+T: Tiefgekühlter Brokkoli, Pute statt Huhn
+H: k2
+#onepot-pasta|One-Pot-Nudeln mit Gemüse|MA|2|20|1|mince|h|1|it
+nudeln 200, zucchini 1x, paprika 1x, kirschtomate 200, zwiebel 1x, frischkaese 60, bruehe 8, oregano, salz
+Gemüse klein schneiden. / Alles außer dem Frischkäse mit 500 ml Wasser in einen Topf geben und aufkochen. / Zwölf Minuten unter Rühren kochen, bis das Wasser fast weg ist. / Frischkäse unterrühren.
+T: Hummus statt Frischkäse, dann vegan
+H: k2
+#pesto-nudeln-weisse-bohnen|Nudeln mit weißen Bohnen und Spinat|MA|2|18|1|quickpasta|h|N|it
+vknudeln 180, weissebohnen 250, spinat 150, knoblauch 2x, trockentomate 5x, olivenoel 12, zitronensaft 15, salz, pfeffer
+Nudeln kochen, etwas Kochwasser aufheben. / Knoblauch und gehackte getrocknete Tomaten im Öl anbraten, Bohnen dazugeben. / Spinat zusammenfallen lassen, Nudeln und Kochwasser unterheben und mit Zitronensaft abschmecken.
+T: Kichererbsen statt Bohnen
+H: k2
+#lasagne|Gemüselasagne mit Linsen|MA|4|70|2|redpasta|hb|P|it
+nudeln 200, linsendose 250, passata 700, zucchini 1x, karotte 2x, zwiebel 1x, mozzarella 1x, parmesan 30, ricotta 200, olivenoel 12, oregano, salz
+Lasagneblätter verwenden. Gemüse klein würfeln und im Öl anbraten. / Passata, Linsen und Oregano zugeben und zehn Minuten köcheln. / Sauce, Blätter und Ricotta abwechselnd in eine Form schichten, mit Mozzarella und Parmesan abschließen. / Bei 180 Grad 35 Minuten backen und zehn Minuten rasten lassen.
+T: Faschiertes statt Linsen
+H: k3 t
+#gnocchi-pfanne|Gnocchipfanne mit Spinat und Tomaten|MA|2|15|1|redpasta|h|Q1|it
+gnocchi 500, spinat 150, kirschtomate 250, mozzarella 1x, knoblauch 1x, olivenoel 14, salz, pfeffer
+Gnocchi ohne Vorkochen im Öl acht Minuten goldbraun braten. / Tomaten und Knoblauch dazugeben und drei Minuten braten. / Spinat unterheben, Mozzarella darüberzupfen und zugedeckt schmelzen lassen.
+T: Tiefgekühlter Spinat, aufgetaut und ausgedrückt
+H: k1
+#kaesespaetzle|Käsnocken mit Röstzwiebeln|MA|2|35|2|gourmet|h|O|at
+mehl 200, ei 2x, milch 100, bergkaese 100, zwiebel 2x, butter 20, schnittlauch 8, salz, muskat
+Mehl, Eier, Milch, Salz und Muskat zu einem zähen Teig verrühren und zehn Minuten rasten lassen. / Zwiebeln in Ringen in der Butter langsam goldbraun rösten. / Teig durch ein Nockensieb in kochendes Salzwasser drücken und abschöpfen, sobald die Nocken oben schwimmen. / In der Pfanne mit Käse schichten, schmelzen lassen und mit Zwiebeln und Schnittlauch servieren. Dazu passt grüner Salat.
+T: Gouda statt Bergkäse
+H: k2
+#krautfleckerl|Krautfleckerl|MA|3|35|1|gourmet|h|OP|at
+nudeln 240, weisskraut 600, zwiebel 1x, rapsoel 20, zucker 10, essig 12, bruehe 5, kuemmel, salz, pfeffer
+Fleckerl oder kurze Nudeln kochen. / Zucker im Öl hell karamellisieren, Zwiebel und fein geschnittenes Kraut dazugeben und kräftig anrösten. / Mit Essig, etwas Wasser und Suppenwürze ablöschen und 20 Minuten weich dünsten. / Mit Kümmel würzen und mit den Fleckerln vermischen.
+T: Speck dazu, wenn du magst
+H: k3
+#schinkenfleckerl|Schinkenfleckerl aus dem Rohr|MA|3|45|1|carbonara|hb|OP|at
+nudeln 240, schinken 180, ei 2x, rahm 200, gouda 50, zwiebel 1x, butter 10, broesel 15, salz, pfeffer, muskat
+Rohr auf 180 Grad vorheizen, Nudeln knapp bissfest kochen. / Zwiebel in Butter anschwitzen, Schinken würfeln. / Rahm mit Eiern und Gewürzen verquirlen und mit Nudeln, Schinken und Zwiebel mischen. / In eine Form füllen, Käse und Brösel daraufgeben und 25 Minuten backen.
+T: Putenschinken oder Champignons
+H: k2 t
+#wiener-schnitzel|Kalbsschnitzel mit Petersilerdäpfeln|MA|2|40|2|crispy|h|O|at
+kalbschnitzel 2x, mehl 30, ei 1x, broesel 60, rapsoel 40, erdaepfel 5x, butter 10, petersilie 10, zitronensaft 10, salz
+Erdäpfel weich kochen. / Schnitzel dünn klopfen, salzen und in Mehl, verquirltem Ei und Bröseln wenden, Brösel nicht andrücken. / In reichlich heißem Öl schwimmend je zwei bis drei Minuten goldbraun backen und abtropfen lassen. / Erdäpfel in Butter und Petersilie schwenken, mit Zitrone servieren. Eingerechnet ist nur das Öl, das am Schnitzel bleibt.
+T: Schweinsschnitzel oder Hühnerbrust
+H: k1
+#ofenschnitzel|Hühnerschnitzel aus dem Rohr|MA|2|35|1|crispy|b|N|at
+huhn 320, haferkleie 30, broesel 40, ei 1x, senf 10, rapsoel 12, erdaepfelschale 5x, joghurt 120, schnittlauch 6, paprikapulver, salz
+Rohr auf 210 Grad vorheizen. Erdäpfel in Spalten mit der Hälfte vom Öl und Salz auf ein Blech geben und 10 Minuten vorbacken. / Hühnerbrust flach schneiden, mit Senf bestreichen und in Ei und der Brösel-Kleie-Mischung wenden. / Mit restlichem Öl beträufeln, zu den Erdäpfeln legen und 20 Minuten backen, einmal wenden. / Mit Schnittlauchjoghurt servieren.
+T: Kürbiskerne in der Panier
+H: k2
+#erdaepfelgulasch|Erdäpfelgulasch mit Würstel|MA|3|40|1|redpasta|h|OP|at
+erdaepfel 9x, zwiebel 2x, frankfurter 3x, tomatenmark 20, rapsoel 12, essig 6, bruehe 10, paprikapulver, majoran, kuemmel, salz
+Zwiebeln fein schneiden und im Öl goldbraun rösten. / Vom Herd nehmen, Paprikapulver und Tomatenmark einrühren und sofort mit Essig und 700 ml Wasser ablöschen. / Erdäpfelwürfel und Gewürze zugeben und 25 Minuten weich kochen. / Würstel in Scheiben fünf Minuten mitziehen lassen.
+T: Räuchertofu statt Würstel
+H: k3
+#rindsgulasch|Rindsgulasch|MA|4|150|2|stew|h|OPN|at
+gulasch 800, zwiebel 7x, tomatenmark 30, rapsoel 20, essig 12, bruehe 8, semmel 4x, paprikapulver, majoran, kuemmel, knoblauch 2x, salz
+Zwiebeln fein schneiden und im Öl langsam goldbraun rösten. / Paprikapulver und Tomatenmark einrühren, sofort mit Essig und einem halben Liter Wasser ablöschen. / Fleischwürfel, Knoblauch und Gewürze zugeben und zugedeckt zwei Stunden sanft schmoren, bei Bedarf Wasser nachgießen. / Mit Semmeln servieren.
+T: Erdäpfel statt Semmeln
+H: k3 t
+#tafelspitz-kren|Gekochtes Rindfleisch mit Erdäpfeln und Kren|MA|4|140|2|steak|h|OPN|at
+rindhuefte 700, karotte 3x, sellerie 120, lauch 0.5x, erdaepfel 10x, apfelmus 120, kren 25, butter 15, lorbeer, salz, pfeffer
+Zwei Liter Salzwasser mit Lorbeer und Pfeffer aufkochen, Fleisch einlegen und knapp zwei Stunden leicht sieden lassen. / Das Gemüse die letzten 30 Minuten mitgaren. / Erdäpfel kochen, reiben und in Butter braten. / Geriebenen Kren mit Apfelmus verrühren. Fleisch quer zur Faser aufschneiden und mit Gemüse servieren.
+T: Schnittlauchsauce statt Apfelkren
+H: k3 Die Suppe extra aufheben.
+#faschierte-laberl|Faschierte Laberl mit Erdäpfelpüree|MA|3|40|2|burger|h|OP|at
+gemischt 400, semmel 1x, ei 1x, zwiebel 1x, senf 10, rapsoel 12, erdaepfel 8x, milch 120, butter 15, petersilie 8, majoran, salz, pfeffer
+Semmel in Wasser einweichen und ausdrücken, Zwiebel fein hacken. / Mit Faschiertem, Ei, Senf, Petersilie und Gewürzen verkneten und neun Laberl formen. / Im Öl bei mittlerer Hitze je Seite fünf bis sechs Minuten ganz durchbraten. / Erdäpfel weich kochen und mit warmer Milch und Butter stampfen.
+T: Nur Rindfaschiertes
+H: k2 t
+#gefuellte-paprika|Gefüllte Paprika mit Reis|MA|4|70|2|veg|hb|OPN|at
+paprika 4x, faschiertes 350, reis 100, zwiebel 1x, ei 1x, passata 700, zucker 5, rapsoel 10, majoran, knoblauch 1x, salz, pfeffer
+Reis halb gar kochen. Paprika aushöhlen. / Faschiertes mit Reis, Ei, gehackter Zwiebel, Knoblauch und Majoran mischen und in die Paprika füllen. / Passata mit Zucker, Öl und Salz in eine Form geben, Paprika hineinsetzen. / Zugedeckt bei 180 Grad 50 Minuten garen.
+T: Rote Linsen und Feta statt Faschiertem
+H: k3 t
+#semmelknoedel-schwammerl|Semmelknödel mit Schwammerlsauce|MA|3|45|2|mushrooms|h|O|at
+knoedelbrot 250, milch 250, ei 2x, zwiebel 2x, champignon 500, rahm 150, butter 25, mehl 15, petersilie 16, salz, pfeffer, muskat
+Knödelbrot mit lauwarmer Milch, Eiern, der halben gerösteten Zwiebel, Petersilie und Gewürzen mischen und 15 Minuten ziehen lassen. / Sechs Knödel formen und 15 Minuten in siedendem Salzwasser garen. / Champignons in der restlichen Butter mit Zwiebel scharf anbraten, mit Mehl stauben und mit 200 ml Wasser aufgießen. / Rahm einrühren und mit den Knödeln servieren.
+T: Eierschwammerl in der Saison
+H: k2 t Knödel einzeln einfrieren.
+#eierschwammerl-ei|Eierschwammerl mit Ei|MA|2|20|1|mushrooms|h|O1|at
+eierschwammerl 400, ei 4x, zwiebel 1x, butter 15, petersilie 10, roggenbrot 2x, salz, pfeffer
+Schwammerl putzen und größere zerteilen. / Zwiebel in Butter anschwitzen, Schwammerl kräftig mitbraten, bis die Flüssigkeit weg ist. / Verquirlte Eier darübergießen und stocken lassen. / Mit Petersilie und Brot servieren.
+T: Champignons außerhalb der Saison
+H: 0
+#eiernockerl|Eiernockerl mit grünem Salat|MA|2|25|1|scramble|h|O|at
+mehl 180, milch 90, ei 5x, butter 20, schnittlauch 10, kopfsalat 150, essig 12, rapsoel 10, salz
+Aus Mehl, Milch, einem Ei und Salz einen zähen Teig rühren. / Mit einem Löffel kleine Nockerl ins kochende Salzwasser stechen und fünf Minuten ziehen lassen, abseihen. / In Butter schwenken, vier verquirlte Eier darübergießen und stocken lassen. / Mit Schnittlauch und mariniertem Salat servieren.
+T: Fertige Nockerl aus dem Kühlregal
+H: 0
+#spinat-spiegelei|Cremespinat mit Rösterdäpfeln und Spiegelei|MA|2|30|1|eggs|h|O|at
+spinattk 400, ei 4x, erdaepfel 6x, milch 100, mehl 10, butter 10, rapsoel 14, knoblauch 1x, salz, muskat
+Erdäpfel kochen, schälen und in Scheiben in der Hälfte vom Öl knusprig braten. / Butter schmelzen, Mehl einrühren, mit Milch aufgießen und Spinat mit Knoblauch darin erwärmen. / Eier im restlichen Öl braten. / Spinat würzen und alles zusammen anrichten.
+T: Fertige Erdäpfel vom Vortag
+H: k1
+#kaspressknoedel|Kaspressknödel in klarer Suppe|MA|3|35|2|soup|h|O|at
+knoedelbrot 180, milch 150, ei 2x, bergkaese 120, zwiebel 1x, rapsoel 20, bruehe 20, schnittlauch 10, petersilie 8, salz, muskat
+Knödelbrot mit lauwarmer Milch, Eiern, Käse, gerösteter Zwiebel, Petersilie und Gewürzen verkneten und 15 Minuten rasten lassen. / Sechs flache Laibchen formen und im Öl je Seite vier Minuten braten. / Suppenwürze in 900 ml kochendem Wasser auflösen und die Knödel darin servieren, mit Schnittlauch bestreuen.
+T: Mit Krautsalat statt Suppe
+H: k2 t
+#frittatensuppe|Frittatensuppe|MA|2|20|1|soup|h|O|at
+mehl 60, milch 120, ei 1x, rapsoel 6, bruehe 15, karotte 1x, schnittlauch 8, salz
+Mehl, Milch, Ei und Salz glatt rühren und dünne Palatschinken im Öl backen. / Einrollen und in feine Streifen schneiden. / Suppenwürze mit 700 ml Wasser und Karottenstiften acht Minuten kochen. / Frittaten einlegen und mit Schnittlauch bestreuen.
+T: Haferdrink statt Milch
+H: k1 Frittaten und Suppe getrennt aufheben.
+#kuerbiscremesuppe|Kürbiscremesuppe mit Kernöl|MA|3|30|1|soup|hm|OP|at
+kuerbis 700, erdaepfel 2x, zwiebel 1x, bruehe 12, obers 60, rapsoel 8, kernoel 9, kuerbiskerne 20, roggenbrot 3x, ingwer 6, salz
+Zwiebel im Öl anschwitzen, Kürbis und Erdäpfel würfeln und mitrösten. / Ingwer, Suppenwürze und 800 ml Wasser zugeben und 18 Minuten weich kochen. / Fein pürieren und Obers einrühren. / Mit Kernöl, Kürbiskernen und Brot servieren.
+T: Kokosmilch statt Obers, dann vegan
+H: k3 t
+#erdaepfelsuppe|Alt-Wiener Erdäpfelsuppe|MA|4|40|1|creamsoup|h|OP|at
+erdaepfel 7x, karotte 2x, sellerie 100, champignon 150, zwiebel 1x, rahm 100, mehl 15, rapsoel 12, bruehe 15, majoran, kuemmel, lorbeer, salz
+Zwiebel, Karotten und Sellerie im Öl anschwitzen und mit Mehl stauben. / Mit 1,2 Liter Wasser aufgießen, Erdäpfel, Suppenwürze und Gewürze zugeben und 20 Minuten kochen. / Champignons blättrig schneiden und fünf Minuten mitkochen. / Rahm einrühren.
+T: Speck für mehr Würze
+H: k3
+#linsensuppe|Linsensuppe mit Gemüse|MA|4|40|1|soup|h|P|al
+linsen 250, karotte 3x, sellerie 120, lauch 1x, erdaepfel 2x, tomatenmark 20, olivenoel 12, bruehe 15, essig 12, lorbeer, thymian, salz
+Gemüse klein würfeln und im Öl anbraten. / Tomatenmark, Linsen, Lorbeer und Thymian zugeben. / Mit 1,4 Liter Wasser und Suppenwürze 30 Minuten kochen. / Mit Essig und Salz abschmecken.
+T: Würstel als Einlage
+H: k4 t
+#minestrone|Minestrone mit weißen Bohnen|MA|4|35|1|soup|h|P|it
+weissebohnen 250, nudeln 120, zucchini 1x, karotte 2x, stangensellerie 100, dosentomate 400, zwiebel 1x, olivenoel 15, bruehe 15, parmesan 24, basilikum 6, salz
+Gemüse würfeln und im Öl anbraten. / Tomaten, Suppenwürze und 1,2 Liter Wasser zugeben und 15 Minuten kochen. / Nudeln und Bohnen dazugeben und zehn Minuten fertig garen. / Mit Parmesan und Basilikum servieren.
+T: Jedes Gemüse, das weg muss
+H: k3
+#huehnersuppe|Hühnernudelsuppe|MA|4|50|1|soup|h|PN|al
+huhn 400, karotte 3x, sellerie 120, lauch 1x, einudeln 160, bruehe 12, petersilie 12, ingwer 10, salz, pfeffer
+Huhn mit Ingwer und Suppenwürze in 1,5 Liter Wasser 20 Minuten leicht köcheln, bis es durch ist. / Fleisch herausnehmen und zerzupfen. / Gemüse klein schneiden und zehn Minuten in der Suppe kochen, dann die Nudeln darin garen. / Fleisch wieder einlegen und mit Petersilie servieren.
+T: Reis statt Nudeln
+H: k3
+#tomatensuppe|Tomatensuppe mit Kichererbsen|MA|2|20|1|soup|hm||it
+dosentomate 800, kichererbsen 250, zwiebel 1x, knoblauch 2x, olivenoel 12, bruehe 5, joghurt 60, baguette 80, basilikum 6, salz
+Zwiebel und Knoblauch im Öl anschwitzen. / Tomaten, Suppenwürze und 200 ml Wasser zugeben und zwölf Minuten kochen. / Pürieren, Kichererbsen darin erwärmen. / Mit Joghurt, Basilikum und Brot servieren.
+T: Sojajoghurt statt Joghurt
+H: k3 t
+#misosuppe-tofu|Misosuppe mit Tofu und Nudeln|MA|2|15|1|thai|h|QN1|as
+tofu 250, reisnudeln 100, miso 40, champignon 150, spinat 100, jungzwiebel 3x, sesamoel 5, ei 2x
+Eier sieben Minuten kochen und schälen. / Einen Liter Wasser aufkochen, Champignons und Tofuwürfel fünf Minuten ziehen lassen. / Nudeln und Spinat darin garen. / Vom Herd nehmen, Miso einrühren und mit Jungzwiebel, Sesamöl und halbierten Eiern servieren.
+T: Ohne Ei vegan
+H: k1
+#wok-huhn-gemuese|Huhn mit Asiagemüse und Reisnudeln|MA|2|18|1|asia|h|N|as
+huhn 300, pfannengemuese 400, reisnudeln 140, sojasauce 40, honig 10, ingwer 8, knoblauch 1x, rapsoel 12, sesam 8
+Nudeln nach Packung einweichen. / Huhn in Streifen im Öl scharf anbraten, bis es durch ist, und herausnehmen. / Gemüse mit Ingwer und Knoblauch fünf Minuten braten. / Nudeln, Huhn, Sojasauce und Honig unterheben und mit Sesam bestreuen.
+T: Garnelen oder Tofu statt Huhn
+H: k2
+#gebratener-reis|Gebratener Reis mit Ei|MA|2|15|1|asia|h||as
+reis 160, ei 3x, erbsentk 150, karotte 1x, jungzwiebel 3x, sojasauce 30, rapsoel 14, sesamoel 5
+Reis kochen und auskühlen lassen, am besten schon am Vortag, und sofort kalt stellen. / Karotte fein würfeln und mit Erbsen im Öl anbraten. / Reis dazugeben und kräftig braten. / Eier in der Mitte stocken lassen, alles vermengen und mit Sojasauce, Sesamöl und Jungzwiebel würzen.
+T: Tofu statt Ei, dann vegan
+H: k1 Gekochten Reis nur einmal aufwärmen.
+#tofu-teriyaki|Knuspriger Tofu mit Reis und Brokkoli|MA|2|25|1|greens|h|NP|as
+tofu 350, reis 160, brokkoli 350, maisstaerke 15, sojasauce 45, ahorn 15, rapsoel 18, knoblauch 1x, ingwer 6, sesam 8
+Reis kochen. Tofu trocken tupfen, würfeln und in Stärke wenden. / Im Öl rundum knusprig braten und herausnehmen. / Brokkoli mit etwas Wasser fünf Minuten garen. / Sojasauce, Ahornsirup, Knoblauch und Ingwer aufkochen, Tofu darin schwenken und mit Sesam servieren.
+T: Huhn statt Tofu
+H: k3
+#rindfleisch-brokkoli|Rindfleisch mit Brokkoli|MA|2|20|2|asia|h|N|as
+rindhuefte 300, brokkoli 400, reis 160, sojasauce 40, maisstaerke 8, rapsoel 14, knoblauch 2x, ingwer 8, honig 8
+Reis kochen. Fleisch quer zur Faser in dünne Streifen schneiden. / Mit der Stärke und einem Esslöffel Sojasauce marinieren. / Portionsweise im sehr heißen Öl kurz anbraten und herausnehmen. / Brokkoli mit etwas Wasser garen, Knoblauch, Ingwer, Honig und restliche Sauce zugeben und das Fleisch wieder einschwenken.
+T: Pute statt Rind
+H: k2
+#pad-thai|Reisnudeln mit Garnelen und Erdnuss|MA|2|25|2|thai|h|N|as
+reisnudeln 160, garnelen 250, ei 2x, karotte 1x, chinakohl 150, jungzwiebel 3x, sojasauce 35, limettensaft 20, zucker 12, erdnuesse 25, rapsoel 14
+Nudeln einweichen. Sojasauce, Limettensaft und Zucker verrühren. / Garnelen im Öl braten, bis sie durch und rosa sind, und herausnehmen. / Gemüse kurz braten, Eier dazugeben und stocken lassen. / Nudeln, Sauce und Garnelen untermischen und mit Erdnüssen bestreuen.
+T: Tofu statt Garnelen
+H: k1
+#erdnuss-nudeln|Nudeln in Erdnusssauce|MA|2|15|1|thai|h|P|as
+vknudeln 180, erdnussmus 50, sojasauce 35, limettensaft 20, ahorn 10, gurke 150, karotte 2x, ingwer 6, sesam 6
+Nudeln kochen und kalt abspülen. / Erdnussmus mit Sojasauce, Limettensaft, Ahornsirup, Ingwer und etwas heißem Wasser glatt rühren. / Gemüse in feine Streifen schneiden und alles vermischen. Mit Sesam bestreuen.
+T: Huhn oder Tofu dazu
+H: k2
+#poke-bowl|Lachsbowl mit Reis und Edamame|MA|2|30|1|poke|h|N|as
+lachs 280, reis 160, edamame 150, avocado 100, gurke 150, karotte 1x, sojasauce 30, sesam 8, limettensaft 15, sesamoel 5
+Reis kochen und lauwarm abkühlen lassen. / Lachs mit einem Esslöffel Sojasauce bestreichen und in der Pfanne je Seite drei Minuten braten. / Edamame vier Minuten kochen. / Reis mit Gemüse, Lachs und Avocado anrichten und mit Sojasauce, Limettensaft und Sesamöl beträufeln.
+T: Räucherlachs oder Tofu
+H: k1
+#thunfisch-bowl|Thunfischbowl aus dem Vorrat|MA|1|15|1|poke|h|N|al
+thunfisch 130, reis 75, mais 80, kidney 80, gurke 100, joghurt 50, limettensaft 8, salz, pfeffer
+Reis kochen. / Bohnen und Mais abspülen, Gurke würfeln. / Alles mit Thunfisch auf den Reis geben. / Joghurt mit Limettensaft und Salz verrühren und darübergeben.
+T: Couscous statt Reis, dann ohne Herd
+H: k1
+#couscous-salat|Couscoussalat mit Feta|MA|2|12|1|quinoa|k|PU|or
+couscous 140, feta 100, gurke 200, tomate 2x, kichererbsen 125, petersilie 20, zitronensaft 25, olivenoel 14, bruehe 3, salz
+Couscous mit Suppenwürze und 200 ml kochendem Wasser übergießen und fünf Minuten zugedeckt quellen lassen. / Gemüse klein würfeln und Petersilie hacken. / Alles mit Zitronensaft und Öl vermischen und Feta darüberbröseln.
+T: Bulgur, ohne Feta vegan
+H: k2
+#quinoa-salat|Quinoasalat mit schwarzen Oliven|MA|2|25|1|quinoa|h|PU|gr
+quinoa 140, feta 80, paprika 1x, gurke 150, oliven 10x, rotezwiebel 0.5x, olivenoel 14, zitronensaft 20, oregano, salz
+Quinoa heiß abspülen, 15 Minuten kochen und auskühlen lassen. / Gemüse klein schneiden. / Mit Oliven, Öl, Zitronensaft und Oregano mischen und Feta unterheben.
+T: Hirse statt Quinoa
+H: k2
+#taboule|Bulgursalat mit viel Petersilie|MA|2|20|1|quinoa|k|PU|or
+bulgur 140, petersilie 60, tomate 3x, gurke 150, jungzwiebel 3x, zitronensaft 40, olivenoel 20, kichererbsen 125, minze, salz
+Bulgur mit 280 ml kochendem Wasser übergießen und 15 Minuten quellen lassen. / Petersilie und Minze fein hacken, Gemüse klein würfeln. / Alles mit Zitronensaft und Öl vermischen und kurz ziehen lassen.
+T: Couscous, geht noch schneller
+H: k2
+#griechischer-salat|Griechischer Salat mit Brot|MA|2|12|1|garden|-||gr
+gurke 1x, tomate 4x, paprika 1x, rotezwiebel 0.5x, feta 150, oliven 12x, olivenoel 20, essig 10, fladenbrot 150, oregano, salz
+Gemüse grob schneiden und Zwiebel in feine Ringe. / Mit Oliven, Öl, Essig, Oregano und Salz mischen. / Feta darauflegen und mit Brot servieren.
+T: Kichererbsen dazu für mehr Eiweiß
+H: 0
+#huhn-salat|Salat mit gebratenem Huhn|MA|2|20|1|chicksalad|h|N|al
+huhn 300, kopfsalat 150, gurke 150, kirschtomate 150, mais 80, joghurt 100, senf 8, zitronensaft 10, olivenoel 12, vkbrot 2x, salz, pfeffer
+Huhn salzen und im halben Öl durchbraten, dann in Scheiben schneiden. / Salat und Gemüse mundgerecht zerteilen. / Joghurt mit Senf, Zitronensaft und restlichem Öl verrühren. / Alles anrichten und mit Brot essen.
+T: Pute oder Halloumi
+H: 0
+#caesar-salat|Romanasalat mit Huhn und Croutons|MA|2|22|1|caesar|h|N|am
+huhn 280, kopfsalat 200, vkbrot 2x, parmesan 30, joghurt 100, zitronensaft 15, senf 8, knoblauch 0.5x, olivenoel 16, salz, pfeffer
+Brot würfeln und in der Hälfte vom Öl knusprig rösten. / Huhn würzen und im restlichen Öl durchbraten. / Joghurt mit Zitronensaft, Senf, Knoblauch und der Hälfte vom Parmesan verrühren. / Salat mit Dressing mischen und mit Huhn, Croutons und Parmesan belegen.
+T: Jeder feste Blattsalat
+H: 0
+#linsensalat|Linsensalat mit roten Rüben|MA|2|12|1|beet|-|PU|al
+linsendose 250, rotebete 250, feta 80, walnuss 25, rucola 60, balsamico 18, olivenoel 14, senf 5, salz, pfeffer
+Linsen abspülen, Rüben würfeln. / Aus Balsamico, Senf, Öl, Salz und Pfeffer eine Marinade rühren. / Linsen und Rüben marinieren, Rucola unterheben und mit Feta und Walnüssen bestreuen.
+T: Ziegenkäse statt Feta
+H: k2 Rucola erst zum Schluss.
+#erdaepfel-vogerlsalat|Erdäpfel-Vogerlsalat mit Ei und Kernöl|MA|2|30|1|salad|h|O|at
+erdaepfelschale 5x, vogerl 100, ei 4x, zwiebel 0.5x, essig 24, kernoel 18, senf 8, bruehe 3, salz, pfeffer
+Erdäpfel kochen, noch warm schälen und in Scheiben schneiden. / Mit 100 ml heißer Suppe, Essig, Senf und fein gehackter Zwiebel mischen und 15 Minuten ziehen lassen. / Eier hart kochen. / Vogerlsalat und Kernöl unterheben und mit Eivierteln servieren.
+T: Rapsöl statt Kernöl
+H: k1 Ohne Vogerlsalat aufheben.
+#fleischsalat-kaeferbohnen|Bohnensalat mit Kernöl und Ei|MA|2|15|1|garden|h|O|at
+kidney 500, rotezwiebel 1x, ei 3x, kernoel 18, essig 24, radieschen 60, vkbrot 2x, salz, pfeffer
+Eier hart kochen und vierteln. / Bohnen abspülen, Zwiebel in feine Ringe schneiden. / Mit Essig, Kernöl, Salz und Pfeffer marinieren und kurz ziehen lassen. / Mit Ei, Radieschen und Brot servieren.
+T: Käferbohnen, wenn du welche bekommst
+H: k2
+#nudelsalat|Nudelsalat mit Gemüse und Thunfisch|MA|3|20|1|pastasalad|h|PNU|al
+nudeln 220, thunfisch 260, mais 150, erbsentk 100, paprika 1x, essiggurkerl 3x, joghurt 200, senf 10, salz, pfeffer
+Nudeln kochen, Erbsen die letzten drei Minuten mitgaren, kalt abspülen. / Paprika und Gurkerl klein würfeln. / Joghurt mit Senf und etwas Gurkerlwasser verrühren. / Alles vermischen und durchziehen lassen.
+T: Kichererbsen statt Thunfisch
+H: k2
+#wrap-huhn|Wrap mit Huhn und Gemüse|MA|2|18|1|wrap|h|NPU|me
+tortilla 2x, huhn 260, eisberg 80, paprika 0.5x, mais 60, joghurt 80, rapsoel 6, limettensaft 8, paprikapulver, salz
+Huhn in Streifen mit Paprikapulver im Öl durchbraten. / Joghurt mit Limettensaft und Salz verrühren. / Tortillas erwärmen, mit Sauce bestreichen, füllen und fest einrollen.
+T: Halloumi oder Bohnen
+H: k1
+#wrap-hummus|Wrap mit Hummus und Gemüse|MSA|1|7|1|wrap|-|QPU|or
+tortilla 1x, hummus 50, karotte 0.5x, gurke 60, paprika 0.5x, rucola 20, zitronensaft 5
+Tortilla mit Hummus bestreichen. / Gemüse in feine Streifen schneiden und mit Rucola darauf verteilen. / Mit Zitronensaft beträufeln und einrollen.
+T: Frischkäse statt Hummus
+H: k1
+#tacos-bohnen|Tacos mit Bohnen und Mais|MA|2|20|1|tacos|h||me
+tortilla 3x, kidney 250, mais 120, avocado 100, tomate 2x, rotezwiebel 0.5x, limettensaft 15, rapsoel 8, kreuzkuemmel, rauchpaprika, salz
+Bohnen und Mais mit den Gewürzen im Öl heiß braten. / Tomate und Zwiebel fein würfeln und mit der Hälfte vom Limettensaft mischen. / Avocado mit dem Rest zerdrücken. / Tortillas erwärmen und füllen.
+T: Faschiertes statt Bohnen
+H: k2 Nur die Füllung aufheben.
+#burrito-bowl|Burritobowl mit Faschiertem|MA|3|30|1|bowl2|h|PN|me
+faschiertes 300, reis 180, kidney 250, mais 150, tomate 2x, eisberg 100, rahm 60, rapsoel 6, kreuzkuemmel, paprikapulver, salz
+Reis kochen. / Faschiertes im Öl krümelig durchbraten und kräftig würzen, Bohnen und Mais mitwärmen. / Salat und Tomaten schneiden. / Alles auf dem Reis anrichten und mit Rahm servieren.
+T: Putenfaschiertes oder Sojagranulat
+H: k3 Salat und Rahm frisch dazugeben.
+#burger|Rindsburger mit Ofenerdäpfeln|MA|2|40|1|burger|hb|N|am
+faschiertes 280, semmel 2x, erdaepfelschale 4x, eisberg 40, tomate 1x, gouda 40, essiggurkerl 2x, senf 10, ketchup 20, rapsoel 12, salz, pfeffer
+Rohr auf 210 Grad vorheizen, Erdäpfelspalten mit der Hälfte vom Öl und Salz 30 Minuten backen. / Aus dem Faschierten zwei flache Laibchen formen und salzen. / Im restlichen Öl je Seite vier bis fünf Minuten ganz durchbraten, zuletzt den Käse auflegen. / Semmeln aufschneiden, rösten und belegen.
+T: Vollkornsemmel, Bohnenlaibchen
+H: 0
+#bohnenlaibchen|Bohnenlaibchen mit Joghurtdip|MA|2|25|1|crispy|h|P|al
+kidney 250, hafer 60, ei 1x, zwiebel 0.5x, knoblauch 1x, rapsoel 14, joghurt 150, gurke 100, eisberg 100, paprikapulver, salz
+Bohnen abspülen und mit einer Gabel zerdrücken. / Mit Haferflocken, Ei, gehackter Zwiebel, Knoblauch und Gewürzen mischen und zehn Minuten quellen lassen. / Sechs Laibchen formen und im Öl je Seite vier Minuten braten. / Mit Gurkenjoghurt und Salat servieren.
+T: Kichererbsen statt Bohnen
+H: k2 t
+#falafel-ofen|Ofenfalafel mit Tahinsauce|MA|3|40|2|balls|bm|P|or
+kichererbsen 500, petersilie 30, zwiebel 1x, knoblauch 2x, mehl 30, olivenoel 18, tahin 40, zitronensaft 25, tomate 2x, fladenbrot 200, kreuzkuemmel, salz
+Kichererbsen abspülen und sehr gut trocknen. / Mit Petersilie, Zwiebel, Knoblauch, Mehl und Gewürzen grob mixen und 15 Bällchen formen. / Mit Öl bepinseln und bei 200 Grad 25 Minuten backen, einmal wenden. / Tahin mit Zitronensaft und Wasser glatt rühren und alles mit Brot und Tomaten servieren.
+T: Joghurt statt Tahin
+H: k3 t
+#ofengemuese-feta|Ofengemüse mit Feta|MA|2|40|1|veg|b|P|gr
+erdaepfelschale 4x, zucchini 1x, paprika 1x, rotezwiebel 1x, feta 150, olivenoel 18, rosmarin, oregano, salz
+Rohr auf 200 Grad vorheizen, Gemüse in Stücke schneiden. / Erdäpfel mit Öl und Gewürzen zehn Minuten vorbacken. / Übriges Gemüse dazugeben, Feta in die Mitte setzen und 25 Minuten backen.
+T: Kichererbsen statt Feta, dann vegan
+H: k3
+#ofenlachs|Ofenlachs mit Erdäpfeln und Brokkoli|MA|2|35|1|salmon|b|N|al
+lachs 300, erdaepfelschale 5x, brokkoli 300, olivenoel 14, zitronensaft 15, joghurt 100, dille, salz, pfeffer
+Rohr auf 200 Grad vorheizen, Erdäpfel in Spalten mit der Hälfte vom Öl 15 Minuten backen. / Brokkoli und Lachs dazulegen, mit restlichem Öl, Zitronensaft und Salz würzen. / Weitere 14 Minuten backen, bis der Fisch zerfällt. / Mit Dillejoghurt servieren.
+T: Forelle oder Seelachs
+H: k1
+#seelachs-gemuese|Seelachs auf Tomatengemüse|MA|2|30|1|greens|hb|N|it
+seelachs 350, dosentomate 400, zucchini 1x, zwiebel 1x, oliven 8x, olivenoel 12, reis 140, oregano, salz
+Rohr auf 180 Grad vorheizen, Reis kochen. / Zwiebel und Zucchini im Öl anbraten, Tomaten, Oliven und Oregano zugeben und fünf Minuten köcheln. / In eine Form füllen, gesalzenen Fisch auflegen und 15 Minuten garen.
+T: Kabeljau, tiefgekühlter Fisch braucht zehn Minuten länger
+H: k1
+#forelle-mandel|Forellenfilet mit Mandeln und Petersilerdäpfeln|MA|2|30|1|salmon|h|O|at
+forelle 300, erdaepfel 5x, mehl 15, butter 20, mandeln 20, petersilie 12, zitronensaft 12, kopfsalat 100, essig 8, rapsoel 6, salz
+Erdäpfel kochen. / Fisch salzen, in Mehl wenden und in der Hälfte der Butter auf der Hautseite vier, auf der anderen zwei Minuten braten. / Mandeln in der restlichen Butter bräunen, Zitronensaft und Petersilie zugeben. / Über den Fisch geben und mit Erdäpfeln und Salat servieren.
+T: Saibling oder Zander
+H: 0
+#fischstreifen|Gebackener Kabeljau in Bröseln|MA|2|30|1|crispy|b|N|al
+kabeljau 320, broesel 50, ei 1x, mehl 15, rapsoel 14, erbsentk 200, erdaepfel 5x, milch 60, zitronensaft 10, salz
+Rohr auf 210 Grad vorheizen. Fisch in Streifen schneiden, salzen und in Mehl, Ei und Bröseln wenden. / Auf ein geöltes Blech legen, mit restlichem Öl beträufeln und 14 Minuten backen, einmal wenden. / Erdäpfel kochen und mit Milch stampfen. / Erbsen erwärmen und mit Zitrone servieren.
+T: Seelachs
+H: 0
+#huhn-ofen-suesskartoffel|Huhn mit Süßkartoffeln vom Blech|MA|2|40|1|chicksalad|b|NP|al
+huhn 320, suesskartoffel 1.5x, paprika 1x, rotezwiebel 1x, olivenoel 14, joghurt 100, rauchpaprika, thymian, salz
+Rohr auf 200 Grad vorheizen. Süßkartoffel und Gemüse würfeln, mit Öl und Gewürzen mischen und 15 Minuten backen. / Hühnerstücke würzen, dazugeben und weitere 20 Minuten backen, bis sie durch sind. / Mit Joghurt servieren.
+T: Kichererbsen statt Huhn
+H: k3
+#huehnerhaxen|Ofenhaxerl mit Wurzelgemüse|MA|2|55|1|grill|b|N|at
+haxe 4x, karotte 3x, erdaepfelschale 4x, zwiebel 1x, rapsoel 8, senf 10, honig 7, thymian, paprikapulver, salz
+Rohr auf 200 Grad vorheizen. Gemüse in Stücke schneiden und mit Öl und Salz auf ein Blech geben. / Haxerl mit Senf, Honig und Paprikapulver einreiben und daraufsetzen. / 45 Minuten braten, bis der austretende Saft klar ist.
+T: Ganze Keulen, dann 15 Minuten länger
+H: k2
+#putengeschnetzeltes|Putengeschnetzeltes mit Champignons|MA|2|22|1|mushrooms|h|N|al
+pute 300, champignon 250, zwiebel 1x, rahm 100, mehl 8, rapsoel 10, reis 150, petersilie 8, senf 5, salz, pfeffer
+Reis kochen. / Putenstreifen im Öl durchbraten und herausnehmen. / Zwiebel und Champignons braten, mit Mehl stauben und mit 150 ml Wasser aufgießen. / Rahm und Senf einrühren, Fleisch darin erwärmen und mit Petersilie bestreuen.
+T: Sojajoghurt statt Rahm
+H: k2
+#schweinsfilet-gemuese|Schweinslungenbraten mit Fisolen|MA|2|30|2|steak|h|NO|at
+schweinsfilet 320, fisolen 300, erdaepfel 5x, speck 30, rapsoel 12, senf 10, knoblauch 1x, rosmarin, salz, pfeffer
+Erdäpfel und Fisolen getrennt weich kochen. / Fleisch in dicken Scheiben mit Senf bestreichen und im Öl je Seite vier Minuten braten, zugedeckt fünf Minuten rasten lassen. / Speck mit Knoblauch und Fisolen anbraten. / Mit Erdäpfeln servieren.
+T: Hühnerbrust, dann ganz durchbraten
+H: k2
+#steak-salat|Rindersteak mit Rucola und Tomaten|MA|2|20|2|steak|h|N|it
+rindhuefte 360, rucola 80, kirschtomate 250, parmesan 24, olivenoel 18, balsamico 14, baguette 140, salz, pfeffer
+Fleisch eine halbe Stunde vorher aus dem Kühlschrank nehmen. / Im heißen Öl je Seite drei Minuten braten und fünf Minuten rasten lassen. / Rucola und Tomaten mit Balsamico und restlichem Öl marinieren. / Fleisch aufschneiden, darauflegen und mit Parmesan und Brot servieren.
+T: Huhn oder Halloumi
+H: 0
+#pizza|Blechpizza mit Gemüse|MA|3|35|1|pizza|b||it
+pizzateig 400, passata 150, mozzarella 1.5x, paprika 1x, champignon 100, rotezwiebel 0.5x, oliven 8x, oregano, basilikum 6, salz
+Rohr auf 230 Grad vorheizen. Teig auf dem Blech ausbreiten. / Passata mit Oregano und Salz verrühren und aufstreichen. / Mit Gemüse und Mozzarella belegen. / 14 bis 16 Minuten backen und mit Basilikum bestreuen.
+T: Schinken oder Thunfisch als Belag
+H: k2
+#tortilla-pizza|Wrap-Pizza mit Mozzarella|MA|1|10|1|pizza|h|Q1|it
+tortilla 1x, passata 50, mozzarella 1x, kirschtomate 60, rucola 15, oregano
+Tortilla in einer Pfanne auf einer Seite anrösten und wenden. / Mit Passata, Mozzarella und Tomaten belegen. / Zugedeckt bei kleiner Hitze fünf Minuten schmelzen lassen und mit Rucola servieren.
+T: Schinken oder Thunfisch dazu
+H: 0
+#flammkuchen|Flammkuchen mit Lauch|MA|2|30|1|flat|b||at
+pizzateig 260, rahm 120, lauch 1x, speck 50, salz, muskat, pfeffer
+Rohr auf 230 Grad vorheizen und Teig sehr dünn ausrollen. / Mit gewürztem Rahm bestreichen. / Dünne Lauchringe und Speckwürfel darauf verteilen und 14 Minuten knusprig backen.
+T: Champignons statt Speck
+H: k1
+#gemuesestrudel|Gemüsestrudel mit Kräuterrahm|MA|4|55|2|greens|b|OP|at
+blaetterteig 275, brokkoli 250, karotte 2x, lauch 1x, topfen20 200, ei 2x, bergkaese 60, rahm 150, schnittlauch 10, salz, muskat
+Rohr auf 200 Grad vorheizen. Gemüse klein schneiden, fünf Minuten dämpfen und abkühlen lassen. / Mit Topfen, einem Ei, Käse und Gewürzen mischen. / Auf den Teig geben, einrollen und mit dem zweiten Ei bestreichen. / 30 Minuten backen und mit Schnittlauchrahm servieren.
+T: Jedes feste Gemüse
+H: k2 t
+#quiche|Lauchquiche mit Schinken|MA|4|55|2|flat|b|P|al
+blaetterteig 230, lauch 2x, schinken 120, ei 4x, milch 150, rahm 100, bergkaese 60, butter 8, salz, muskat
+Rohr auf 190 Grad vorheizen und eine Form mit Teig auslegen. / Lauch in Ringen in Butter weich dünsten. / Eier mit Milch, Rahm und Gewürzen verquirlen. / Lauch, Schinken und Käse einfüllen, Eiermilch darübergießen und 35 Minuten backen.
+T: Tomaten statt Schinken
+H: k2
+#erdaepfel-topfen|Folienerdäpfel mit Kräutertopfen|MA|2|50|1|potatoes|b|N|at
+erdaepfelschale 6x, topfen 300, joghurt 80, schnittlauch 12, leinsamen 10, kernoel 8, radieschen 60, salz, pfeffer
+Rohr auf 200 Grad vorheizen, Erdäpfel waschen, einstechen und 45 Minuten backen. / Topfen mit Joghurt, Schnittlauch, Salz und Pfeffer verrühren. / Erdäpfel aufschneiden, mit Topfen füllen und mit Leinsamen, Radieschen und Kernöl servieren.
+T: Hüttenkäse statt Topfen
+H: k2
+#mikrowellen-erdaepfel|Mikrowellen-Erdäpfel mit Hüttenkäse|MA|1|14|1|potatoes|w|N|al
+erdaepfelschale 4x, huettenkaese 200, mais 60, schnittlauch 6, paprika 0.5x, salz, pfeffer
+Erdäpfel waschen, mehrmals einstechen und mit zwei Esslöffeln Wasser zugedeckt bei 700 Watt neun bis elf Minuten garen. / Hüttenkäse mit Mais, Paprikawürfeln und Schnittlauch mischen. / Erdäpfel aufschneiden und füllen.
+T: Topfen oder Thunfisch
+H: 0
+#couscous-thunfisch|Couscous-Thunfisch-Salat|MA|1|8|1|quinoa|k|QNU|al
+couscous 80, thunfisch 130, kirschtomate 100, mais 60, olivenoel 8, zitronensaft 10, bruehe 2, salz
+Couscous mit Suppenwürze und 120 ml kochendem Wasser übergießen und fünf Minuten zudecken. / Tomaten halbieren. / Alles vermischen und mit Öl und Zitronensaft würzen.
+T: Kichererbsen statt Thunfisch
+H: k1
+#mikrowellen-ei-reis|Reis mit Ei und Erbsen aus der Mikrowelle|MA|1|18|1|asia|w||as
+reis 75, ei 2x, erbsentk 100, sojasauce 15, sesamoel 5, jungzwiebel 1x
+Reis mit 190 ml Wasser in einer großen Schüssel zugedeckt bei 600 Watt zwölf Minuten garen. / Erbsen untermischen und zwei Minuten erhitzen. / Eier mit einem Schuss Wasser verquirlen, darübergießen und in kurzen Schritten je 30 Sekunden garen, bis sie fest sind. / Mit Sojasauce, Sesamöl und Jungzwiebel würzen.
+T: Vorgekochter Reis, dann geht es schneller
+H: 0
+#kichererbsen-salat-dose|Kichererbsensalat ohne Kochen|MA|1|8|1|garden|-|QNU|al
+kichererbsen 200, gurke 120, tomate 1x, feta 50, zitronensaft 12, olivenoel 8, petersilie 8, salz
+Kichererbsen abspülen. / Gemüse klein schneiden. / Mit Zitronensaft, Öl, Petersilie und Feta mischen.
+T: Weiße Bohnen, ohne Feta vegan
+H: k1
+#sandwich-huhn|Vollkornsandwich mit Putenschinken|MSA|1|6|1|sandwich|-|QNPU|al
+vkbrot 2x, putenschinken 60, gouda 25, eisberg 30, tomate 0.5x, senf 5, gurke 40
+Brot mit Senf bestreichen. / Mit Schinken, Käse, Salat, Tomate und Gurke belegen und zusammenklappen.
+T: Hummus und Gemüse für eine vegane Version
+H: k1 Tomate und Gurke erst später einlegen.
+#thunfisch-sandwich|Thunfischsandwich mit Ei|MSA|1|14|1|sandwich|k|QNU|al
+vkbrot 2x, thunfisch 100, ei 1x, joghurt 40, senf 5, eisberg 30, essiggurkerl 1x, salz, pfeffer
+Ei zehn Minuten in kochendem Wasser garen, abschrecken und schälen. / Mit Thunfisch, Joghurt, Senf und gehacktem Gurkerl zerdrücken und würzen. / Mit Salat zwischen das Brot geben.
+T: Kichererbsen zerdrückt statt Thunfisch
+H: k1
+#sardinenbrot|Sardinen auf Röstbrot|MSA|1|6|1|bread|-|N|it
+roggenbrot 2x, sardinen 90, tomate 1x, rotezwiebel 0.25x, zitronensaft 6, petersilie 5, pfeffer
+Brot toasten. / Tomate und Zwiebel fein würfeln und mit Zitronensaft und Petersilie mischen. / Auf das Brot geben und mit Sardinen belegen.
+T: Makrele aus der Dose
+H: 0
+#halloumi-pfanne|Halloumi mit Couscous und Gemüse|MA|2|18|1|quinoa|h||or
+halloumi 180, couscous 130, zucchini 1x, kirschtomate 200, olivenoel 8, zitronensaft 12, minze, bruehe 3, salz
+Couscous mit Suppenwürze und 200 ml kochendem Wasser quellen lassen. / Zucchini und Tomaten im Öl braten und herausnehmen. / Halloumi in Scheiben je Seite zwei Minuten bräunen. / Alles mischen und mit Zitronensaft und Minze würzen.
+T: Feta statt Halloumi
+H: k1
+#risotto|Pilzrisotto|MA|2|35|2|mushrooms|h||it
+reis 160, champignon 300, zwiebel 1x, parmesan 40, butter 15, olivenoel 8, bruehe 12, petersilie 8, thymian, salz
+Suppenwürze in 800 ml heißem Wasser auflösen. / Champignons im Öl kräftig braten und herausnehmen. / Zwiebel in der halben Butter anschwitzen, Rundkornreis glasig rühren und nach und nach mit Suppe aufgießen, etwa 20 Minuten rühren. / Champignons, Parmesan und restliche Butter unterheben.
+T: Erbsen oder Spargel statt Pilze
+H: k1
+#spargel-risotto|Risotto mit Spargel und Erbsen|MA|2|35|2|gourmet|h||it
+reis 160, spargel 300, erbsentk 100, zwiebel 1x, parmesan 40, butter 12, olivenoel 8, bruehe 12, zitronensaft 10, salz
+Spargel schälen und in Stücke schneiden. / Zwiebel im Öl anschwitzen, Rundkornreis kurz mitrösten und schrittweise mit 800 ml heißer Suppe aufgießen. / Nach zwölf Minuten Spargel und Erbsen zugeben und fertig garen. / Parmesan, Butter und Zitronensaft unterrühren.
+T: Grüner Spargel muss nicht geschält werden
+H: k1
+#melanzani-ofen|Gefüllte Melanzani mit Bulgur|MA|2|50|2|veg|b|P|or
+melanzani 2x, bulgur 90, dosentomate 400, zwiebel 1x, feta 80, olivenoel 16, petersilie 12, kreuzkuemmel, zimt, salz
+Rohr auf 200 Grad vorheizen, Melanzani halbieren, einschneiden, mit Öl bestreichen und 25 Minuten backen. / Bulgur mit 180 ml kochendem Wasser quellen lassen. / Fruchtfleisch auslösen, mit Tomaten, Zwiebel, Bulgur und Gewürzen mischen und einfüllen. / Feta darübergeben und 15 Minuten backen.
+T: Zucchini statt Melanzani
+H: k3
+#karfiol-curry|Karfiol-Kichererbsen-Curry|MA|3|35|1|curry|h|P|in
+karfiol 600, kichererbsen 250, kokosmilch 200, dosentomate 400, zwiebel 1x, ingwer 10, knoblauch 2x, rapsoel 12, reis 180, garam, kurkuma, salz
+Zwiebel, Ingwer und Knoblauch im Öl anschwitzen und Gewürze kurz mitrösten. / Karfiolröschen, Tomaten, Kokosmilch und 100 ml Wasser zugeben und 18 Minuten garen. / Kichererbsen fünf Minuten mitziehen lassen. / Mit Reis servieren.
+T: Süßkartoffel statt Karfiol
+H: k3 t
+#suesskartoffel-bohnen|Gefüllte Süßkartoffel mit Bohnen|MA|2|50|1|potatoes|b||me
+suesskartoffel 2x, kidney 250, mais 80, limettensaft 12, avocado 80, jungzwiebel 2x, kreuzkuemmel, paprikapulver, salz
+Rohr auf 200 Grad vorheizen, Süßkartoffeln einstechen und 45 Minuten backen. / Bohnen und Mais mit Gewürzen und Limettensaft erwärmen. / Süßkartoffeln aufschneiden, füllen und mit Avocado und Jungzwiebel servieren.
+T: Mit Rahm, wenn es nicht vegan sein muss
+H: k2
+#buchweizen-pfanne|Buchweizenpfanne mit Kohlsprossen|MA|2|30|1|veg|h|P|at
+buchweizen 150, kohlsprossen 350, karotte 2x, zwiebel 1x, walnuss 30, rapsoel 12, bruehe 6, senf 8, thymian, salz
+Buchweizen abspülen und mit Suppenwürze und 320 ml Wasser 15 Minuten garen. / Kohlsprossen halbieren und mit Karotten und Zwiebel im Öl zwölf Minuten braten, bei Bedarf etwas Wasser zugeben. / Buchweizen, Senf und gehackte Walnüsse unterheben.
+T: Brokkoli statt Kohlsprossen
+H: k3
+#hirse-laibchen|Hirselaibchen mit Kräuterjoghurt|MA|2|40|2|crispy|h|OP|at
+hirse 130, karotte 2x, ei 1x, bergkaese 40, broesel 25, rapsoel 14, joghurt 150, schnittlauch 10, vogerl 60, salz, muskat
+Hirse heiß abspülen, in 300 ml Wasser 15 Minuten kochen und ausquellen lassen. / Geriebene Karotten, Ei, Käse, Brösel und Gewürze untermischen und acht Laibchen formen. / Im Öl je Seite vier Minuten braten. / Mit Schnittlauchjoghurt und Vogerlsalat servieren.
+T: Gekochter Reis vom Vortag
+H: k2 t
+#schupfnudeln-kraut|Schupfnudeln mit Sauerkraut|MA|2|20|1|gourmet|h|O|at
+schupfnudeln 450, sauerkraut 300, zwiebel 1x, rapsoel 16, speck 50, kuemmel, paprikapulver
+Schupfnudeln in der Hälfte vom Öl goldbraun braten und herausnehmen. / Zwiebel und Speck im restlichen Öl anbraten, ausgedrücktes Sauerkraut und Kümmel zugeben und zehn Minuten braten. / Schupfnudeln unterheben.
+T: Räuchertofu statt Speck
+H: k1
+#rotkraut-tofu|Tofu mit Rotkraut und Erdäpfeln|MA|2|40|1|beet|h|P|al
+tofu 300, rotkraut 400, apfel 1x, erdaepfel 5x, zwiebel 0.5x, rapsoel 18, essig 12, honig 7, sojasauce 15, senf 8, lorbeer, salz
+Rotkraut fein schneiden, mit Zwiebel in der Hälfte vom Öl anschwitzen, Apfel, Essig, Honig, Lorbeer und 150 ml Wasser zugeben und 30 Minuten dünsten. / Erdäpfel kochen. / Tofu mit Senf und Sojasauce bestreichen und im restlichen Öl knusprig braten.
+T: Ahornsirup statt Honig, dann vegan
+H: k3
+#linsen-dal-reis|Linsendal mit Spinat und Fladenbrot|MA|2|25|1|curry|h|P|in
+rotelinsen 160, spinattk 200, zwiebel 1x, knoblauch 2x, ingwer 8, rapsoel 14, tomate 2x, fladenbrot 120, kurkuma, garam, kreuzkuemmel, salz
+Linsen abspülen und mit Kurkuma und 550 ml Wasser 15 Minuten weich kochen. / Zwiebel, Knoblauch, Ingwer und Gewürze im Öl rösten, Tomaten zugeben und einkochen. / Mit Spinat unter die Linsen rühren und salzen. / Mit Brot servieren.
+T: Reis statt Fladenbrot
+H: k3 t
+#bohneneintopf|Bohneneintopf mit Speck und Erdäpfeln|MA|4|45|1|stew|h|OPN|at
+weissebohnen 500, erdaepfel 5x, speck 100, karotte 2x, zwiebel 1x, tomatenmark 20, rapsoel 8, bruehe 10, vkbrot 4x, majoran, lorbeer, paprikapulver, salz
+Speck und Zwiebel im Öl anrösten, Tomatenmark und Paprikapulver kurz mitrösten. / Erdäpfel, Karotten, Gewürze und 900 ml Wasser mit Suppenwürze zugeben und 20 Minuten kochen. / Bohnen zehn Minuten mitgaren. / Mit Brot servieren.
+T: Räuchertofu statt Speck
+H: k3 t
+#sojagranulat-wrap|Pikante Füllung aus Sojagranulat im Wrap|MA|2|22|1|tacos|h|NP|me
+sojaschnetzel 80, tortilla 2x, paprika 1x, zwiebel 1x, tomatenmark 20, mais 80, rapsoel 12, sojasauce 15, eisberg 60, rauchpaprika, kreuzkuemmel, salz
+Granulat mit 200 ml heißem Wasser und Sojasauce zehn Minuten quellen lassen. / Zwiebel und Paprika im Öl anbraten, Granulat ausdrücken und mitrösten. / Tomatenmark, Mais und Gewürze unterrühren. / Mit Salat in die warmen Tortillas füllen.
+T: Faschiertes statt Sojagranulat
+H: k3 t Nur die Füllung einfrieren.
+#garnelen-knoblauch|Garnelen mit Knoblauch und Baguette|MA|2|15|1|shrimp|h|QN1|it
+garnelen 350, knoblauch 3x, olivenoel 20, chili 0.5x, kirschtomate 200, zitronensaft 12, petersilie 12, baguette 160, salz
+Garnelen auftauen und trocken tupfen. / Knoblauch und Chili im Öl sanft anschwitzen. / Garnelen und Tomaten zugeben und vier bis fünf Minuten braten, bis die Garnelen ganz rosa sind. / Mit Zitronensaft und Petersilie würzen und mit Brot servieren.
+T: Weiße Bohnen für eine vegetarische Version
+H: 0
+#ofen-pommes-ei|Ofenpommes mit Spiegelei und Salat|MA|1|30|1|eggs|hb||al
+pommes 250, ei 2x, rapsoel 6, eisberg 80, gurke 80, joghurt 50, essig 6, salz
+Pommes nach Packung im Rohr knusprig backen. / Eier im Öl braten. / Salat und Gurke mit Joghurt, Essig und Salz marinieren und dazu essen.
+T: Selbst geschnittene Erdäpfelspalten
+H: 0
+#gefuellter-kohlrabi|Kohlrabi-Schinken-Auflauf|MA|3|50|1|veg|b|O|at
+kohlrabi 600, erdaepfel 5x, schinken 150, rahm 150, milch 100, ei 1x, gouda 60, salz, muskat, pfeffer
+Rohr auf 190 Grad vorheizen, Kohlrabi und Erdäpfel in dünne Scheiben schneiden und acht Minuten vorkochen. / Mit Schinkenstreifen in eine Form schichten. / Rahm, Milch, Ei und Gewürze verquirlen und darübergießen. / Mit Käse bestreuen und 30 Minuten backen.
+T: Karfiol statt Kohlrabi
+H: k2
+#ricotta-toast|Röstbrot mit Ricotta und Tomaten|FSA|1|8|1|bread|-|Q|it
+roggenbrot 2x, ricotta 100, kirschtomate 120, olivenoel 5, balsamico 6, basilikum 4, salz, pfeffer
+Brot toasten und mit Ricotta bestreichen. / Tomaten halbieren, mit Öl, Balsamico, Salz und Pfeffer mischen. / Auf das Brot geben und mit Basilikum belegen.
+T: Hüttenkäse statt Ricotta
+H: 0
+#gemuese-omelett|Ofenfrittata mit Gemüse|FMA|3|35|1|scramble|b|NP|it
+ei 6x, milch 80, zucchini 1x, paprika 1x, erbsentk 100, feta 80, olivenoel 10, basilikum 5, salz, pfeffer
+Rohr auf 180 Grad vorheizen, Gemüse klein schneiden. / Mit Öl in einer Form zehn Minuten vorgaren. / Eier mit Milch, Salz und Pfeffer verquirlen, darübergießen und Feta darüberbröseln. / 20 Minuten backen, bis die Mitte fest ist.
+T: Jedes übrig gebliebene Gemüse
+H: k3

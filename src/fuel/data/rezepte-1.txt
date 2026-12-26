@@ -1,0 +1,290 @@
+#haferbrei-apfel|Haferbrei mit Apfel und Zimt|F|1|10|1|jar|h|V|al
+hafer 60, milch 250, apfel 1x, walnuss 15, honig 7, zimt
+Apfel klein würfeln. / Haferflocken mit Milch und einer Prise Zimt aufkochen, dann bei kleiner Hitze vier Minuten rühren. / Die Hälfte vom Apfel unterheben, den Rest mit Walnüssen und Honig darübergeben.
+T: Birne statt Apfel, Haferdrink statt Milch
+H: 0
+#overnight-beeren|Overnight Oats mit Beeren|F|1|5+480|1|granola|-|QVPU|al
+hafer 60, joghurt 150, milch 120, beerentk 100, chia 11, honig 10
+Haferflocken, Chiasamen, Joghurt und Milch in einem Glas verrühren. / Tiefgekühlte Beeren darauflegen und über Nacht kalt stellen. / In der Früh umrühren und mit Honig süßen.
+T: Sojajoghurt und Sojadrink, dann ohne Milch
+H: k3
+#overnight-kakao|Overnight Oats mit Kakao und Banane|F|1|5+480|1|muesli|-|QVPZU|al
+hafer 60, topfen 125, milch 180, kakao 8, banane 1x, erdnussmus 10
+Haferflocken mit Topfen, Milch und Kakao glatt rühren. / Halbe Banane zerdrücken und untermischen, über Nacht kalt stellen. / Mit der restlichen Banane und Erdnussmus servieren.
+T: Mandelmus statt Erdnussmus, Skyr statt Topfen
+H: k2 Banane erst vor dem Essen aufschneiden.
+#skyr-knusper|Skyr mit Müsli und Obst|FS|1|5|1|granola|-|QN|al
+skyr 250, muesli 50, erdbeere 120, honig 7
+Erdbeeren waschen und vierteln. / Skyr in eine Schüssel geben, Müsli und Erdbeeren darauf verteilen. / Mit Honig beträufeln.
+T: Jedes Obst der Saison, Magertopfen mit einem Schuss Milch statt Skyr
+H: 0 Müsli immer erst zum Schluss dazugeben.
+#topfencreme-marille|Topfencreme mit Marillen|FS|1|8|1|bowl|-|NZ|at
+topfen 250, milch 40, marille 4x, honig 14, mandeln 15
+Topfen mit Milch und der Hälfte vom Honig cremig rühren. / Marillen entkernen und in Spalten schneiden. / Creme mit Marillen, gehackten Mandeln und restlichem Honig anrichten.
+T: Zwetschken oder Pfirsich statt Marillen
+H: k2
+#ruehrei-schnittlauch|Rührei mit Vollkornbrot|FA|1|10|1|scramble|h|QN1|al
+ei 3x, milch 30, butter 5, vkbrot 2x, schnittlauch 8, tomate 1x, salz, pfeffer
+Eier mit Milch, Salz und Pfeffer verquirlen. / Butter in der Pfanne schmelzen, Eier bei kleiner Hitze stocken lassen und langsam zusammenschieben. / Auf Brot geben, mit Schnittlauch bestreuen und Tomate dazu essen.
+T: Jedes Brot, Paprika statt Tomate
+H: 0
+#spiegelei-spinat|Spiegeleier auf Spinattoast|F|1|12|1|eggs|h|Q|al
+ei 2x, toast 2x, spinattk 150, knoblauch 1x, olivenoel 8, salz, muskat
+Spinat mit gehacktem Knoblauch und der Hälfte vom Öl erwärmen, bis die Flüssigkeit verdampft ist, würzen. / Eier im restlichen Öl braten. / Brot toasten, Spinat und Eier daraufgeben.
+T: Frischer Spinat, davon etwa 200 g
+H: 0
+#shakshuka|Shakshuka mit Feta|FA|2|25|1|redpasta|h|1|or
+ei 4x, dosentomate 400, paprika 1x, zwiebel 1x, knoblauch 2x, feta 60, olivenoel 10, fladenbrot 150, kreuzkuemmel, paprikapulver, salz
+Zwiebel und Paprika klein schneiden und im Öl acht Minuten weich braten. / Knoblauch, Kreuzkümmel und Paprikapulver kurz mitrösten, Tomaten dazugeben und zehn Minuten köcheln. / Vier Mulden drücken, Eier hineingleiten lassen und zugedeckt sechs Minuten stocken lassen. / Feta darüberbröseln, mit Brot essen.
+T: Ohne Feta milchfrei, Vollkornbrot statt Fladenbrot
+H: k2 Nur die Sauce aufheben, Eier frisch dazugeben.
+#avocadobrot-ei|Avocadobrot mit Ei|F|1|12|1|avocado|h|Q|al
+vkbrot 2x, avocado 70, ei 2x, zitronensaft 8, salz, pfeffer
+Eier acht Minuten kochen, kalt abschrecken und schälen. / Avocado mit Zitronensaft, Salz und Pfeffer zerdrücken. / Brot rösten, Avocado aufstreichen und mit Eischeiben belegen.
+T: Hüttenkäse statt Avocado
+H: 0
+#erdnuss-bananentoast|Toast mit Erdnussmus und Banane|FS|1|4|1|toastfruit|-|QV|am
+toast 2x, erdnussmus 25, banane 1x, zimt
+Brot toasten. / Mit Erdnussmus bestreichen. / Banane in Scheiben schneiden, darauflegen und mit Zimt bestäuben.
+T: Mandelmus, Apfel statt Banane
+H: 0
+#bananen-pancakes|Bananenpalatschinken aus drei Zutaten|F|1|12|1|pancakes|h|QVZ1|am
+banane 1x, ei 2x, hafer 40, rapsoel 6, joghurt 80, heidelbeere 60
+Banane zerdrücken, mit Eiern und Haferflocken verrühren und fünf Minuten quellen lassen. / Kleine Fladen im Öl bei mittlerer Hitze je zwei Minuten pro Seite backen. / Mit Joghurt und Heidelbeeren servieren.
+T: Sojajoghurt statt Joghurt, jedes Obst
+H: k1
+#topfen-pancakes|Pancakes mit Topfen|F|2|20|1|wholepan|h|NZ|am
+topfen 250, ei 3x, mehl 100, milch 80, backpulver 6, rapsoel 10, beerentk 150, ahorn 20
+Topfen, Eier, Milch, Mehl und Backpulver zu einem dicken Teig verrühren. / Im Öl portionsweise bei mittlerer Hitze goldbraun backen. / Beeren kurz erwärmen und mit Ahornsirup zu den Pancakes geben.
+T: Dinkelmehl, Honig statt Ahornsirup
+H: k2
+#palatschinken|Palatschinken mit Marillenmarmelade|FS|2|25|2|crepe|h|ZO|at
+mehl 120, milch 250, ei 2x, marmelade 80, butter 12, staubzucker 8, salz
+Mehl, Milch, Eier und eine Prise Salz glatt rühren und zehn Minuten rasten lassen. / Wenig Butter in der Pfanne erhitzen und dünne Palatschinken backen. / Mit Marmelade füllen, einrollen und anzuckern.
+T: Topfenfülle statt Marmelade
+H: k1 Ungefüllt aufheben.
+#bauernomelett|Omelett mit Schinken und Käse|FA|1|12|1|scramble|h|QN1|al
+ei 3x, schinken 40, gouda 25, champignon 60, butter 6, petersilie 4, salz, pfeffer
+Champignons blättrig schneiden und in der halben Butter braten, herausnehmen. / Eier verquirlen und in der restlichen Butter stocken lassen. / Schinken, Käse und Champignons auf eine Hälfte geben, zuklappen und mit Petersilie bestreuen.
+T: Ohne Schinken vegetarisch, Tomaten statt Champignons
+H: 0
+#lachsbagel|Vollkornbrot mit Räucherlachs|FS|1|6|1|bagel|-||al
+vkbrot 2x, raeucherlachs 70, frischkaese 40, gurke 60, zitronensaft 5, kren 5, dille
+Frischkäse mit geriebenem Kren und Zitronensaft verrühren. / Brot damit bestreichen. / Mit Gurkenscheiben, Lachs und Dille belegen.
+T: Geräucherte Forelle, Hüttenkäse statt Frischkäse
+H: 0
+#huettenkaese-brot|Hüttenkäsebrot mit Radieschen|FS|1|5|1|rye|-|Q|at
+roggenbrot 2x, huettenkaese 150, radieschen 60, schnittlauch 6, salz, pfeffer
+Radieschen in dünne Scheiben schneiden. / Hüttenkäse mit Schnittlauch, Salz und Pfeffer mischen. / Auf die Brote geben und mit Radieschen belegen.
+T: Topfen statt Hüttenkäse, Gurke statt Radieschen
+H: 0
+#liptauer-brot|Liptauer auf Schwarzbrot|FS|2|10|1|rye|-|OP|at
+topfen20 200, butter 20, rotezwiebel 30, essiggurkerl 2x, kapern 5, senf 5, roggenbrot 4x, paprikapulver, kuemmel, salz
+Butter weich rühren und mit Topfen verrühren. / Zwiebel, Gurkerl und Kapern fein hacken und mit Senf, Paprikapulver, Kümmel und Salz unterheben. / Auf Brot streichen.
+T: Frischkäse statt Butter
+H: k4
+#eiaufstrich|Eiaufstrich mit Joghurt|FS|2|15|1|rye|h|OP|at
+ei 4x, joghurt 80, senf 10, essiggurkerl 2x, schnittlauch 8, vkbrot 4x, salz, pfeffer
+Eier neun Minuten kochen, abschrecken und schälen. / Fein hacken und mit Joghurt, Senf, gehackten Gurkerln und Schnittlauch vermischen. / Würzen und auf Brot streichen.
+T: Sauerrahm statt Joghurt
+H: k2
+#muesli-nuss|Birchermüsli mit Apfel und Nüssen|F|2|10|1|jar|-|VPU|at
+hafer 100, joghurt 250, milch 100, apfel 1x, haselnuss 25, rosine 20, zitronensaft 8
+Haferflocken mit Milch und Joghurt mischen und mindestens zehn Minuten quellen lassen, am besten über Nacht. / Apfel grob reiben und mit Zitronensaft vermengen. / Alles mit Nüssen und Rosinen verrühren.
+T: Birne statt Apfel, Walnüsse statt Haselnüsse
+H: k2
+#knuspermuesli|Knuspermüsli aus dem Rohr|FS|8|35|1|granola|b|PZ|al
+hafer 300, mandeln 60, kuerbiskerne 50, honig 60, rapsoel 30, rosine 60, zimt, salz
+Rohr auf 160 Grad Heißluft vorheizen, Mandeln grob hacken. / Alles außer den Rosinen vermischen und auf einem Blech verteilen. / 25 Minuten backen, dabei zweimal wenden. / Auskühlen lassen und Rosinen untermischen.
+T: Ahornsirup statt Honig, dann vegan
+H: 14 Luftdicht verschlossen zwei Wochen haltbar.
+#hirsebrei|Hirsebrei mit Zwetschken|F|2|25|1|oats|h|V|at
+hirse 120, milch 450, zwetschke 6x, honig 20, mandeln 20, zimt
+Hirse heiß abspülen. / Mit Milch und Zimt aufkochen und 20 Minuten bei kleiner Hitze quellen lassen. / Zwetschken in Spalten kurz mitwärmen, mit Honig und gehackten Mandeln servieren.
+T: Sojadrink statt Milch, tiefgekühlte Beeren
+H: k2
+#griesskoch|Grießkoch mit Kakao|FS|1|10|1|oats|h|VZO|at
+griess 45, milch 300, zucker 10, kakao 4, butter 4, salz
+Milch mit einer Prise Salz und Zucker aufkochen. / Grieß unter Rühren einrieseln lassen und bei kleiner Hitze drei Minuten eindicken. / Mit Butter und Kakao servieren.
+T: Zimt statt Kakao, Haferdrink statt Milch
+H: 0
+#milchreis|Milchreis mit Beeren|FS|3|40|1|bowl|h|VZ|at
+reis 180, milch 900, zucker 25, beerentk 250, vanillezucker 8, salz
+Milch mit Reis, Vanillezucker und einer Prise Salz aufkochen. / Bei kleinster Hitze 30 bis 35 Minuten quellen lassen, öfter umrühren. / Beeren mit Zucker aufkochen und zum Milchreis servieren.
+T: Haferdrink statt Milch, Apfelmus statt Beeren
+H: k2 Rasch abkühlen und kalt stellen.
+#fruehstuecksburrito|Frühstückswrap mit Ei und Bohnen|FM|1|12|1|wrap|h|QNP1|me
+tortilla 1x, ei 2x, kidney 80, tomate 1x, gouda 20, rapsoel 5, paprikapulver, salz
+Tomate würfeln und mit den Bohnen im Öl kurz anbraten. / Eier dazugeben und stocken lassen, würzen. / Mit Käse auf die warme Tortilla geben und einrollen.
+T: Schwarze Bohnen, ohne Käse milchfrei
+H: k1
+#gruener-smoothie|Grüner Smoothie|FS|1|5|1|shake|m|V|al
+spinat 50, banane 1x, apfel 1x, orangensaft 150, leinsamen 9, ingwer 4
+Obst grob schneiden. / Alles mit 100 ml Wasser fein mixen. / Sofort trinken.
+T: Birne statt Apfel
+H: 0
+#beeren-shake|Beerenshake mit Topfen|FS|1|5|1|shake|m|QN|al
+topfen 200, milch 250, beerentk 150, honig 10, hafer 20
+Alle Zutaten in den Mixer geben. / Eine Minute cremig mixen. / Bei Bedarf mit etwas Wasser verdünnen.
+T: Skyr statt Topfen, Banane statt Beeren
+H: 0
+#bananen-erdnuss-shake|Bananen-Erdnuss-Shake|S|1|5|1|shake|m|QVN|am
+banane 1x, milch 300, erdnussmus 20, hafer 30, kakao 5
+Banane in Stücke brechen. / Mit den übrigen Zutaten cremig mixen.
+T: Sojadrink statt Milch, dann vegan
+H: 0
+#vegan-porridge|Haferbrei mit Beeren und Mandeln|F|1|10|1|muesli|h|V|al
+hafer 65, sojadrink 280, beerentk 100, mandeln 20, ahorn 10, zimt
+Haferflocken mit Sojadrink aufkochen und vier Minuten sanft köcheln. / Beeren dazugeben und kurz erwärmen. / Mit gehackten Mandeln und Ahornsirup servieren.
+T: Haferdrink, Banane statt Ahornsirup
+H: 0
+#tofu-ruehrei|Tofurührei mit Gemüse|FA|1|15|1|spinach|h|N1|al
+tofu 200, paprika 0.5x, jungzwiebel 2x, spinat 50, rapsoel 8, hefeflocken 5, vkbrot 1x, kurkuma, salz, pfeffer
+Tofu mit einer Gabel zerbröseln. / Paprika und Jungzwiebel klein schneiden und im Öl drei Minuten braten. / Tofu mit Kurkuma dazugeben und fünf Minuten braten. / Spinat unterheben, mit Hefeflocken, Salz und Pfeffer abschmecken und mit Brot essen.
+T: Champignons statt Paprika
+H: k2
+#mikrowellen-haferbrei|Haferbrei aus der Mikrowelle|F|1|4|1|oats|w|QV|al
+hafer 60, milch 230, banane 1x, zimt, salz
+Haferflocken, Milch und eine Prise Salz in eine große Schüssel geben. / Zwei Minuten bei 700 Watt erhitzen, umrühren und eine weitere Minute garen. / Banane in Scheiben daraufgeben und mit Zimt bestreuen.
+T: Wasser und Milch halb und halb
+H: 0
+#haferbrei-wasserkocher|Haferbrei mit dem Wasserkocher|F|1|5|1|oats|k|QV|al
+hafer 60, wasser 180, joghurt 100, rosine 20, walnuss 10, honig 7
+Haferflocken und Rosinen in eine Schüssel geben. / Mit kochendem Wasser übergießen und vier Minuten zugedeckt ziehen lassen. / Joghurt, Walnüsse und Honig dazugeben.
+T: Zarte Flocken werden cremiger, kernige bissfester
+H: 0
+#zucchini-waffeln|Pikante Haferwaffeln mit Zucchini|FMA|2|25|2|waffles|b|P|al
+hafer 120, ei 3x, zucchini 1x, feta 60, joghurt 100, backpulver 5, rapsoel 6, salz, pfeffer
+Haferflocken fein mahlen oder zarte Flocken nehmen. Zucchini reiben, salzen und ausdrücken. / Mit Eiern, zerbröseltem Feta und Backpulver verrühren. / Im eingeölten Waffeleisen goldbraun backen oder im Rohr bei 190 Grad 20 Minuten als Fladen backen. / Mit gewürztem Joghurt essen.
+T: Karotte statt Zucchini
+H: k2 t
+#studentenfutter|Nuss-Rosinen-Mix|S|4|3|1|bars|-|VPU|al
+mandeln 40, walnuss 40, cashew 40, rosine 60, kuerbiskerne 20
+Alles vermischen. / In kleine Gläser füllen und dunkel lagern.
+T: Datteln statt Rosinen
+H: 30 In einem Glas vier Wochen haltbar.
+#dattelkugeln|Dattel-Hafer-Kugeln|S|6|15|1|balls|m|VPZU|al
+dattel 150, hafer 100, mandeln 50, kakao 15, kokosraspel 15
+Datteln zehn Minuten in heißem Wasser einweichen und abgießen. / Mit Haferflocken, Mandeln und Kakao fein mixen. / Zu zwölf Kugeln rollen und in Kokosraspeln wälzen.
+T: Erdnüsse statt Mandeln
+H: k10
+#haferriegel|Haferriegel mit Erdnuss|S|8|30|1|bars|b|VPZU|al
+hafer 220, erdnussmus 100, honig 80, ei 1x, rosine 60, schoko 40, zimt
+Rohr auf 170 Grad vorheizen. Erdnussmus und Honig leicht erwärmen. / Mit Haferflocken, Ei, Rosinen und gehackter Schokolade vermengen. / In einer kleinen Form fest andrücken und 18 Minuten backen. / Ganz auskühlen lassen, dann in acht Riegel schneiden.
+T: Zerdrückte Banane statt Ei
+H: k7
+#apfel-erdnussmus|Apfelspalten mit Erdnussmus|S|1|3|1|applecut|-|V|am
+apfel 1x, erdnussmus 20, zimt
+Apfel in Spalten schneiden. / Mit Erdnussmus und Zimt servieren.
+T: Tahin statt Erdnussmus
+H: 0
+#reiswaffel-honig|Reiswaffeln mit Topfen und Honig|S|1|4|1|cheesecake|-|VN|al
+reiswaffel 4x, topfen 100, honig 15, heidelbeere 40
+Topfen glatt rühren und auf die Waffeln streichen. / Mit Heidelbeeren und Honig toppen.
+T: Marmelade statt Honig
+H: 0
+#hummus-gemuese|Gemüsesticks mit Hummus|S|1|8|1|veg|-||or
+hummus 70, karotte 1x, gurke 120, paprika 0.5x
+Gemüse in Stifte schneiden. / Mit Hummus servieren.
+T: Kohlrabi oder Stangensellerie
+H: k2 Geschnittenes Gemüse feucht abgedeckt aufheben.
+#hummus-selbst|Hummus aus der Dose Kichererbsen|S|4|10|1|bowl2|m|P|or
+kichererbsen 250, tahin 40, zitronensaft 25, olivenoel 15, knoblauch 1x, kreuzkuemmel, salz
+Kichererbsen abspülen. / Mit Tahin, Zitronensaft, Knoblauch, Kreuzkümmel und 40 ml kaltem Wasser sehr fein pürieren. / Mit Salz abschmecken und Öl darübergeben.
+T: Weiße Bohnen statt Kichererbsen
+H: k4
+#ofenkichererbsen|Knusprige Ofenkichererbsen|S|3|35|1|chickpeas|b||or
+kichererbsen 250, olivenoel 12, paprikapulver, kreuzkuemmel, salz
+Rohr auf 200 Grad vorheizen. Kichererbsen abspülen und sehr gut trocken tupfen. / Mit Öl und Gewürzen vermischen und auf einem Blech verteilen. / 25 bis 30 Minuten knusprig backen, zwischendurch rütteln.
+T: Currypulver statt Kreuzkümmel
+H: 2 Offen in einer Schüssel zwei Tage, sie werden mit der Zeit weicher.
+#edamame-salz|Edamame mit Meersalz|S|1|6|1|greens|h|N|as
+edamame 150, sesam 5, limettensaft 8, salz
+Edamame vier Minuten in Salzwasser kochen und abgießen. / Mit Limettensaft, Sesam und Salz vermischen.
+T: Tiefgekühlte Erbsen
+H: k1
+#popcorn-paprika|Popcorn mit Paprikasalz|S|2|8|1|chickpeas|h||am
+popcorn 60, rapsoel 10, paprikapulver, salz
+Öl mit den Maiskörnern in einem großen Topf mit Deckel erhitzen. / Rütteln, bis das Poppen nachlässt, dann vom Herd nehmen. / Mit Paprikapulver und Salz bestreuen.
+T: Zimt und etwas Zucker für eine süße Variante
+H: 1
+#caprese-spiess|Tomaten mit Mozzarella und Basilikum|SA|1|6|1|greens|-||it
+mozzarella 1x, tomate 2x, basilikum 6, olivenoel 8, balsamico 6, salz, pfeffer
+Tomaten und Mozzarella in Scheiben schneiden. / Abwechselnd auflegen und mit Basilikum belegen. / Mit Öl, Balsamico, Salz und Pfeffer würzen.
+T: Feta statt Mozzarella
+H: 0
+#gurkenjoghurt|Gurkenjoghurt mit Brot|S|1|7|1|rye|-||gr
+joghurt 200, gurke 100, knoblauch 0.5x, olivenoel 5, roggenbrot 1x, dille, salz
+Gurke grob reiben, salzen und ausdrücken. / Mit Joghurt, Knoblauch, Öl und Dille verrühren. / Mit Brot essen.
+T: Skyr statt Joghurt
+H: k1
+#thunfisch-knaecke|Knäckebrot mit Thunfischcreme|S|1|7|1|salmon|-|QN|al
+thunfisch 130, frischkaese 30, zitronensaft 5, jungzwiebel 1x, knaecke 4x, pfeffer
+Thunfisch gut abtropfen lassen und mit Frischkäse und Zitronensaft verrühren. / Jungzwiebel fein schneiden und unterheben. / Auf das Knäckebrot streichen und mit Pfeffer würzen.
+T: Topfen statt Frischkäse
+H: k1 Nur die Creme aufheben.
+#schinkenrollen|Putenröllchen mit Hüttenkäse|S|1|6|1|wrap|-|N|al
+putenschinken 80, huettenkaese 100, gurke 80, senf 5, schnittlauch 4
+Hüttenkäse mit Senf und Schnittlauch verrühren. / Auf den Schinkenscheiben verteilen, einen Gurkenstift darauflegen und einrollen.
+T: Kochschinken, Frischkäse statt Hüttenkäse
+H: 0
+#beeren-topfeneis|Schnelles Beerentopfeneis|S|2|5|1|berries|m|NZ|al
+beerentk 250, topfen 200, honig 25, milch 40
+Gefrorene Beeren kurz antauen lassen. / Mit Topfen, Honig und Milch cremig mixen. / Sofort servieren oder 30 Minuten tiefkühlen.
+T: Gefrorene Banane statt Honig
+H: 0
+#bratapfel|Bratapfel mit Nussfülle|S|2|35|1|applepie|b|ZO|at
+apfel 2x, walnuss 25, rosine 20, honig 15, butter 8, joghurt 100, zimt
+Rohr auf 180 Grad vorheizen, Kerngehäuse der Äpfel ausstechen. / Gehackte Nüsse mit Rosinen, Honig und Zimt mischen, in die Äpfel füllen und Butter daraufsetzen. / 25 Minuten backen und mit Joghurt servieren.
+T: Haselnüsse, Vanillesauce statt Joghurt
+H: k1
+#topfenknoedel|Topfenknödel mit Zwetschkenröster|SA|3|40|2|balls|h|ZO|at
+topfen20 400, griess 80, ei 2x, broesel 60, butter 30, zwetschke 12x, zucker 40, zimt, salz
+Topfen mit Eiern, Grieß und einer Prise Salz verrühren und 20 Minuten kalt stellen. / Zwetschken mit der Hälfte vom Zucker und Zimt weich dünsten. / Neun Knödel formen und zwölf Minuten in leicht siedendem Wasser ziehen lassen. / Brösel in Butter mit restlichem Zucker rösten, Knödel darin wälzen und mit den Zwetschken servieren.
+T: Marillen statt Zwetschken
+H: k1 t
+#kaiserschmarrn|Kaiserschmarrn mit Apfelmus|FSA|2|25|2|pancakes|h|ZO|at
+ei 4x, mehl 130, milch 220, zucker 20, butter 20, rosine 20, apfelmus 200, staubzucker 8, salz
+Eier trennen. Dotter mit Milch, Mehl und Salz glatt rühren. / Eiklar mit Zucker steif schlagen und unterheben. / Butter in einer großen Pfanne erhitzen, Teig eingießen und Rosinen darüberstreuen. / Zugedeckt bei kleiner Hitze fünf Minuten backen, wenden, zerreißen und goldbraun fertig backen. / Mit Staubzucker und Apfelmus servieren.
+T: Zwetschkenröster statt Apfelmus
+H: 0
+#apfelstrudel|Apfelstrudel mit Blätterteig|S|6|55|2|applepie|b|ZO|at
+blaetterteig 275, apfel 5x, broesel 40, zucker 40, rosine 40, haselnuss 30, zitronensaft 15, milch 15, zimt
+Rohr auf 200 Grad vorheizen. Äpfel schälen und in dünne Scheiben schneiden. / Mit Zucker, Zitronensaft, Zimt, Rosinen und Nüssen mischen. / Teig ausrollen, Brösel daraufstreuen, Apfelmasse auflegen und einrollen. / Mit Milch bestreichen und 35 Minuten backen.
+T: Birnen statt Äpfel
+H: k2 t
+#marillenkuchen|Marillenkuchen vom Blech|S|12|50|2|plum|b|ZOP|at
+mehl 250, zucker 120, butter 120, ei 4x, milch 80, backpulver 12, marille 20x, vanillezucker 8, salz
+Rohr auf 175 Grad vorheizen. Butter mit Zucker und Vanillezucker schaumig rühren. / Eier einzeln unterrühren, dann Mehl, Backpulver, Salz und Milch. / Auf ein kleines Blech streichen und halbierte Marillen auflegen. / 30 bis 35 Minuten backen.
+T: Zwetschken oder Äpfel, je nach Saison
+H: k3 t
+#bananenbrot|Bananenbrot ohne Zucker|FS|10|60|1|lemoncake|b|VPZU|am
+banane 4x, dinkelmehl 200, ei 2x, joghurt 100, walnuss 60, rapsoel 40, backpulver 12, zimt, salz
+Rohr auf 175 Grad vorheizen. Drei Bananen zerdrücken und mit Eiern, Joghurt und Öl verrühren. / Mehl, Backpulver, Zimt, Salz und gehackte Nüsse unterheben. / In eine Kastenform füllen, letzte Banane der Länge nach halbiert auflegen. / 45 Minuten backen und mit einem Holzstäbchen prüfen.
+T: Sojajoghurt statt Joghurt
+H: k4 t
+#bohnen-brownies|Brownies mit Kidneybohnen|S|9|35|2|brownie|bm|PZN|am
+kidney 250, ei 3x, kakao 40, honig 90, rapsoel 30, schoko 60, backpulver 6, salz
+Rohr auf 175 Grad vorheizen. Bohnen gründlich abspülen. / Mit Eiern, Kakao, Honig, Öl, Backpulver und Salz sehr fein pürieren. / Gehackte Schokolade unterheben und in eine kleine Form füllen. / 22 Minuten backen und vollständig auskühlen lassen.
+T: Ahornsirup statt Honig
+H: k4 t
+#topfen-gugelhupf|Topfenschnitten vom Blech|S|8|50|2|cheesecake|b|NPZ|at
+topfen 750, ei 4x, griess 60, zucker 80, vanillezucker 8, zitronensaft 20, heidelbeere 150, butter 5
+Rohr auf 170 Grad vorheizen und eine kleine Form mit Butter ausstreichen. / Topfen, Eier, Zucker, Vanillezucker, Grieß und Zitronensaft verrühren. / Einfüllen und Heidelbeeren darauf verteilen. / 40 Minuten backen und in der Form auskühlen lassen.
+T: Marillen statt Heidelbeeren
+H: k3
+#schokopudding-avocado|Schokocreme mit Avocado|S|2|8+10|1|choc|m|Z|al
+avocado 1x, banane 1x, kakao 20, ahorn 30, sojadrink 50
+Avocado und Banane schälen. / Mit Kakao, Ahornsirup und Sojadrink ganz glatt mixen. / Zehn Minuten kalt stellen.
+T: Honig statt Ahornsirup
+H: k1
+#chiapudding|Chiapudding mit Mango|FS|1|5+180|1|bowl|-|PZU|as
+chia 30, kokosmilch 60, sojadrink 150, mango 120, ahorn 7
+Chiasamen mit Kokosmilch, Sojadrink und Ahornsirup verrühren. / Nach fünf Minuten nochmals rühren und mindestens drei Stunden kalt stellen. / Mit Mangowürfeln servieren.
+T: Milch statt Sojadrink, Beeren statt Mango
+H: k3
+#obstsalat|Obstsalat mit Nüssen|S|2|10|1|fruit|-|V|al
+apfel 1x, banane 1x, orange 1x, traube 120, walnuss 20, zitronensaft 10
+Orange filetieren und den Saft auffangen. / Übriges Obst klein schneiden und mit Zitronensaft und Orangensaft mischen. / Mit gehackten Walnüssen bestreuen.
+T: Alles, was gerade reif ist
+H: k1

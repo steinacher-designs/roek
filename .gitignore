@@ -1,6 +1,7 @@
 node_modules
 dist
 public/ocr
+public/fuel/zxing_reader.wasm
 .env
 .env.local
 supabase/.env

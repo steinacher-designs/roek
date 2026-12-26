@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Ellipsis, FileUp, Pencil, Trash2 } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Activity as Act, Sport, TrackPoint } from '../lib/types'
 import { useData, checkAwards } from '../lib/data'
+import { flag } from '../lib/remote'
 import { db, remove } from '../lib/db'
 import { linkPlan, unlinkPlan, findDuplicate } from '../lib/plan'
 import { loadTrack } from '../lib/cloud'
@@ -16,6 +17,7 @@ import { reveal } from '../ui/plaque'
 import { Profile } from '../ui/charts'
 import { ZoneBars } from './Analyse'
 
+const AfterMeal = lazy(() => import('../fuel/After'))
 export default function Activity({ id }: { id: string }) {
   const d = useData(); const a = d.activities.find(x => x.id === id); const [edit, setEdit] = useState(route.get().includes('?bearbeiten')); const [m, setM] = useState(false); const track = useLiveQuery(() => db.tracks.get(id), [id])
   useEffect(() => { if (a && !a.hasTrack && a.distance && (a.source === 'strava' || a.source === 'garmin') && navigator.onLine) void loadTrack(d.settings, a).catch(() => {}) }, [a?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -30,6 +32,7 @@ export default function Activity({ id }: { id: string }) {
     <Rows className="mt-4">{a.elevation != null && a.sport !== 'other' && <Row label="Höhenmeter" value={<span className="mono text-[var(--ink)]">{num(a.elevation, 0)} m</span>} />}{rows.map(([k, x]) => <Row key={k} label={k} value={<span className={k === 'Herkunft' || k === 'Sportart' ? '' : 'mono text-[var(--ink)]'}>{x}</span>} />)}</Rows>
     {a.hrZones?.some(Boolean) && <Section title="Herzfrequenzzonen"><ZoneBars z={a.hrZones} /></Section>}
     {!!a.splits?.length && <Section title="Zwischenzeiten"><Splits l={a.splits} /></Section>}{!!a.laps && a.laps.length > 1 && <Section title="Runden"><Card className="rows">{a.laps.map((l, i) => <div key={i} className="grid grid-cols-[40px_1fr_1fr_1fr] px-[18px] py-3 mono text-[15px]"><span className="dim">{i + 1}</span><span>{clock(l.duration)}</span><span className="text-right">{l.distance ? km(l.distance, 2) : ''}</span><span className="text-right text-[var(--ink-2)]">{l.distance ? clock(l.duration / (l.distance / 1000)) : l.avgHr ? `${l.avgHr}` : ''}</span></div>)}</Card></Section>}
+    {a.source === 'live' && Date.now() - a.startedAt - a.duration * 1000 < 72e5 && d.settings.ext.fuel && d.settings.fuel?.parts.after && flag('fuel') && <Suspense fallback={null}><AfterMeal /></Suspense>}
     <Section title="Notizen"><Text area label="Notizen" placeholder="Wie lief es?" value={a.notes ?? ''} set={notes => void db.activities.update(a.id, { notes })} /></Section>
     {a.source === 'strava' && <a className="block mt-5 px-1 font-bold underline underline-offset-4" href={`https://www.strava.com/activities/${a.externalId}`} target="_blank" rel="noreferrer">View on Strava</a>}
     {m && <Sheet title={a.name} onClose={() => setM(false)}><div className="rows -mx-[18px]"><Row icon={<Pencil size={18} strokeWidth={1.6} />} label="Bearbeiten" chevron={false} onClick={() => { setM(false); setEdit(true) }} /><Row danger icon={<Trash2 size={18} strokeWidth={1.6} />} label="Löschen" onClick={async () => { setM(false); if (!(await confirmDelete('Aktivität löschen?', a.source === 'strava' || a.source === 'garmin' ? 'Sie bleibt beim Anbieter bestehen und wird hier nicht erneut importiert.' : undefined))) return; const t = await db.tracks.get(a.id); const u = await remove('activities', a.id); if (t) await remove('tracks', a.id); await unlinkPlan(a.id); await checkAwards(); back('/training/buch'); toast('Aktivität gelöscht', async () => { await u(); if (t) await db.tracks.put(t); if (a.planId) await db.plan.update(a.planId, { activityId: a.id }); await checkAwards() }) }} /></div></Sheet>}</Page>

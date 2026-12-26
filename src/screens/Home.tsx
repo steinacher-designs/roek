@@ -1,6 +1,6 @@
 import { MyAvatar } from '../ui/avatar'
-import { useEffect, useMemo, useState } from 'react'
-import { BookOpen, CalendarPlus, Camera, Check, ChevronRight, Watch, Disc3, FileUp, Menu, Percent, Play, Plus, Repeat, UsersRound } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { Utensils, BookOpen, CalendarPlus, Camera, Check, ChevronRight, Watch, Disc3, FileUp, Menu, Percent, Play, Plus, Repeat, UsersRound } from 'lucide-react'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
 import type { PlanEntry, Session } from '../lib/types'
@@ -26,6 +26,7 @@ import { SportIcon, Wordmark } from '../ui/brand'
 import { actualText, describe, photo, startSession, targetText } from '../ui/parts'
 import { PercentSheet, PlateSheet } from '../ui/tools'
 
+const FuelCard = lazy(() => import('../fuel/Card'))
 export const DASH: [string, string][] = [['sessions', 'Einheiten'], ['time', 'Trainingszeit'], ['km', 'Ausdauer in km'], ['volume', 'Arbeitsvolumen'], ['strength', 'Krafttrainings'], ['endurance', 'Ausdauereinheiten'], ['streak', 'Serie voller Wochen'], ['weight', 'Körpergewicht'], ['last', 'Letztes Training'], ['goal', 'Nächstes Ziel'], ['record', 'Letzter Rekord']]
 const FIG = ['sessions', 'time', 'km', 'volume', 'strength', 'endurance', 'streak', 'weight']
 
@@ -43,6 +44,7 @@ export default function Home() {
   const any = !!lastS || !!lastA; const cardio = d.activities.some(a => a.distance)
   // Nullen, die noch nichts bedeuten, bleiben weg. Eine leere Woche zeigt weiterhin 0 von n.
   const figs = any ? show.filter(k => FIG.includes(k) && !(k === 'km' && !cardio) && !(k === 'endurance' && !d.activities.length) && !((k === 'volume' || k === 'strength') && !d.sessions.length) && !(k === 'weight' && !d.bodyWeight)) : []; const lines = show.filter(k => ['last', 'goal', 'record'].includes(k))
+  const fuel = d.settings.ext.fuel && flag('fuel') ? d.settings.fuel?.home ?? 'mid' : null; const Fuel = ({ at }: { at: string }) => (fuel === at ? <Suspense fallback={null}><FuelCard /></Suspense> : null)
   const run = (f: () => void) => { setMenu(false); f() }
   return <Page docked={!!s}>
     <Header left={<button className="pill press" aria-label="Menü" onClick={() => setMenu(true)}><Menu size={20} strokeWidth={1.6} /></button>} title={<Wordmark height={18} />} right={<div className="flex gap-2">{socialOn(d.settings) && <DuoDot />}<button className="pill press !px-4" onClick={() => go('/plan')} aria-label={`Kalenderwoche ${cw}, Plan öffnen`}><span className="text-[var(--ink-2)]">KW {cw}</span></button></div>} />
@@ -51,14 +53,16 @@ export default function Home() {
       const p = d.plan.filter(x => x.date === k); const extra = [...d.sessions.filter(x => dayKey(x.startedAt) === k && !p.some(q => q.sessionId === x.id)).map(x => x.color), ...d.activities.filter(x => x.day === k && !p.some(q => q.activityId === x.id)).map(() => '#82988B')]; const t = k === today; const on = k === sel
       return <button key={k} aria-pressed={on} className="press flex flex-col items-center gap-2 py-2.5 rounded-[20px]" style={on ? { background: 'rgba(233,232,225,.115)' } : undefined} onClick={() => setPick(k)} aria-label={`${DAYS2[i]}, ${[...p.map(x => `${x.name} ${STATE[dayState(x)]}`), ...(extra.length ? [`${extra.length} weitere erledigt`] : [])].join(', ') || 'frei'}`}><span className={`text-[13px] ${t ? 'font-semibold' : 'text-[var(--ink-2)]'}`}>{DAYS2[i]}</span><span className="flex gap-[3px] h-[26px] items-center">{!p.length && !extra.length ? <span className="w-[3px] h-[3px] rounded-full bg-white/40" /> : <>{p.map(x => <Bead key={x.id} c={x.color} st={dayState(x)} />)}{extra.map((c, n) => <Bead key={n} c={c} st="done" />)}</>}</span></button> })}</div>
 
+    {fuel === 'top' && <div className="-mt-4 mb-4">{Fuel({ at: 'top' })}</div>}
     {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><LiveClock s={s} /><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <div key={sel} className={pick ? 'swap' : ''}><DayCard day={sel} today={today} /></div>}
-    <AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <><HomeNotices />{pv.asked == null && !s && (any || Date.now() - since > 864e5) && navigator.onLine && <ConsentCard />}</>}
+    {Fuel({ at: 'mid' })}<AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <><HomeNotices />{pv.asked == null && !s && (any || Date.now() - since > 864e5) && navigator.onLine && <ConsentCard />}</>}
 
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
     {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />
       : k === 'goal' ? nextGoal ? <Row key={k} label={`${nextGoal.b.name}, ${fmtBench(nextGoal.b, nextGoal.m)}`} sub={nextGoal.v == null ? 'Nächstes Ziel' : `Nächstes Ziel, aktuell ${fmtBench(nextGoal.b, nextGoal.v)}`} chevron onClick={() => go('/auszeichnungen/ziele')} /> : <Row key={k} label="Ziel festlegen" sub="Zum Beispiel 100 kg Bankdrücken" onClick={() => go('/auszeichnungen/ziele')} />
         : pr ? <Row key={k} label={`${pr.name}, ${pr.kind === 'weight' ? kg(pr.value, unitFor(pr.exerciseId)) : `${pr.value} Wdh.`}`} sub={`Letzter Rekord, ${ago(pr.at)}`} chevron onClick={() => go(`/uebung/${pr.exerciseId}`)} /> : null)}</Rows>}
 
+    {fuel === 'end' && <div className="mt-7">{Fuel({ at: 'end' })}</div>}
     {menu && <Sheet title="Schnellzugriff" onClose={() => setMenu(false)}><div className="rows -mx-[18px]">
       <Row icon={<Plus size={19} strokeWidth={1.6} />} label="Freies Training starten" chevron={false} onClick={() => run(() => startSession(d, {}))} />
       {lastS && <Row icon={<Repeat size={18} strokeWidth={1.6} />} label="Letztes Training wiederholen" sub={`${lastS.name}, ${ago(lastS.startedAt)}`} chevron={false} onClick={() => run(() => startSession(d, { repeat: lastS }))} />}
@@ -68,6 +72,7 @@ export default function Home() {
       <Row icon={<Disc3 size={18} strokeWidth={1.6} />} label="Scheibenrechner" chevron={false} onClick={() => run(() => setTool('plates'))} />
       <Row icon={<BookOpen size={18} strokeWidth={1.6} />} label="Trainingsbuch" chevron={false} onClick={() => run(() => go('/training/buch'))} />
       {flag('scanner') && <Row icon={<Camera size={18} strokeWidth={1.6} />} label="Trainingsbuch scannen" chevron={false} onClick={() => run(() => go('/scanner'))} />}
+      {fuel && <Row icon={<Utensils size={18} strokeWidth={1.6} />} label="FUEL" sub="Essen und Rezepte" chevron={false} onClick={() => run(() => go('/fuel'))} />}
       <Row icon={<FileUp size={18} strokeWidth={1.6} />} label="Aktivitätsdatei importieren" sub="FIT, GPX oder TCX" chevron={false} onClick={() => run(() => go('/verbindungen'))} />
     </div></Sheet>}
     {tool === 'pct' && <PercentSheet onClose={() => setTool(null)} />}{tool === 'plates' && <PlateSheet onClose={() => setTool(null)} />}

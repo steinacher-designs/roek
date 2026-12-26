@@ -261,7 +261,9 @@ export interface Settings extends Row {
   /** Kleines Profilbild neben der Begrüßung */
   avatarHome: boolean
   /** Freiwillige Erweiterungen, standardmäßig aus */
-  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean }
+  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean }
+  /** RØK FUEL. Ernährung, Rezepte und Planung, standardmäßig aus. */
+  fuel?: FuelCfg | null
   /** RØK ADAPT. Der Zeitpunkt der Einwilligung steht in at. */
   adapt?: AdaptCfg | null
   /** Leichte Woche: Zeitraum und wann zuletzt gefragt wurde */
@@ -269,3 +271,39 @@ export interface Settings extends Row {
   /** Logoanimation beim Kaltstart */
   intro: boolean
 }
+
+/* ---------- RØK FUEL ---------- */
+/** null bedeutet unbekannt und wird nie als Null gerechnet */
+export interface Nut { kcal: number | null; p: number | null; c: number | null; f: number | null; fib: number | null; sug: number | null; sat: number | null; salt: number | null }
+export interface FuelGoal { kcal: number | null; p: number | null; c: number | null; f: number | null; fib: number | null; sug: number | null; water: number | null }
+export interface FuelMeal { id: string; name: string; on: boolean; time: string; main: boolean }
+export type FuelPart = 'diary' | 'recipes' | 'plan' | 'train' | 'shop' | 'prep' | 'duo' | 'after'
+export type Diet = 'all' | 'nopork' | 'pesc' | 'veg' | 'vegan'
+export interface FuelPrefs {
+  at: number; diet: Diet; allergens: string[]; /** Auch mögliche und unklare Angaben ausschließen */ strict: boolean
+  no: string[]; like: string[]; cuisines: string[]; budget: number | null; maxMin: number | null; perDay: number; equip: string[]; level: number; prep: boolean; persons: number; variety: 1 | 2 | 3; dorm: boolean
+}
+export interface FuelCfg {
+  at: number; parts: Record<FuelPart, boolean>; goals: { from: string; train: FuelGoal; rest: FuelGoal | null }[]; auto: boolean
+  show: { fib: boolean; sug: boolean; water: boolean }; glass: number; meals: FuelMeal[]; home: 'top' | 'mid' | 'end' | 'off'
+  wrapped: boolean; insights: boolean; active: boolean; prefs: FuelPrefs; fav: string[]; hide: string[]; prices: Record<string, number>; trainAt: string
+}
+export interface FoodUnit { name: string; g: number }
+export interface Food extends Row {
+  name: string; brand?: string; per: 'g' | 'ml'; n: Nut; units: FoodUnit[]; code?: string | null; source: 'bls' | 'off' | 'own'
+  /** Angaben von dir bestätigt */ checked?: boolean; allergens?: string[]; allergensKnown?: boolean
+  fav?: boolean; used: number; last: number; lastUse?: { amount: number; unit: string } | null
+}
+export interface FoodLog extends Row {
+  day: string; meal: string; order: number; kind: 'food' | 'quick' | 'recipe' | 'free'; ref?: string | null; name: string; brand?: string
+  amount: number; unit: string; g: number | null; per?: 'g' | 'ml'
+  /** Nährwerte je bg Gramm. Bei der Schnelleingabe gelten sie für den ganzen Eintrag. */
+  b: Nut; bg: number | null
+  /** Geplant, noch nicht gegessen */ plan?: boolean; fix?: boolean; auto?: boolean; units?: FoodUnit[]; at: number
+}
+export interface FoodDay extends Row { water: number; state?: 'done' | 'open' | null; trainAt?: string | null; note?: string }
+export interface OwnIng { name: string; ref?: string | null; key?: string | null; amount: number; unit: string; g: number; per: 'g' | 'ml'; b: Nut; units?: FoodUnit[]; allergens?: string[]; allergensKnown?: boolean }
+export interface OwnRecipe extends Row { name: string; portions: number; /** Gesamtgewicht nach dem Kochen */ weight: number | null; min: number; slots: string; steps: string[]; ings: OwnIng[]; photo?: string | null; quick?: boolean; notes?: string; kind?: 'recipe' | 'meal' }
+export interface PantryItem extends Row { name: string; key?: string | null; g: number | null; per: 'g' | 'ml'; opened?: boolean; best?: string | null; code?: string | null; at: number }
+export interface ShopItem extends Row { name: string; key?: string | null; g: number | null; per: 'g' | 'ml'; text?: string; aisle: string; done: boolean; auto?: boolean; /** Von Hand geänderte Menge bleibt */ own?: boolean; at: number }
+export interface MealPlanSaved extends Row { name: string; days: { meal: string; kind: FoodLog['kind']; ref?: string | null; name: string; amount: number; unit: string; g: number | null; b: Nut; bg: number | null }[][]; at: number }

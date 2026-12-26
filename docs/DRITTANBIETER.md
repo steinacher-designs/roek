@@ -43,6 +43,7 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | @types/d3-time | 3.0.4 | MIT |
 | @types/d3-timer | 3.0.2 | MIT |
 | @types/dom-webcodecs | 0.1.19 | MIT |
+| @types/emscripten | 1.41.6 | MIT |
 | @types/node | 26.6.12 | MIT |
 | @types/pako | 2.0.4 | MIT |
 | @types/raf | 3.4.3 | MIT |
@@ -130,3 +131,13 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | webidl-conversions | 3.0.1 | BSD-2-Clause |
 | whatwg-url | 5.0.0 | MIT |
 | zlibjs | 0.3.1 | MIT |
+| zxing-wasm | 3.1.9 | MIT |
+
+## Daten
+
+| Daten | Quelle | Lizenz |
+|---|---|---|
+| Bundeslebensmittelschlüssel 4.0, gekürzt | [Max Rubner-Institut](https://blsdb.de) | CC BY 4.0 |
+| Produktdaten, Abfrage bei Bedarf | [Open Food Facts](https://world.openfoodfacts.org) | ODbL 1.0 |
+
+Die Barcode-Erkennung in `zxing-wasm` beruht auf ZXing-C++ (Apache-2.0).

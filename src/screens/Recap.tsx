@@ -4,11 +4,12 @@ import { createPortal } from 'react-dom'
 import { Download, Film, Pause, Play, RotateCcw, Share, Volume2, VolumeX, X } from 'lucide-react'
 import { useData } from '../lib/data'
 import { patchSettings } from '../lib/db'
-import { buildRecap, recaps, RECAP_CATS, seenKey, slideText, type RecapInfo } from '../lib/recap'
+import { buildRecap, recaps, RECAP_CATS, seenKey, slideText, type RecapInfo, type Slide } from '../lib/recap'
 import { drawFrame, loadAssets, monthLook, photosOf, settled, slidePng, slideSec, SW, SWAP, yearLook, clearGrounds, type Assets, type Deck } from '../lib/scene'
 import { playScore } from '../lib/score'
 import { canFilm, filmSec, makeFilm, saveFile, shareFile } from '../lib/film'
 import { plural } from '../lib/format'
+import { flag } from '../lib/remote'
 import { Btn, Empty, Header, Page, Row, Rows, Section, Sheet, ToggleRow } from '../ui/kit'
 import { asset, back, go, toast, useStore, clockStore } from '../ui/store'
 
@@ -27,13 +28,13 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function Story({ r }: { r: RecapInfo }) {
   const d = useData(); const s = d.settings; const look = useMemo(() => (r.kind === 'year' ? yearLook(r.year) : monthLook(r.month)), [r]); const seed = r.year + r.month * 31
-  const slides = useMemo(() => buildRecap(r, d), [r.key, r.count]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [extra, setExtra] = useState<Slide | null>(null); const slides = useMemo(() => { const l = buildRecap(r, d); return extra ? [...l.slice(0, -1), extra, l[l.length - 1]] : l }, [r.key, r.count, extra]) // eslint-disable-line react-hooks/exhaustive-deps
   const [assets, setAssets] = useState<Assets | null>(null); const [i, setI] = useState(0); const [held, setHeld] = useState(false); const [stop, setStop] = useState(false); const [sheet, setSheet] = useState(false); const [ended, setEnded] = useState(false); const [run, setRun] = useState(0); const sound = s.recapSound
   const cv = useRef<HTMLCanvasElement>(null); const bars = useRef<HTMLDivElement>(null); const st = useRef({ i: 0, t: 0, prev: null as number | null, last: 0 }); const paused = held || sheet || stop; const pz = useRef(paused); pz.current = paused; const deck = useMemo<Deck | null>(() => (assets ? { slides, look, assets } : null), [assets, slides, look])
   const close = () => back('/analyse')
   const jump = (k: number) => { const q = st.current; if (k >= slides.length) { q.t = slideSec({ slides, look, assets: assets! }, q.i); setEnded(true); return } const n = Math.max(0, k); q.prev = n > q.i ? q.i : null; q.i = n; q.t = n < q.i ? 0 : 0; setEnded(false); setI(n) }
   const again = () => { st.current = { i: 0, t: 0, prev: null, last: 0 }; setI(0); setEnded(false); setRun(run + 1) }
-  useEffect(() => { let on = true; void loadAssets(photosOf(look), asset).then(a => { if (on) setAssets(a) }); void patchSettings({ recapSeen: { ...s.recapSeen, [seenKey(r)]: Date.now() } }); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { on = false; document.body.style.overflow = o; clearGrounds() } }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let on = true; void Promise.all([loadAssets(photosOf(look), asset), s.ext.fuel && s.fuel?.wrapped && flag('fuel') ? import('../fuel/wrap').then(m => m.fuelSlide(r, s.name.trim().split(/\s+/)[0] ?? '')).catch(() => null) : null]).then(([a, x]) => { if (on) { setExtra(x); setAssets(a) } }); void patchSettings({ recapSeen: { ...s.recapSeen, [seenKey(r)]: Date.now() } }); const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { on = false; document.body.style.overflow = o; clearGrounds() } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   // Bildschleife
   useEffect(() => {
     const c = cv.current; if (!deck || !c) return; let raf = 0; let held = ''; let H = 1920; let k = 1; const still = reduced()

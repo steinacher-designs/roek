@@ -34,6 +34,7 @@ In Chrome öffnen, Menü **App installieren**.
 ## Dokumentation
 - [Technische Dokumentation](docs/TECHNIK.md)
 - [ADAPT: Regeln, Daten und Freigaben](docs/ADAPT.md)
+- [FUEL: Ernährung, Rezepte und Planung](docs/FUEL.md)
 - [Verwaltung, Statistik und Rollen](docs/VERWALTUNG.md)
 - [Zugangsdaten für Supabase, Garmin und Strava](docs/ZUGANGSDATEN.md)
 - [Apple Health](docs/APPLE-HEALTH.md)
