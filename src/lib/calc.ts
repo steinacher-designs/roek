@@ -27,7 +27,6 @@ export const SET_TYPES: { id: SetType; label: string; short: string }[] = [
   { id: 'F', label: 'Satz bis Muskelversagen', short: 'Versagen' },
   { id: 'B', label: 'Back-off-Satz', short: 'Back-off' },
 ]
-export const typeLabel = (t: SetType) => SET_TYPES.find(x => x.id === t)!.label
 /** Jeder Satztyp wird für sich nummeriert: W1, W2, 01, 02, D1 … */
 export function setLabels(sets: { type: SetType }[]): string[] {
   const n: Record<string, number> = {}
@@ -38,7 +37,7 @@ export const typeIndex = (sets: { type: SetType }[], i: number) => sets.slice(0,
 export const isWork = (s: { type: SetType }) => s.type !== 'W'
 
 /* ---------- Aufwärmen ---------- */
-export const warmupWeight = (ref: number, pct: number, step: number, mode: Rounding, round = true) => {
+const warmupWeight = (ref: number, pct: number, step: number, mode: Rounding, round = true) => {
   const exact = pctOf(ref, pct)
   return { exact, weight: round ? roundTo(exact, step, mode) : exact }
 }

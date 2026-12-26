@@ -1,69 +1,62 @@
-# Zugangsdaten Schritt für Schritt
+# Zugangsdaten einrichten
 
-Für Krafttraining, Warm-up, Plan, Analyse, Rückblicke, Dateiimport, Apple-Export und den Scanner auf dem Gerät brauchst du **nichts** davon. Garmin und Strava setzen Abschnitt 1 voraus. Alles geht im Browser.
+Krafttraining, Warm-up, Plan, Analyse, Rückblicke, Dateiimport, Apple-Export und Scanner funktionieren ohne Zugangsdaten. Garmin und Strava setzen ein Konto in RØK voraus.
 
-| Dienst | Wofür | Kosten | Was du brauchst |
+| Dienst | Zweck | Kosten | Voraussetzung |
 |---|---|---|---|
-| Server | Sicherung, Abgleich, Garmin und Strava | kostenloser Tarif | ist eingerichtet, nur ein Konto in der App |
-| Garmin | Aktivitäten, Schlaf, HRV, Ruhepuls, Schritte direkt von der Uhr | nach aktuellen Berichten kostenlos | persönlicher Schlüssel |
-| Strava | neue Aktivitäten von selbst, Krafttrainings senden | Strava-Abo nötig | Client-ID, Client-Secret |
-| Apple Health | heute über den Export, später über eine iPhone-App | kostenlos, iPhone-App 99 USD im Jahr | siehe [APPLE-HEALTH.md](APPLE-HEALTH.md) |
+| Server | Sicherung, Abgleich, gemeinsame Funktionen, Garmin und Strava | kostenloser Tarif | Konto in der App |
+| Garmin | Aktivitäten, Schlaf, HRV, Ruhepuls, Schritte | nach aktuellen Berichten kostenlos | persönlicher Schlüssel |
+| Strava | Aktivitäten lesen, Krafttrainings senden | Strava-Abo | Client-ID, Client-Secret |
+| Apple Health | Dateiimport | kostenlos | siehe [APPLE-HEALTH.md](APPLE-HEALTH.md) |
 
-**Du hast eine Garmin-Uhr? Dann nimm Garmin direkt.** Es kostet nichts extra, die Daten bleiben dauerhaft in RØK und dürfen in geteilte Rückblicke. Bei Strava ist beides nicht erlaubt (siehe unten). Beide gleichzeitig geht auch, Doppeltes erkennt RØK.
-
----
+Mit einer Garmin-Uhr ist die direkte Verbindung zu Garmin sinnvoller als der Umweg über Strava: Die Daten bleiben dauerhaft erhalten und dürfen in geteilten Rückblicken erscheinen. Beide Verbindungen lassen sich gleichzeitig nutzen, doppelte Einheiten erkennt RØK.
 
 ## 1. Server und Konto
 
-Der Server ist fertig eingerichtet: Supabase-Projekt **roek** in Frankfurt, kostenloser Tarif, Datenbank und Funktionen laufen. Die App kennt ihn schon.
+Das Supabase-Projekt **roek** (Frankfurt, kostenloser Tarif) ist eingerichtet und in der App hinterlegt.
 
-Du musst nur ein Konto anlegen: **Profil → Verbindungen → Anmelden → Neues Konto**, E-Mail und ein selbst gewähltes Passwort ab 8 Zeichen. Danach bist du sofort angemeldet, eine Bestätigungsmail gibt es nicht. Was schon auf dem Gerät ist, bleibt und wird mit dem Konto zusammengeführt. Der Stand davor liegt unter **Profil → Sichern, Export und Löschen → Stand vor der ersten Anmeldung**.
+**Konto anlegen:** Profil → Verbindungen → Anmelden → Neues Konto, mit E-Mail und einem Passwort ab 8 Zeichen. Die Anmeldung erfolgt sofort. Vorhandene Daten werden mit dem Konto zusammengeführt. Der vorherige Stand liegt unter Profil → Sichern, Export und Löschen → Stand vor der ersten Anmeldung.
 
-Warum keine Bestätigungsmail: Der kostenlose Maildienst von Supabase stellt nur an Adressen des eigenen Supabase-Teams zu. Alle anderen Konten blieben für immer unbestätigt. RØK legt Konten deshalb über die eigene Funktion `signup` an, mit Obergrenze pro Stunde.
+Eine Bestätigungsmail entfällt, weil der kostenlose Maildienst von Supabase nur an Adressen des eigenen Supabase-Teams zustellt. Konten legt deshalb die Funktion `signup` an, mit einer Obergrenze pro Stunde.
 
-Empfohlen, je eine Minute:
-- **Passwort vergessen einschalten:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration>, bei **Site URL** `https://steinacher-designs.github.io/roek/` eintragen und speichern. Ohne diesen Schritt führt der Link in der Mail ins Leere. Die Mail kommt nur an, wenn dein RØK-Konto dieselbe Adresse hat wie dein Supabase-Zugang. Für andere Adressen braucht es einen eigenen Mailversand (SMTP).
-- **Fremde Konten sperren:** <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers>, nach deiner Registrierung **und der deiner Duo- oder Battle-Partner** **Allow new users to sign up** ausschalten. Sonst kann jeder, der die App öffnet, ein Konto auf deinem Server anlegen. Fremde Daten sieht dabei niemand.
+Empfohlene Einstellungen:
+- **Passwort zurücksetzen:** Unter <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/url-configuration> als **Site URL** `https://steinacher-designs.github.io/roek/` eintragen. Für Adressen außerhalb des Supabase-Teams ist zusätzlich ein eigener Mailversand (SMTP) nötig.
+- **Registrierung schließen:** Unter <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/auth/providers> **Allow new users to sign up** ausschalten, sobald alle gewünschten Konten bestehen, auch die der Partner für DUO und BATTLE. Andernfalls kann jede Person mit Zugriff auf die App ein Konto anlegen. Einblick in fremde Daten entsteht dadurch nicht.
 
-### DUO, BATTLE und FOR YOU.
-Am Server ist nichts mehr zu tun. So verbindet ihr euch:
-1. Beide legen in RØK ein Konto an, siehe oben.
-2. Beide schalten unter **Profil → Erweiterungen** ein, was sie nutzen möchten.
-3. Eine Person tippt auf der Startseite oben auf das Symbol, dann **Person einladen**, und schickt den Code.
-4. Die andere Person trägt den Code ein. Am iPhone in der installierten App, nicht in Safari.
-5. Die erste Person bestätigt. Beide wählen, was die andere sehen darf.
+### DUO, BATTLE und FOR YOU
+1. Beide Personen legen ein Konto in RØK an.
+2. Beide aktivieren die gewünschten Funktionen unter **Profil → Erweiterungen**.
+3. Eine Person öffnet auf der Startseite das Symbol oben, wählt **Person einladen** und schickt den Code.
+4. Die andere Person gibt den Code ein, auf dem iPhone in der installierten App statt in Safari.
+5. Die erste Person bestätigt. Beide legen ihre Freigaben fest.
 
-Hinweise auf dem Sperrbildschirm sind freiwillig. Am iPhone gehen sie nur, wenn RØK auf dem Home-Bildschirm liegt.
+Mitteilungen auf dem Sperrbildschirm sind freiwillig. Auf dem iPhone setzen sie voraus, dass RØK auf dem Home-Bildschirm liegt.
 
-### Eigener Server an anderer Stelle
-Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein neues Projekt dort beide Werte tauschen, `APP_URL` als Secret setzen und die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` in GitHub anlegen. **Actions → Backend einrichten** erledigt den Rest.
+### Anderes Supabase-Projekt
+Adresse und öffentlicher Schlüssel stehen in `.env.production`. Für ein anderes Projekt beide Werte ersetzen und in GitHub die Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` und `SUPABASE_PROJECT_ID` anlegen. **Actions → Backend einrichten** richtet Datenbank, Umgebungswerte und Funktionen ein.
 
-Der **Secret Key** gehört niemals in die App. RØK lehnt ihn ab.
+Der **Secret Key** gehört nicht in die App. RØK lehnt ihn ab.
 
-Gut zu wissen: Supabase kann kostenlose Projekte nach längerer Inaktivität pausieren. Deine Daten auf dem Gerät betrifft das nicht.
-
----
+Supabase kann kostenlose Projekte nach längerer Inaktivität pausieren. Daten auf dem Gerät sind davon nicht betroffen.
 
 ## 2. Garmin
 
-Garmin bietet einen offiziellen persönlichen Zugang für die eigenen Daten.
+Garmin bietet einen persönlichen Zugang für die eigenen Daten.
 
 1. <https://connect.garmin.com/app/settings/personalApiToken> im Browser öffnen und anmelden.
-2. **Create Key**, Bedingungen lesen und annehmen, Laufzeit wählen (30 Tage bis ein Jahr).
+2. **Create Key** wählen, Bedingungen lesen und annehmen, Laufzeit festlegen (30 Tage bis ein Jahr).
 3. Den Schlüssel kopieren. Er wird nur einmal angezeigt.
-4. In RØK **Profil → Verbindungen → Garmin Connect → verbinden**, einsetzen, **Verbinden**.
+4. In RØK **Profil → Verbindungen → Garmin Connect → verbinden** öffnen, einsetzen, **Verbinden**.
 
-Der Schlüssel liegt danach verschlüsselt in deinem Supabase-Projekt. RØK gleicht beim Öffnen ab, höchstens alle 15 Minuten. Läuft der Schlüssel ab, meldet die App das.
+Der Schlüssel liegt danach verschlüsselt im Supabase-Projekt. Abgeglichen wird beim Öffnen, höchstens alle 15 Minuten. Läuft der Schlüssel ab, meldet die App das.
 
-Dieser Zugang ist nur für private Nutzung und nur zum Lesen. **Geplante Trainings auf die Uhr schicken geht damit nicht.** Das erlaubt Garmin nur über die Training API im Partnerprogramm.
+Der Zugang ist nur für private Nutzung und nur zum Lesen. Geplante Trainings an die Uhr zu senden erlaubt Garmin nur über die Training API im Partnerprogramm.
 
-### Garmin-Partnerprogramm (nur wenn du RØK für andere betreibst)
-Die Funktion `garmin-partner` ist für die Activity API mit OAuth 2.0 und Push vorbereitet. Aktiv wird sie nach Garmins Freigabe:
+### Garmin-Partnerprogramm
+Für den Betrieb mit mehreren Nutzern ist die Funktion `garmin-partner` vorbereitet (Activity API, OAuth 2.0, Push). Nach der Freigabe durch Garmin:
 1. Zugang beantragen: <https://developer.garmin.com/gc-developer-program/overview/>
 2. `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET` und ein selbst gewähltes `GARMIN_PUSH_SECRET` als Secrets setzen.
-3. Im Garmin-Portal als Redirect-URL `https://enbefixlrmccsfiikbth.supabase.co/functions/v1/garmin-partner` und als Push-Adresse für Activities und Deregistrations dieselbe Adresse mit `?push=DEIN_PUSH_SECRET` eintragen.
-
----
+3. Im Garmin-Portal als Redirect-URL `https://enbefixlrmccsfiikbth.supabase.co/functions/v1/garmin-partner` eintragen, als Push-Adresse für Activities und Deregistrations dieselbe Adresse mit `?push=PUSH_SECRET`.
 
 ## 3. Strava
 
@@ -71,40 +64,33 @@ Seit Juni 2026 verlangt Strava für eigene Zugänge ein aktives Strava-Abo.
 
 1. <https://www.strava.com/settings/api> öffnen und eine Anwendung anlegen. Name: `RØK`, Website: `https://steinacher-designs.github.io/roek/`.
 2. **Authorization Callback Domain**: `enbefixlrmccsfiikbth.supabase.co` (ohne https, ohne Pfad).
-3. <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/functions/secrets> öffnen und zwei Werte anlegen: `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET`. Beide zeigt dir Strava auf der Seite aus Schritt 1.
+3. Unter <https://supabase.com/dashboard/project/enbefixlrmccsfiikbth/functions/secrets> die Werte `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` anlegen. Beide stehen auf der Seite aus Schritt 1.
 4. In RØK **Verbindungen → Strava → verbinden**. Die Häkchen gesetzt lassen.
 
-Danach meldet Strava jede neue Aktivität über einen Webhook an dein Backend. RØK holt sie beim nächsten Öffnen. Im Hintergrund kann eine Web-App nichts abholen, wenn sie geschlossen ist. Den Umzug von Strava auf eine neue Adresse ab 4. Jänner 2027 macht das Backend von selbst mit.
+Strava meldet neue Aktivitäten über einen Webhook an das Backend. RØK übernimmt sie beim nächsten Öffnen. Die neue API-Adresse ab 4. Jänner 2027 ist berücksichtigt.
 
-### Was Strava vorschreibt und wie RØK das umsetzt
+### Vorgaben von Strava
 Grundlage: [API Agreement](https://www.strava.com/legal/api) und [API Policy](https://www.strava.com/legal/api_policy), Stand 1. Juni 2026.
-- **Höchstens sieben Tage speichern:** RØK lädt Strava-Daten vorher neu. Warst du länger nicht online, verschwinden sie und kommen beim nächsten Abgleich zurück.
-- **Nur für dich sichtbar:** In geteilten Bildern und Videos fehlen Strava-Einheiten.
-- **Nicht weiter speichern:** Sie kommen nicht in Cloud, Sicherung oder Tabellen und zählen nicht für Auszeichnungen.
-- **Löschen:** Beim Trennen oder wenn du den Zugriff bei Strava entziehst, entfernt RØK alles von Strava.
-- **Keine KI-Dienste:** RØK rechnet alles auf dem Gerät und gibt Strava-Daten an niemanden weiter.
-- **Offener Punkt:** Abschnitt 5.4 verbietet, Strava-Daten mit „other customer data“ zu kombinieren. Ob deine eigene Wochensumme in deiner eigenen App darunterfällt, ist nicht eindeutig. Wer sicher gehen will, nutzt Garmin direkt.
-
----
+- **Speicherdauer:** Strava-Daten bleiben höchstens sieben Tage und werden vorher neu geladen. Nach längerer Zeit ohne Verbindung verschwinden sie bis zum nächsten Abgleich.
+- **Sichtbarkeit:** In geteilten Bildern und Videos fehlen Strava-Einheiten.
+- **Weitergabe:** Strava-Daten kommen nicht in Cloud, Sicherung oder Tabellen, zählen nicht für Auszeichnungen und werden nicht an Dritte übermittelt.
+- **Löschung:** Beim Trennen oder nach Entzug des Zugriffs entfernt RØK alle Strava-Daten.
+- **Offener Punkt:** Abschnitt 5.4 untersagt, Strava-Daten mit „other customer data“ zu kombinieren. Ob die eigene Wochensumme darunterfällt, ist nicht eindeutig.
 
 ## 4. Trainingsbuch-Scanner
 
-Braucht keine Zugangsdaten. Die Erkennung läuft vollständig auf dem Gerät, Bilder werden nie übertragen.
+Benötigt keine Zugangsdaten. Die Erkennung läuft auf dem Gerät, Bilder werden nicht übertragen.
 
 | Erkennung | Beim ersten Mal | Eignung |
 |---|---|---|
-| Gedruckte Seiten | nichts, die Dateien liegen in der App | Tabellen und Druckschrift |
-| Handschrift | rund 65 MB laden, danach offline | klare Handschrift, pro Zeile eine bis mehrere Sekunden |
+| Gedruckte Seiten | in der App enthalten | Tabellen und Druckschrift |
+| Handschrift | rund 65 MB laden, danach offline | klare Handschrift, je Zeile eine bis mehrere Sekunden |
 
-Alle erkannten Werte prüfst und korrigierst du vor dem Übernehmen von Hand.
-
----
-
-## Wenn etwas nicht klappt
+## Fehlerbehebung
 
 | Meldung | Lösung |
 |---|---|
-| Diese Verbindung ist gerade nicht verfügbar | **Actions → Backend einrichten** noch einmal starten |
-| Der Abgleich ist gerade nicht verfügbar | **Actions → Backend einrichten** noch einmal starten |
-| Keine Verbindung | `APP_URL` muss zur Adresse passen, unter der du die App öffnest |
+| Diese Verbindung ist gerade nicht verfügbar | **Actions → Backend einrichten** erneut starten |
+| Der Abgleich ist gerade nicht verfügbar | **Actions → Backend einrichten** erneut starten |
+| Keine Verbindung | `APP_URL` muss zur Adresse passen, unter der die App geöffnet wird |
 | Strava: Anfrage abgelaufen | Erneut verbinden, der Vorgang gilt zehn Minuten |

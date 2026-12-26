@@ -60,7 +60,7 @@ export function milestones(b: Pick<Benchmark, 'recurring' | 'start' | 'interval'
 }
 export const lowerIsBetter = (b: Pick<Benchmark, 'type'> & { exerciseId?: string | null }) => b.type === 'time'
 /** Erreichte Werte in zeitlicher Folge */
-export function benchSeries(b: Benchmark, f: Facts): { v: number; at: number; id: string }[] {
+function benchSeries(b: Benchmark, f: Facts): { v: number; at: number; id: string }[] {
   const out: { v: number; at: number; id: string }[] = []
   const acts = f.activities.filter(a => !b.sport || a.sport === b.sport).sort((a, z) => a.startedAt - z.startedAt)
   if (b.type === 'weight' || b.type === 'reps') {
@@ -84,7 +84,7 @@ export function fmtBench(b: Pick<Benchmark, 'type'> & { exerciseId?: string | nu
 const benchSymbol: Record<Benchmark['type'], string> = { weight: 'plate', reps: 'steps', time: 'dial', distance: 'path', totalDistance: 'path', sessions: 'blocks', perWeek: 'bars' }
 
 /** Alle verdienten Auszeichnungen aus den Trainingsdaten bestimmen. Der Schlüssel ist eindeutig und verhindert Doppelungen. */
-export function earned(f: Facts): Omit<Award, 'id' | 'serial'>[] {
+function earned(f: Facts): Omit<Award, 'id' | 'serial'>[] {
   const out: Omit<Award, 'id' | 'serial'>[] = []
   for (const d of CORE) { const r = d.value(f); if (r.v >= d.target) out.push({ key: `core:${d.key}`, name: d.name, detail: d.detail, value: `${num(d.target, 1)} ${d.unit}`, symbol: d.symbol, date: r.at ?? Date.now(), sessionId: r.sessionId ?? null }) }
   for (const b of f.benchmarks) {

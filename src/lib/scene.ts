@@ -61,7 +61,7 @@ function ground(p: Pal, H: number, a: Assets, calm: boolean): HTMLCanvasElement 
 export const clearGrounds = () => grounds.clear()
 const marks = new Map<string, HTMLCanvasElement>()
 /** Kleine Wortmarke. Der Ring des Ø wird vom Schrägstrich sauber durchtrennt. */
-export function wordmark(x: C, px: number, py: number, h: number, c: string) {
+function wordmark(x: C, px: number, py: number, h: number, c: string) {
   let m = marks.get(c); if (!m) { m = document.createElement('canvas'); m.width = 472; m.height = 200; const o = m.getContext('2d')!; o.scale(1.94, 1.94); o.translate(2, 1.5); o.strokeStyle = c; o.lineWidth = 14; o.beginPath(); o.arc(118, 50, 43, 0, 7); o.stroke(); o.globalCompositeOperation = 'destination-out'; o.lineWidth = 21; o.beginPath(); o.moveTo(88, 108); o.lineTo(148, -8); o.stroke(); o.globalCompositeOperation = 'source-over'; o.lineWidth = 9; o.beginPath(); o.moveTo(92, 100); o.lineTo(144, 0); o.stroke(); o.lineWidth = 14; o.stroke(new Path2D('M7 100V7h27a21.5 21.5 0 0 1 0 43H7M33 50l23 50')); o.stroke(new Path2D('M181 0v100M228 0l-36 50 36 50')); marks.set(c, m) }
   x.drawImage(m, px, py, h * 2.36, h)
 }
@@ -178,7 +178,7 @@ function emblem(x: C, H: number, t: number, p: Pal, n: string) {
 /* ---------- Bild zusammensetzen ---------- */
 export interface Deck { slides: Slide[]; look: Look; assets: Assets }
 const palOf = (d: Deck, i: number) => { const s = d.slides[i]; const l = d.look; let k = (ORDER[s.id] ?? i) % l.pals.length; const prev = i > 0 ? (ORDER[d.slides[i - 1].id] ?? i - 1) % l.pals.length : -1; if (l.pals.length > 1 && k === prev) k = (k + 1) % l.pals.length; return l.pals[k] }
-export function drawSlide(x: C, H: number, d: Deck, i: number, t: number) {
+function drawSlide(x: C, H: number, d: Deck, i: number, t: number) {
   const p = palOf(d, i); const s = d.slides[i]; const g = ground(p, H, d.assets, d.look.calm); x.save(); x.beginPath(); x.rect(0, 0, SW, H); x.clip()
   // Fotos bewegen sich kaum merklich
   if (p.photo) { const z = 1.03 + Math.min(t, 12) * 0.006; x.drawImage(g, (SW - SW * z) / 2, (H - H * z) / 2, SW * z, H * z) } else x.drawImage(g, 0, 0)

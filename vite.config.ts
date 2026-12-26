@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 import pkg from './package.json' with { type: 'json' }
 
-// Jede Veröffentlichung bekommt von selbst eine eigene Nummer: 2.1 aus package.json, dahinter der laufende Build auf GitHub
+// Versionsnummer: die ersten beiden Stellen aus package.json, dahinter die laufende Nummer des Builds auf GitHub
 const run = process.env.GITHUB_RUN_NUMBER; const version = run ? pkg.version.replace(/\d+$/, run) : pkg.version
 const tess = JSON.parse(readFileSync('node_modules/tesseract.js/package.json', 'utf8')).version as string
 
@@ -14,7 +14,7 @@ export default defineConfig({
   base: './',
   define: { __APP_VERSION__: JSON.stringify(version), __OCR_CACHE__: JSON.stringify(`roek-ocr-${tess}`) },
   worker: { format: 'es' },
-  build: { target: 'es2022', chunkSizeWarningLimit: 900, // Die Demo wird als wenige Dateien veröffentlicht
+  build: { target: 'es2022', chunkSizeWarningLimit: 900,
     ...(process.env.VITE_DEMO ? { rolldownOptions: { output: { codeSplitting: false, entryFileNames: 'assets/roek.js', assetFileNames: 'assets/[name][extname]' } } } : {}) },
   plugins: [react(), tailwind(), VitePWA({ disable: !!process.env.VITE_DEMO,
     registerType: 'prompt', injectRegister: false,

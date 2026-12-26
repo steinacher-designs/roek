@@ -24,7 +24,7 @@ export async function runTrocr(pages: string[], on: Progress): Promise<Line[]> {
   } finally { w.terminate() }
 }
 /** Typische Verwechslungen des Modells innerhalb von Satzangaben */
-export const tidy = (s: string) => s.trim().replace(/\s+([.,;:])/g, '$1').replace(/(\d)\s*([.,])\s*(\d)/g, '$1$2$3').replace(/(\d)\s*(?:\*|×|X)\s*(\d)/g, '$1 x $2').replace(/(\d)\s*\/\s*(\d)/g, '$1/$2').replace(/(\d)\s*(?:kq|kg\.|Kg|KG|k9)\b/g, '$1kg').replace(/(?<=\d)[oO](?=\b|\d)/g, '0').replace(/(\d)\s+%/g, '$1%').replace(/([^\d\s])[.]$/, '$1')
+const tidy = (s: string) => s.trim().replace(/\s+([.,;:])/g, '$1').replace(/(\d)\s*([.,])\s*(\d)/g, '$1$2$3').replace(/(\d)\s*(?:\*|×|X)\s*(\d)/g, '$1 x $2').replace(/(\d)\s*\/\s*(\d)/g, '$1/$2').replace(/(\d)\s*(?:kq|kg\.|Kg|KG|k9)\b/g, '$1kg').replace(/(?<=\d)[oO](?=\b|\d)/g, '0').replace(/(\d)\s+%/g, '$1%').replace(/([^\d\s])[.]$/, '$1')
 
 /** Legt die Dateien der Texterkennung im Hintergrund ab, damit der Scanner auch ohne Internet läuft. */
 export async function keepOffline() {

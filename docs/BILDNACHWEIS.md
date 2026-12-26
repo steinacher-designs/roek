@@ -1,6 +1,6 @@
 # Bildnachweis
 
-Alle Fotos sind echte Aufnahmen und dürfen frei verwendet und verändert werden.
+Fotografien und ihre Lizenzen.
 
 | Datei | Motiv | Quelle | Lizenz |
 |---|---|---|---|
@@ -13,6 +13,6 @@ Alle Fotos sind echte Aufnahmen und dürfen frei verwendet und verändert werden
 
 ## Profilbilder (`public/avatar`)
 
-Berechnet mit `scripts/avatare.py` aus den Fotos oben und aus weiteren CC0-Aufnahmen von [Poly Haven](https://polyhaven.com/license): misty_farm_road, coastal_rocks, frozen_lake, pool, lago_disola, snowy_forest_path_01, ivy_beach_high_tide, kiara_1_dawn, gym_01, crossfit_gym, wrestling_gym, climbing_gym, orlando_stadium, narrow_moonlit_road, zwartkops_straight_morning. Formen, Flächen, das Rad und alle Motive „RØK Originals“ sind eigene Zeichnungen. Keines der Bilder stammt aus einem Bildgenerator, auf keinem ist eine erkennbare Person zu sehen.
+Berechnet mit `scripts/avatare.py` aus den Fotos oben und aus weiteren CC0-Aufnahmen von [Poly Haven](https://polyhaven.com/license): misty_farm_road, coastal_rocks, frozen_lake, pool, lago_disola, snowy_forest_path_01, ivy_beach_high_tide, kiara_1_dawn, gym_01, crossfit_gym, wrestling_gym, climbing_gym, orlando_stadium, narrow_moonlit_road, zwartkops_straight_morning. Formen, Flächen, das Rad und alle Motive „RØK Originals“ sind eigene Zeichnungen.
 
 `grain.png` ist berechnetes Filmkorn. Schriften: DM Sans und IBM Plex Mono, beide SIL Open Font License. Zeichen: Lucide (ISC). Anbieterzeichen: Simple Icons (CC0), die Marken gehören Strava, Garmin und Apple. Die Klänge der Rückblicke berechnet die App selbst. Ø-Zeichen, Wortmarke, Trainingssymbole und Plaketten sind eigene Entwürfe.

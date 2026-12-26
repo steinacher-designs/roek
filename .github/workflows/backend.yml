@@ -1,4 +1,4 @@
-# Richtet das Backend in deinem Supabase-Projekt ein: Datenbank, geheime Werte, Funktionen.
+# Richtet das Backend im Supabase-Projekt ein: Datenbank, geheime Werte, Funktionen.
 # Start von Hand: Actions → Backend einrichten → Run workflow. Alle Werte kommen aus den GitHub-Secrets.
 name: Backend einrichten
 on: { workflow_dispatch: {} }

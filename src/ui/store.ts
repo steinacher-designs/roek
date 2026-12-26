@@ -6,10 +6,9 @@ export function store<T>(init: T) { let v = init; const s = new Set<() => void>(
 export function useStore<T>(st: { get: () => T; sub: (f: () => void) => () => void }) { return useSyncExternalStore(st.sub, st.get) }
 
 export const DEMO = import.meta.env.VITE_DEMO === '1'
-/** Bildpfad. Die HTML-Einzeldatei bringt ihre Bilder eingebettet mit. */
-export const asset = (p: string): string => (DEMO && (window as unknown as { ROEK?: Record<string, string> }).ROEK?.[p]) || `${import.meta.env.BASE_URL}${p}`
+export const asset = (p: string): string => `${import.meta.env.BASE_URL}${p}`
 /* Navigation über den URL-Hash: funktioniert auf GitHub Pages ohne Serverregeln.
-   Die Demo läuft in einem Rahmen ohne eigene Adresse und merkt sich den Weg selbst. */
+   Die Demo merkt sich den Weg selbst und lässt die Adresse unverändert. */
 /** Link „Passwort zurücksetzen“ aus der Mail. Die Angaben verlassen die Adresszeile sofort. */
 export const recovery: { access?: string; refresh?: string; failed?: boolean } | null = (() => {
   if (DEMO || !/(^#|&)(access_token|error_code)=/.test(location.hash)) return null

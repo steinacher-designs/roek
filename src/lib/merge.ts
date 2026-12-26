@@ -7,7 +7,7 @@ import type { OwnMove, Row } from './types'
 type R = Row & Record<string, unknown>
 const list = (l: unknown) => new Map((l as R[]).map(r => [r.id, r]))
 const SEEDS: Record<string, Map<string, R>> = { settings: list([DEFAULT_SETTINGS]), exercises: list(LIBRARY), templates: list([...TEMPLATES, ...ROUTINES]), warmups: list(WARMUPS), locations: list(LOCATIONS) }
-export const seedOf = (tbl: string, id: string) => SEEDS[tbl]?.get(id)
+const seedOf = (tbl: string, id: string) => SEEDS[tbl]?.get(id)
 const LOCAL = new Set(['updatedAt', 'supabaseUrl', 'supabaseKey'])
 /** Vergleichbare Form: Reihenfolge und leere Angaben spielen keine Rolle */
 const plain = (v: unknown): unknown => (Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => x != null).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, plain(x)])) : v ?? null)

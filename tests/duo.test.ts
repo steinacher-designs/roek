@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'

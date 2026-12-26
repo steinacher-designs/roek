@@ -1,5 +1,5 @@
 export const uid = () => crypto.randomUUID()
-export const KG_PER_LB = 0.45359237
+const KG_PER_LB = 0.45359237
 /* Gespeichert wird immer in Kilogramm und mit voller Genauigkeit. Pfund ist nur eine Anzeige, deshalb kann hin und her Wechseln nichts verfälschen. */
 export type Unit = 'kg' | 'lb'
 let unit: Unit = 'kg'

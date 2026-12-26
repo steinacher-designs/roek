@@ -26,7 +26,7 @@ import { LiveEndurance } from './LiveEndurance'
 
 type Open = { t: 'type' | 'plates'; sx: string; set: string } | { t: 'menu' | 'tip' | 'pct' | 'ref' | 'swap' | 'ghost' | 'warm' | 'rest'; sx: string } | { t: 'add' | 'more' | 'note' } | null
 
-export async function finishSession(): Promise<Session | null> {
+async function finishSession(): Promise<Session | null> {
   const s = await active.finish(); if (!s) return null
   await linkPlan({ planId: s.planId, day: dayKey(s.startedAt), templateId: s.templateId, sport: s.sport, sessionId: s.id })
   reveal.show(await checkAwards())
@@ -34,7 +34,7 @@ export async function finishSession(): Promise<Session | null> {
   if (st && s.live) await later(st, 'live_finish', { p_id: s.live.id, p_session: s.id, p_summary: summaryOf(s, await db.sessions.where('status').equals('done').toArray(), st.bwVolume) })
   if (st && socialOn(st)) void tick(st, true)
   // Freiwillig: fertiges Krafttraining im Hintergrund an Strava senden
-  if (st?.stravaSend && s.sport === 'strength' && navigator.onLine && (await db.meta.get('on:strava'))?.value) void import('../lib/cloud').then(c => c.sendToStrava(st, s).catch(e => console.warn('Strava:', c.explain(e))))
+  if (st?.stravaSend && s.sport === 'strength' && navigator.onLine && (await db.meta.get('on:strava'))?.value) void import('../lib/cloud').then(c => c.sendToStrava(st, s).catch(() => {}))
   return s
 }
 function Clock({ s }: { s: Session }) { const now = useNow(); return <span className="mono text-[17px] font-medium" role="timer" aria-label="Trainingszeit">{hms(elapsed(s, now))}</span> }

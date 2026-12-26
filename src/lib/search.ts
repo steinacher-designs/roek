@@ -1,7 +1,7 @@
 /* Eine Suche für alle Felder: Groß und klein egal, Umlaute in jeder Schreibweise, Teilwörter, deutsch und englisch. */
 const base = (s: string) => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ø]+/g, ' ').trim()
 /** „drücken“, „druecken“ und „drucken“ ergeben dasselbe */
-export const fold = (s: string) => base(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
+const fold = (s: string) => base(s).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
 const tight = (s: string) => s.replace(/ /g, '')
 
 /** Englische und verwandte Begriffe für Übungen, die nur einen deutschen Namen haben */

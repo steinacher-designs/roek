@@ -3,7 +3,7 @@ import { db, remove } from './db'
 import { addDays, dayKey, diffDays, uid, weekday, weekStart } from './format'
 
 /** Welche wiederkehrenden Einträge fallen auf den Tag? */
-export const recursOn = (r: Recurring, day: string) =>
+const recursOn = (r: Recurring, day: string) =>
   r.weekday === weekday(day) && day >= r.from && (!r.until || day <= r.until) && (diffDays(weekStart(day), weekStart(r.from)) / 7) % Math.max(1, r.every) === 0
 
 /** Wiederkehrende Einheiten für einen Zeitraum anlegen. Feste IDs verhindern Doppeleinträge, übersprungene Tage bleiben übersprungen. */

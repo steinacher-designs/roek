@@ -59,10 +59,10 @@ function answer(): Promise<void> {
     for (const b of s.battles.filter(x => x.status === 'asked' && !x.mineMade)) { await call(BOT, 'battle_accept', { p_id: b.id, p_yes: true, p_goal: b.cats.includes('goal') ? { type: 'sessions', target: 3 } : null }); any = true }
     if (s.duo?.live?.status === 'invited' && !s.duo.live.host) { await call(BOT, 'live_join', { p_id: s.duo.live.id, p_session: 'bot' }); any = true }
     if (s.duo && !(await pg.query(`select 1 from soc.notes where from_user = '${BOT}' and duo = $1 limit 1`, [s.duo.id])).rows.length) {
-      await note({ t: 'date', date: dayKey() }, 'surprise', 'Schön, dass du da bist.\n\nSo sieht eine Nachricht aus, wenn sie aufgeht. Eine zweite liegt versiegelt für dein nächstes Training bereit.'); await note({ t: 'next' }, 'sealed', 'Geschafft. Diese Nachricht ist aufgegangen, weil du trainiert hast.'); any = true
+      await note({ t: 'date', date: dayKey() }, 'surprise', 'So sieht eine geöffnete Nachricht aus. Eine zweite liegt versiegelt für dein nächstes Training bereit.'); await note({ t: 'next' }, 'sealed', 'Diese Nachricht ging auf, weil du trainiert hast.'); any = true
     }
     if (any) await refresh()
-  })().catch(e => console.warn('Testpartner', e)).finally(() => { acting = null }))
+  })().catch(() => {}).finally(() => { acting = null }))
 }
 
 /** Im gemeinsamen Training mitziehen: Satz für Satz, passend zum Abwechseln */
@@ -92,7 +92,7 @@ export const bot = {
   },
   async invite() { const l = (await db.templates.toArray()).find(t => t.sport === 'strength' && !t.archived && t.items.length); await call(BOT, 'live_start', { p: { name: l?.name ?? 'Push', alternate: true, plan: l ? planOf(l, new Map((await db.exercises.toArray()).map(e => [e.id, e]))) : [], session: 'bot' } }); await refresh() },
   async challenge() { await call(BOT, 'battle_create', { p: { name: 'Testbattle', days: 7, startOn: dayKey(), cats: ['plan', 'records', 'streak'], stake: 'Ein Kaffee', with: ME } }); await refresh() },
-  async letter() { await note({ t: 'date', date: dayKey() }, 'surprise', 'Nur eine kleine Nachricht zum Ausprobieren.'); await refresh() },
+  async letter() { await note({ t: 'date', date: dayKey() }, 'surprise', 'Eine Beispielnachricht.'); await refresh() },
   /** Zeitsprung: laufende Battles enden jetzt */
   async endBattles(l: Battle[]) { const pg = await base(); for (const b of l) await pg.query(`update soc.battles set start_at = start_at - (end_at - now()), end_at = now(), start_on = start_on - ceil(extract(epoch from end_at - now()) / 86400)::int where id = $1 and status = 'active'`, [b.id]); await call(BOT, 'social_tick'); await refresh() },
   async remove() { const s = await db.settings.get('main'); try { await (await base()).close() } catch { /* war nicht offen */ } box = null; ready = null; sent.clear(); run = null; last = null; localStorage.removeItem(NAME); await drop(); await db.media.where('id').startsWith('duo:').delete(); await db.meta.where('id').startsWith('duo:').delete(); await db.meta.delete('letters'); await forgetSocial(); if (s) await db.settings.update('main', { ext: { ...s.ext, duo: false, battle: false, foryou: false } }) },

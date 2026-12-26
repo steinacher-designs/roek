@@ -12,7 +12,7 @@ import { Btn, Chips, IconBtn, Label, Num, NumRow, Row, Seg, Sheet, Text, ToggleR
 import { go, toast } from './store'
 
 /* ---------- Bezugsgewicht ---------- */
-export async function setReference(ex: Exercise, patch: Partial<Exercise>, d: ReturnType<typeof useData>) {
+async function setReference(ex: Exercise, patch: Partial<Exercise>, d: ReturnType<typeof useData>) {
   await db.exercises.update(ex.id, patch)
   const n = { ...ex, ...patch }; const r = refFor(n, d.sessions).value
   if (r) active.setRef(ex.id, r, d, n)
@@ -67,7 +67,7 @@ export function PercentSheet({ exerciseId, sxId, onClose }: { exerciseId?: strin
 /* ---------- Scheibenrechner ---------- */
 const PC: Record<string, [number, number, string]> = { 25: [86, 13, '#8a5444'], 20: [86, 11, '#5e717a'], 15: [76, 10, '#a3936a'], 10: [64, 9, '#6f7a5c'], 5: [48, 8, '#b9b7aa'], 2.5: [38, 6, '#7d7f76'], 1.25: [30, 5, '#96978c'], 0.5: [24, 4, '#a9a99e'] }
 const PL: Record<string, [number, number, string]> = { 45: PC[20], 35: PC[15], 25: PC[10], 10: PC[5], 5: PC[2.5], 2.5: PC[1.25] }
-export function BarDrawing({ perSide, u = 'kg' }: { perSide: { kg: number; n: number }[]; u?: Unit }) {
+function BarDrawing({ perSide, u = 'kg' }: { perSide: { kg: number; n: number }[]; u?: Unit }) {
   const list = perSide.flatMap(p => Array.from({ length: p.n }, () => p.kg)); let x = 0
   const items = list.map(k => { const [h, t, c] = PC[k] ?? (u === 'lb' ? PL[Math.round(toDisp(k, 'lb') * 10) / 10] : undefined) ?? [44, 7, '#888']; const o = { k, h, t, c, x }; x += t + 2.5; return o })
   // Beschriftung mit Mindestabstand, schmale Scheiben liegen dichter als ihre Zahlen

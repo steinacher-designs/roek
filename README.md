@@ -4,32 +4,25 @@ Ein Produkt von **STEINACHER DESIGNS**.
 
 Trainingsbuch für Kraft und Ausdauer. Läuft im Browser und als App auf dem Home-Bildschirm, offline und ohne Konto.
 
-## Ausprobieren
+- App: <https://steinacher-designs.github.io/roek/>
+- Demo mit Beispieldaten: <https://steinacher-designs.github.io/roek/demo/>
 
-Node 22 installieren, dann im Projektordner:
+## Entwicklung
+
+Voraussetzung ist Node 22.
 
 ```bash
 npm install
 npm run dev
 ```
 
-`dist/` enthält eine fertig gebaute Fassung. Sie braucht einen Webserver, zum Beispiel `npx serve dist`. Ein Doppelklick auf `index.html` genügt nicht.
+`npm run build:pages` erzeugt App und Demo in `dist/`. Der Ordner braucht einen Webserver, zum Beispiel `npx serve dist`.
 
-## Auf GitHub Pages veröffentlichen
+## Veröffentlichung
 
-1. Auf GitHub ein leeres Repository `roek` anlegen. Öffentlich ist kostenlos.
-2. Mit [GitHub Desktop](https://desktop.github.com) oder im Terminal hochladen:
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "RØK"
-   git remote add origin https://github.com/DEIN-NAME/roek.git
-   git push -u origin main
-   ```
-3. Unter **Actions** warten, bis der Ablauf grün ist.
-4. **Settings → Pages**: Source **Deploy from a branch**, Branch **gh-pages**, **Save**. Kurz danach steht die App unter `https://DEIN-NAME.github.io/roek/` und die Demo mit Beispieldaten unter `https://DEIN-NAME.github.io/roek/demo/`. Beide speichern getrennt.
+Jeder Push auf `main` testet, baut und veröffentlicht über GitHub Actions in den Zweig `gh-pages`. Unter **Settings → Pages** ist dafür **Deploy from a branch** mit diesem Zweig eingestellt. Alle Pfade sind relativ, App und Demo speichern getrennt.
 
-Die Pfade sind relativ, der Name des Repositorys ist frei wählbar. Jeder weitere Push testet, baut und veröffentlicht neu. In der App erscheint dann „Eine neue Version ist da“.
+## Installation
 
 ### Auf das iPhone
 Adresse in Safari öffnen, **Teilen → Zum Home-Bildschirm**. Danach immer über das Symbol starten: Browser und installierte App haben getrennte Speicher.
@@ -37,19 +30,23 @@ Adresse in Safari öffnen, **Teilen → Zum Home-Bildschirm**. Danach immer übe
 ### Auf Android
 In Chrome öffnen, Menü **App installieren**.
 
-## Verbindungen einrichten
-Supabase, Garmin, Strava: **[docs/ZUGANGSDATEN.md](docs/ZUGANGSDATEN.md)**, ohne Terminal über **Actions → Backend einrichten**. Apple Health: **[docs/APPLE-HEALTH.md](docs/APPLE-HEALTH.md)**
+## Dokumentation
+- [Technische Dokumentation](docs/TECHNIK.md)
+- [Zugangsdaten für Supabase, Garmin und Strava](docs/ZUGANGSDATEN.md)
+- [Apple Health](docs/APPLE-HEALTH.md)
+- [Verwendete Software](docs/DRITTANBIETER.md)
+- [Bildnachweis](docs/BILDNACHWEIS.md)
 
-## Grenzen, die das System setzt
+## Systembedingte Grenzen
 - **iOS hält Web-Apps im Hintergrund an.** Bei gesperrtem Bildschirm kommt der Pausenhinweis erst beim Entsperren. Der Countdown stimmt immer, weil er aus dem Endzeitpunkt gerechnet wird. „Bildschirm anlassen“ ist deshalb voreingestellt.
 - **iOS erlaubt Web-Apps keine Vibration.** Auf Android funktioniert sie.
 - **Trainingserinnerungen** kommen nur, solange RØK läuft. Zuverlässig ist der Kalenderexport unter **Plan → In den Kalender übernehmen**.
-- **Browserdaten können verloren gehen**, etwa beim Löschen der Website-Daten. Sichere regelmäßig unter **Profil → Sichern, Export und Löschen** oder melde dich für den Abgleich an.
+- **Browserdaten können verloren gehen**, etwa beim Löschen der Website-Daten. Schutz bieten eine Sicherung unter **Profil → Sichern, Export und Löschen** oder der Abgleich mit einem Konto.
 
 ## Updates
 
-- Jede Veröffentlichung über GitHub bekommt von selbst eine eigene Nummer: `2.1` aus `package.json`, dahinter die laufende Nummer des Builds. Für einen größeren Schritt nur `version` in `package.json` ändern.
-- RØK sucht beim Öffnen und nach mindestens 30 Minuten Pause nach einer neuen Version, lädt sie im Hintergrund und übernimmt sie beim nächsten Start. Während eines Trainings passiert nichts.
+- Jede Veröffentlichung bekommt eine eigene Nummer: die ersten beiden Stellen aus `package.json`, dahinter die laufende Nummer des Builds. Für einen größeren Schritt nur `version` in `package.json` ändern.
+- RØK sucht beim Öffnen und nach mindestens 30 Minuten Pause nach einer neuen Version, lädt sie im Hintergrund und übernimmt sie beim nächsten Start. Während eines Trainings wird nicht aktualisiert.
 - Jede Version hat einen eigenen Cache. Er wird erst aktiv, wenn alle Dateien vollständig geladen sind. Schlägt das fehl, läuft die bisherige Version weiter.
 - App-Dateien liegen im Cache, Trainingsdaten in IndexedDB. Ein Update berührt nur den Cache. Die Logik steht in `src/lib/update.ts`.
 
@@ -73,8 +70,8 @@ Backend-Funktionen gegen nachgebildete Antworten von Garmin und Strava.
 | `src/ui` | Designsystem und Bausteine |
 | `src/screens` | Ansichten |
 | `src/data` | 186 Übungen, Vorlagen, Voreinstellungen |
-| `supabase` | Datenbank mit Zeilenschutz und vier Backend-Funktionen |
-| `scripts` | App-Icons, Startbilder, lokale Texterkennung |
+| `supabase` | Datenbank mit Zeilenschutz und Edge Functions |
+| `scripts` | App-Icons, Startbilder, Profilbilder, Texterkennung, Zusammenbau der Demo |
 
 ### Datenbank erweitern
 - Lokal: in `src/lib/db.ts` eine neue `version(n)` anhängen, `SCHEMA` erhöhen und in `src/lib/backup.ts` unter `MIGRATIONS` die Umstellung alter Sicherungen ergänzen.

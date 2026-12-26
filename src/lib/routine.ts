@@ -10,7 +10,7 @@ export function expand(steps: RoutineStep[]): FlowItem[] {
   return out
 }
 const REP = 3; const SWAP = 8
-export const stepSec = (s: RoutineStep) => { const one = s.mode === 'time' ? s.sec ?? 0 : s.mode === 'dist' ? s.sec ?? Math.round((s.dist ?? 0) / 2.8) : (s.reps ?? 0) * REP; return Math.max(1, s.rounds || 1) * (one * (s.side ? 2 : 1) + (s.rest ?? 0)) }
+const stepSec = (s: RoutineStep) => { const one = s.mode === 'time' ? s.sec ?? 0 : s.mode === 'dist' ? s.sec ?? Math.round((s.dist ?? 0) / 2.8) : (s.reps ?? 0) * REP; return Math.max(1, s.rounds || 1) * (one * (s.side ? 2 : 1) + (s.rest ?? 0)) }
 /** Geschätzte Dauer in Sekunden, mit kurzen Wechseln */
 export const routineSec = (t: Pick<Template, 'steps'> | undefined | null) => (t?.steps?.length ? t.steps.reduce((n, s) => n + stepSec(s) + SWAP, 0) : 0)
 export function stepText(s: RoutineStep): string {

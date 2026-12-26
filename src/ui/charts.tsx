@@ -10,7 +10,7 @@ const Tip = ({ active, payload, fmt, label2 }: { active?: boolean; payload?: { p
   return <div className="rounded-2xl px-3.5 py-2 bg-[#e4e3da] text-[#171a16] text-[13px]">{p.y != null && <div className="font-medium text-[15px]">{fmt(p.y)}</div>}{p.y2 != null && <div className="opacity-70">{label2}: {fmt(p.y2)}</div>}<div className="opacity-65">{p.note ?? dateFull(p.x)}</div></div>
 }
 /** Achse mit runden Werten statt krummer Grenzen */
-export function nice(lo: number, hi: number): [[number, number], number[]] {
+function nice(lo: number, hi: number): [[number, number], number[]] {
   const span = hi - lo || Math.abs(hi) * 0.1 || 1; const raw = span / 3; const p = 10 ** Math.floor(Math.log10(raw)); const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw)!
   const a = Math.max(0, Math.floor((lo - span * 0.04) / step) * step); const b = Math.ceil((hi + span * 0.04) / step) * step; const t: number[] = []
   for (let v = a; v <= b + step / 1e6; v += step) t.push(Math.round(v * 1e6) / 1e6)
@@ -32,7 +32,7 @@ export function Profile({ data, fmt, color, height = 110 }: { data: Pt[]; fmt: (
 }
 
 /* ---------- Zeiträume ---------- */
-export const RANGES: [string, string, number][] = [['7', '7 Tage', 7], ['30', '30 Tage', 30], ['90', '3 Monate', 91], ['180', '6 Monate', 182], ['365', '1 Jahr', 365], ['all', 'Gesamt', 0], ['own', 'Eigener', 0]]
+const RANGES: [string, string, number][] = [['7', '7 Tage', 7], ['30', '30 Tage', 30], ['90', '3 Monate', 91], ['180', '6 Monate', 182], ['365', '1 Jahr', 365], ['all', 'Gesamt', 0], ['own', 'Eigener', 0]]
 export interface Range { from: string; to: string; prevFrom: string; prevTo: string; compare: boolean; all: boolean; label: string }
 export function useRange(init = '90'): [Range, ReactNode] {
   const [k, setK] = useState(init); const t = dayKey(); const [a, setA] = useState(addDays(t, -60)); const [b, setB] = useState(t); const [cmp, setCmp] = useState(false); const [ca, setCa] = useState(''); const [cb, setCb] = useState('')

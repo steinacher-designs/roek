@@ -102,7 +102,7 @@ export function alternatives(ex: Exercise, list: Exercise[], o: { location?: Loc
 /* ---------- Trainingsdauer anpassen ---------- */
 export interface Short { items: TemplateItem[]; sec: number; dropped: string[]; trimmed: { name: string; from: number; to: number }[] }
 const WORK = 40; const SETUP = 75
-export function itemSec(i: TemplateItem, ex: Exercise | undefined, st: Settings): number {
+function itemSec(i: TemplateItem, ex: Exercise | undefined, st: Settings): number {
   const warm = ex?.warmup?.enabled && !i.sets.some(s => s.type === 'W') && ex.kind === 'weight' ? ex.warmup.steps.reduce((n, s) => n + WORK + s.rest, 0) : 0
   return SETUP + warm + i.sets.reduce((n, s) => n + WORK + (s.rest ?? i.rest ?? ex?.rest ?? st.rest[s.type]), 0)
 }

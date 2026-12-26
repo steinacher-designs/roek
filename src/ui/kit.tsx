@@ -19,7 +19,7 @@ export function Row({ icon, label, sub, value, onClick, chevron, danger }: { ico
   const T = onClick ? 'button' : 'div'
   return <T className="row" onClick={onClick} style={danger ? { color: 'var(--rust-ink)' } : undefined}>{icon && <span className="shrink-0 w-6 grid place-items-center opacity-80">{icon}</span>}<span className="flex-1 min-w-0"><span className="block">{label}</span>{sub != null && sub !== '' && <span className="sub block">{sub}</span>}</span>{value != null && <span className="shrink-0 text-right text-[var(--ink-2)]">{value}</span>}{(chevron ?? (!!onClick && value == null && !danger)) && <ChevronRight size={17} strokeWidth={1.6} className="shrink-0 opacity-45 -mr-1" />}</T>
 }
-export const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="switch" onClick={e => { e.stopPropagation(); set(!on) }} />
+const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="switch" onClick={e => { e.stopPropagation(); set(!on) }} />
 export const ToggleRow = ({ label, sub, on, set }: { label: string; sub?: ReactNode; on: boolean; set: (v: boolean) => void }) => <div className="row"><span className="flex-1"><span className="block">{label}</span>{sub && <span className="sub block">{sub}</span>}</span><Switch on={on} set={set} label={label} /></div>
 export function Seg<T extends string>({ value, set, options, label }: { value: T; set: (v: T) => void; options: [T, string][]; label?: string }) {
   const i = Math.max(0, options.findIndex(o => o[0] === value))

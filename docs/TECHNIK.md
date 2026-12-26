@@ -1,0 +1,72 @@
+# Technische Dokumentation
+
+RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in IndexedDB und arbeitet offline. Ein Konto mit Abgleich über Supabase ist freiwillig.
+
+| Schicht | Technik |
+|---|---|
+| Oberfläche | React 19, TypeScript, Tailwind CSS 4, Vite |
+| Speicher | IndexedDB über Dexie |
+| Offline und Updates | Service Worker mit Workbox, ein Cache je Version |
+| Konto, Abgleich, gemeinsame Funktionen | Supabase: Postgres mit Zeilenschutz, Auth, Storage, Edge Functions |
+| Texterkennung | Tesseract für Druckschrift, TrOCR über ONNX Runtime für Handschrift, beides auf dem Gerät |
+| Auslieferung | GitHub Pages |
+
+## Daten
+
+- Gewichte werden immer in Kilogramm mit voller Genauigkeit gespeichert, auch bei Eingabe in Pfund. Die Einheit gilt je Übung und zusätzlich je Trainingsort.
+- Absolvierte Trainings sind Momentaufnahmen. Änderungen an Vorlagen, Übungen oder Maximalgewichten verändern sie nicht.
+- Rekorde, Volumen und Rückblicke werden aus der Historie berechnet und nicht gespeichert.
+- Die erste Anmeldung führt lokale und gespeicherte Daten Feld für Feld zusammen. Der Stand davor bleibt als Sicherung auf dem Gerät.
+
+## Speicherorte
+
+| Inhalt | Gerät | Server (Frankfurt), nur mit Konto |
+|---|---|---|
+| Trainings, Pläne, Körperwerte, Profil, Einstellungen | ja | ja |
+| Fortschrittsfotos | ja, nicht in der Sicherungsdatei | nein |
+| Hintergrundbild, gescannte Seiten | ja | nein |
+| Profilfoto | ja | nur nach Freigabe |
+| Aktivitäten von Strava | höchstens sieben Tage | nein |
+| DUO, BATTLE, FOR YOU | Anzeige des letzten Stands | ja |
+
+RØK enthält kein Tracking und keine Werbung. Geheime Schlüssel liegen ausschließlich in den Umgebungswerten der Edge Functions. Die Werte in `.env.production` sind öffentlich.
+
+## Texterkennung
+
+- **Druckschrift:** Tesseract mit deutschen Sprachdaten, vollständig in der App enthalten.
+- **Handschrift:** Das Modell `trocr-small-handwritten` (rund 65 MB) wird bei der ersten Nutzung von huggingface.co geladen und im Browser gespeichert. Die Berechnung läuft in einem Web Worker (`src/lib/scan/trocr.worker.ts`). Bilder verlassen das Gerät nicht.
+- Unsichere Werte sind markiert. Gespeichert wird erst nach der Kontrolle.
+
+## Verbindungen
+
+| Verbindung | Funktion |
+|---|---|
+| Datei | GPX, FIT, TCX, auch als ZIP oder GZ |
+| Garmin Connect | Aktivitäten, Schlaf, HRV, Ruhepuls, Schritte über den persönlichen Schlüssel |
+| Strava | Aktivitäten lesen, Krafttrainings auf Wunsch senden. Setzt eine eigene Strava-Anwendung voraus |
+| Apple Health | Dateiimport, siehe [APPLE-HEALTH.md](APPLE-HEALTH.md) |
+
+Doppelte Einheiten erkennt RØK an Zeit, Dauer und Strecke. Ist die Zuordnung unsicher, fragt die App nach. Einrichtung: [ZUGANGSDATEN.md](ZUGANGSDATEN.md).
+
+## Erweiterungen
+
+DUO, BATTLE, FOR YOU und Fortschrittsfotos sind freiwillig und anfangs ausgeschaltet (**Profil → Erweiterungen**).
+
+### DUO
+Zwei Personen verbinden sich über einen Code, einen Link oder einen QR-Code. Beide Seiten müssen zustimmen. Freigaben für Trainingsanzahl, bewegtes Gewicht, Rekorde und Live-Gewichte sind einzeln schaltbar und anfangs aus. Körpergewicht, Fotos und Gesundheitswerte werden nicht geteilt.
+
+### BATTLE
+Jede Kategorie ergibt 0 bis 100 Punkte, gewertet wird der Durchschnitt. Verglichen wird jede Person mit ihren eigenen Ausgangswerten, die beim Start festgehalten werden. Mehr Einheiten als im eigenen Plan bringen keinen Vorteil, Ruhetage keinen Nachteil. Nach der Annahme sind die Regeln nicht mehr änderbar.
+
+### FOR YOU
+Der Server prüft die Freischaltbedingung und gibt Inhalt und Dateien erst danach heraus. Überraschungen werden vorher nicht angezeigt. Grundlage sind die von der jeweiligen Person eingetragenen Trainings. Ein Video darf 30 MB groß sein, je Konto stehen 200 MB bereit.
+
+## Bekannte Grenzen
+
+- iOS hält Web-Apps bei gesperrtem Bildschirm an. Der Pausenton folgt beim Entsperren, die Zeit stimmt.
+- Garmin und Strava werden beim Öffnen abgeglichen, nicht im Hintergrund.
+- Nachrichten aus FOR YOU öffnen sich, sobald die App geöffnet ist und abgleicht.
+- Links öffnen auf dem iPhone Safari statt der installierten App. Dort den Code eingeben oder den Link einfügen.
+- Geplante Trainings lassen sich nicht an Garmin-Uhren senden. Dafür ist eine Freigabe von Garmin nötig.
+- Bestätigungs- und Passwortmails an beliebige Adressen setzen einen eigenen Mailversand (SMTP) voraus.
+- Für den Betrieb mit fremden Nutzern sind Impressum und Datenschutzerklärung sowie Freigaben von Garmin und Strava erforderlich.

@@ -76,7 +76,7 @@ export function parseTcx(text: string, maxHr?: number | null): Parsed {
   const sum = (f: (l: (typeof laps)[0]) => number) => laps.reduce((a, l) => a + f(l), 0)
   return build(pts, sportOf(act.getAttribute('Sport')), null, maxHr, { startedAt: start, duration: Math.round(sum(l => l.duration)) || undefined, distance: Math.round(sum(l => l.distance)) || undefined, kcal: sum(l => l.kcal) || undefined, laps: laps.map(({ kcal: _k, ...l }) => l) })
 }
-export async function parseFit(buf: ArrayBuffer, maxHr?: number | null): Promise<Parsed> {
+async function parseFit(buf: ArrayBuffer, maxHr?: number | null): Promise<Parsed> {
   const mod = await import('fit-file-parser'); const Fit = ((mod.default as { default?: unknown }).default ?? mod.default) as typeof mod.default
   const p = new Fit({ force: true, speedUnit: 'm/s', lengthUnit: 'm', mode: 'list' })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

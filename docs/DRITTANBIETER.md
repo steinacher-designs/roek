@@ -1,8 +1,8 @@
 # Verwendete Software
 
-RØK ist ein Produkt von STEINACHER DESIGNS und nutzt freie Software anderer. Die Lizenzen verlangen, dass ihre Hinweise erhalten bleiben. Die vollständigen Texte liegen jeweils im Paket. Bilder, Schriften und Zeichen stehen in [BILDNACHWEIS.md](BILDNACHWEIS.md).
+RØK ist ein Produkt von STEINACHER DESIGNS und verwendet die folgende freie Software. Die vollständigen Lizenztexte liegen den Paketen bei. Bilder, Schriften und Zeichen stehen in [BILDNACHWEIS.md](BILDNACHWEIS.md).
 
-Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrOCR) lädt der Scanner nur auf Wunsch einmalig von huggingface.co und rechnet danach auf dem Gerät.
+Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrOCR) lädt der Scanner bei der ersten Nutzung der Handschrifterkennung von huggingface.co. Die Berechnung läuft auf dem Gerät.
 
 | Paket | Fassung | Lizenz |
 |---|---|---|
@@ -11,12 +11,9 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | @dnd-kit/core | 6.3.1 | MIT |
 | @dnd-kit/sortable | 10.0.0 | MIT |
 | @dnd-kit/utilities | 3.2.2 | MIT |
-| @emnapi/runtime | 1.11.3 | MIT |
+| @electric-sql/pglite (nur Demo) | 0.6.4 | Apache-2.0 |
 | @fontsource-variable/dm-sans | 5.3.1 | OFL-1.1 |
 | @fontsource/ibm-plex-mono | 5.3.2 | OFL-1.1 |
-| @huggingface/jinja | 0.5.13 | MIT |
-| @huggingface/tokenizers | 0.2.0 | Apache-2.0 |
-| @huggingface/transformers | 4.3.2 | Apache-2.0 |
 | @protobufjs/aspromise | 1.1.2 | BSD-3-Clause |
 | @protobufjs/base64 | 1.1.2 | BSD-3-Clause |
 | @protobufjs/codegen | 2.0.5 | BSD-3-Clause |
@@ -52,7 +49,6 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | @types/react | 19.3.4 | MIT |
 | @types/trusted-types | 2.0.7 | MIT |
 | @types/wicg-file-system-access | 2020.9.8 | MIT |
-| adm-zip | 0.6.1 | MIT |
 | base64-arraybuffer | 1.0.2 | MIT |
 | base64-js | 1.5.1 | MIT |
 | bmp-js | 0.1.0 | MIT |
@@ -73,26 +69,16 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | d3-time-format | 4.1.1 | ISC |
 | d3-timer | 3.0.2 | ISC |
 | decimal.js-light | 2.5.1 | MIT |
-| define-data-property | 1.1.4 | MIT |
-| define-properties | 1.2.1 | MIT |
-| detect-libc | 2.1.2 | Apache-2.0 |
 | dexie | 4.4.7 | Apache-2.0 |
 | dexie-react-hooks | 4.4.0 | Apache-2.0 |
 | dompurify | 3.5.2 | (MPL-2.0 OR Apache-2.0) |
-| es-define-property | 1.0.1 | MIT |
-| es-errors | 1.3.0 | MIT |
 | es-toolkit | 1.54.0 | MIT |
-| escape-string-regexp | 4.0.0 | MIT |
 | eventemitter3 | 5.0.4 | MIT |
 | fast-png | 6.4.0 | MIT |
 | fflate | 0.8.4 | MIT |
 | fit-file-parser | 7.2.0 | MIT |
 | flatbuffers | 25.9.23 | Apache-2.0 |
-| global-agent | 4.1.11 | BSD-3-Clause |
-| globalthis | 1.0.4 | MIT |
-| gopd | 1.2.0 | MIT |
 | guid-typescript | 1.0.9 | ISC |
-| has-property-descriptors | 1.0.2 | MIT |
 | html2canvas | 1.4.1 | MIT |
 | iceberg-js | 0.8.1 | MIT |
 | idb-keyval | 6.3.0 | Apache-2.0 |
@@ -104,21 +90,17 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | jspdf | 4.2.1 | MIT |
 | long | 5.3.2 | Apache-2.0 |
 | lucide-react | 1.96.0 | ISC |
-| matcher | 4.0.0 | MIT |
 | mp4-muxer | 5.2.2 | MIT |
 | node-fetch | 2.7.0 | MIT |
-| object-keys | 1.1.1 | MIT |
-| onnxruntime-common | 1.30.0 | MIT |
-| onnxruntime-node | 1.30.0 | MIT |
-| onnxruntime-web | 1.31.0-dev.20260914-8d85527a0 | MIT |
+| onnxruntime-common | 1.31.1 | MIT |
+| onnxruntime-web | 1.31.1 | MIT |
 | opencollective-postinstall | 2.0.3 | MIT |
 | pako | 2.2.0 | (MIT AND Zlib) |
 | performance-now | 2.1.0 | MIT |
 | platform | 1.3.6 | MIT |
 | protobufjs | 7.6.6 | BSD-3-Clause |
-| raf | 3.4.1 | MIT |
-| @electric-sql/pglite (nur in der Demo) | 0.6.4 | Apache-2.0 |
 | qrcode-generator | 2.0.4 | MIT |
+| raf | 3.4.1 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | react-is | 19.3.1 | MIT |
@@ -127,11 +109,10 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | redux | 5.0.1 | MIT |
 | redux-thunk | 3.1.0 | MIT |
 | regenerator-runtime | 0.13.11 | MIT |
+| reselect | 5.2.0 | MIT |
 | reselect | 5.4.0 | MIT |
 | rgbcolor | 1.0.1 | MIT OR SEE LICENSE IN FEEL-FREE.md |
 | scheduler | 0.28.0 | MIT |
-| semver | 7.8.6 | ISC |
-| serialize-error | 8.1.0 | MIT |
 | stackblur-canvas | 2.7.0 | MIT |
 | svg-pathdata | 6.0.3 | MIT |
 | tesseract.js | 7.0.0 | Apache-2.0 |
@@ -139,8 +120,8 @@ Das Handschriftmodell `Xenova/trocr-small-handwritten` (Grundlage: Microsoft TrO
 | text-segmentation | 1.0.3 | MIT |
 | tiny-invariant | 1.3.3 | MIT |
 | tr46 | 0.0.3 | MIT |
+| tslib | 2.8.1 | 0BSD |
 | tslib | 2.9.1 | 0BSD |
-| type-fest | 0.20.2 | (MIT OR CC0-1.0) |
 | undici-types | 8.9.0 | MIT |
 | use-sync-external-store | 1.7.0 | MIT |
 | utrie | 1.0.2 | MIT |

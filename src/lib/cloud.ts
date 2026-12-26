@@ -30,8 +30,8 @@ export function explain(e: unknown): string {
   if (/rate limit|too many|security purposes/i.test(m)) return 'Zu viele Versuche. Bitte warte ein paar Minuten.'
   if (/different from the old/i.test(m)) return 'Das ist dein bisheriges Passwort. Wähle ein neues.'
   if (/Password should|weak/i.test(m)) return 'Das Passwort ist zu kurz oder zu einfach.'
-  if (/Backend|Secret|Funktion „/i.test(m)) { console.warn(m); return 'Diese Verbindung ist gerade nicht verfügbar.' }
-  if (/relation .*records|push_records|schema cache/i.test(m)) { console.warn(m); return 'Der Abgleich ist gerade nicht verfügbar.' }
+  if (/Backend|Secret|Funktion „/i.test(m)) return 'Diese Verbindung ist gerade nicht verfügbar.'
+  if (/relation .*records|push_records|schema cache/i.test(m)) return 'Der Abgleich ist gerade nicht verfügbar.'
   return m
 }
 /** Neues Konto anlegen und gleich anmelden */
@@ -147,7 +147,7 @@ export async function syncNow(s: Settings) {
 /* ---------- Aktivitäten von außen ---------- */
 export type Incoming = Omit<Partial<Activity>, 'id' | 'day'> & { externalId: string; startedAt: number; duration: number; sportRaw?: string; name: string }
 const DAY = 864e5
-export const STRAVA_DAYS = 7
+const STRAVA_DAYS = 7
 /** Je genauer und freier nutzbar die Quelle, desto höher. Bei Doppelten gewinnt die höhere. */
 const RANK: Record<Activity['source'], number> = { garmin: 5, apple: 4, file: 4, live: 3, manual: 2, strava: 1 }
 const FILL = ['distance', 'moving', 'avgSpeed', 'maxSpeed', 'avgHr', 'maxHr', 'hrZones', 'elevation', 'watts', 'maxWatts', 'cadence', 'kcal', 'laps', 'splits', 'best', 'kind'] as const
@@ -249,14 +249,14 @@ export async function syncProvider(s: Settings, p: Provider, history = false): P
     res.added += x.added.length; res.dup += x.dup; res.ignored += x.ignored; res.unsure += x.unsure; fresh.push(...x.added); if (!r.more) { whole = true; break }
   }
   if (p === 'strava' && whole) { const lost = (await db.activities.toArray()).filter(a => a.source === 'strava' && a.startedAt > after + 36e5 && !seen.has(a.externalId!)); for (const a of lost) { await db.activities.delete(a.id); await db.tracks.delete(a.id); await unlinkPlan(a.id) } if (full) await db.meta.put({ id: 'full:strava', value: began }) }
-  if (p === 'garmin') await syncHealth(s, full).catch(e => console.warn('Gesundheitswerte:', explain(e)))
+  if (p === 'garmin') await syncHealth(s, full).catch(() => {})
   await db.meta.put({ id: mk, value: began })
   // Strecken der jüngsten Einheiten nachladen, ältere erst beim Öffnen
   for (const a of fresh.sort((x, y) => y.startedAt - x.startedAt).slice(0, 5)) await loadTrack(s, a).catch(() => {})
   return res
 }
 /** Schlaf, HRV, Ruhepuls und Schritte aus Garmin. Fehlende Werte bleiben leer. */
-export async function syncHealth(s: Settings, full = false): Promise<number> {
+async function syncHealth(s: Settings, full = false): Promise<number> {
   const to = dayKey(); let n = 0
   for (let i = full ? 3 : 0; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b }); if (r.values.length) await db.body.bulkPut(r.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' }))); n += r.values.length }
   return n
@@ -296,5 +296,5 @@ export async function autoSync(s: Settings) {
     if (await on('garmin') && Date.now() - (await metaNum('last:garmin')) > 15 * 60e3) { await syncProvider(s, 'garmin'); changed = true }
     if (await on('strava')) { if (Date.now() - (await metaNum('last:strava')) > 15 * 60e3) { await syncProvider(s, 'strava'); changed = true } else if (Date.now() - (await metaNum('poll:strava')) > 60e3) { await pollStrava(s); changed = true } }
     if (changed && before !== (await db.activities.count())) await (await import('./data')).checkAwards()
-  } catch (e) { console.warn('Automatischer Abgleich nicht möglich:', explain(e)) } finally { auto = false }
+  } catch { /* nächster Versuch beim nächsten Öffnen */ } finally { auto = false }
 }

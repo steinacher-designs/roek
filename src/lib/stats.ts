@@ -1,5 +1,5 @@
 import type { Activity, Break, PlanEntry, Session, SessionExercise, Settings, Template, WeekGoal, WSet } from './types'
-import { elapsed, epley, isWork, r2, sessionStats, setVolume, type Maxes } from './calc'
+import { epley, isWork, r2, sessionStats, setVolume, type Maxes } from './calc'
 import { addDays, dayKey, unitFor, w as wt, weekStart } from './format'
 
 /** Eigenständige Mobility- und Stretching-Einheiten zählen als Einheit, nicht als Ausdauer */
@@ -165,4 +165,3 @@ export function planState(p: PlanEntry, today = dayKey()): PlanState {
   if (p.rest) return 'rest'
   return p.date < today ? 'missed' : 'open'
 }
-export const liveDuration = (s: Session) => (s.status === 'active' ? elapsed(s) : s.duration)

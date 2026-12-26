@@ -6,9 +6,9 @@ export async function loadImage(f: Blob, max = 2200): Promise<ImageData> {
   const b = await createImageBitmap(f, { imageOrientation: 'from-image' }); const k = Math.min(1, max / Math.max(b.width, b.height)); const w = Math.round(b.width * k); const h = Math.round(b.height * k)
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, w, h); b.close(); return g.getImageData(0, 0, w, h)
 }
-export function gray(i: { data: Uint8ClampedArray; width: number; height: number }): Gray { const d = new Uint8ClampedArray(i.width * i.height); for (let p = 0, q = 0; p < d.length; p++, q += 4) d[p] = (i.data[q] * 77 + i.data[q + 1] * 150 + i.data[q + 2] * 29) >> 8; return { d, w: i.width, h: i.height } }
+function gray(i: { data: Uint8ClampedArray; width: number; height: number }): Gray { const d = new Uint8ClampedArray(i.width * i.height); for (let p = 0, q = 0; p < d.length; p++, q += 4) d[p] = (i.data[q] * 77 + i.data[q + 1] * 150 + i.data[q + 2] * 29) >> 8; return { d, w: i.width, h: i.height } }
 function shrink(g: Gray, max: number): Gray { const k = Math.max(1, Math.ceil(Math.max(g.w, g.h) / max)); const w = Math.floor(g.w / k); const h = Math.floor(g.h / k); const d = new Uint8ClampedArray(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) s += g.d[(y * k + j) * g.w + x * k + i]; d[y * w + x] = s / (k * k) } return { d, w, h } }
-export function otsu(g: Gray): number { const h = new Float64Array(256); g.d.forEach(v => h[v]++); const n = g.d.length; let sum = 0; for (let i = 0; i < 256; i++) sum += i * h[i]; let wb = 0; let sb = 0; let best = -1; let t = 127; for (let i = 0; i < 256; i++) { wb += h[i]; if (!wb) continue; const wf = n - wb; if (!wf) break; sb += i * h[i]; const m = sb / wb - (sum - sb) / wf; const v = wb * wf * m * m; if (v > best) { best = v; t = i } } return t }
+function otsu(g: Gray): number { const h = new Float64Array(256); g.d.forEach(v => h[v]++); const n = g.d.length; let sum = 0; for (let i = 0; i < 256; i++) sum += i * h[i]; let wb = 0; let sb = 0; let best = -1; let t = 127; for (let i = 0; i < 256; i++) { wb += h[i]; if (!wb) continue; const wf = n - wb; if (!wf) break; sb += i * h[i]; const m = sb / wb - (sum - sb) / wf; const v = wb * wf * m * m; if (v > best) { best = v; t = i } } return t }
 /** Seitenränder finden: größte zusammenhängende helle Fläche, deren äußerste Ecken. Ohne klaren Rand gilt das ganze Bild. */
 export function findPage(img: { data: Uint8ClampedArray; width: number; height: number }): { quad: Quad; found: boolean } {
   const W = img.width; const H = img.height; const full: Quad = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }]
@@ -26,7 +26,7 @@ export function findPage(img: { data: Uint8ClampedArray; width: number; height: 
   return area > 0.18 && share / area > 0.82 ? { quad, found: true } : { quad: full, found: false }
 }
 /** Projektive Abbildung vom Rechteck w × h auf das Viereck */
-export function homography(w: number, h: number, q: Quad): number[] {
+function homography(w: number, h: number, q: Quad): number[] {
   const s = [[0, 0], [w, 0], [w, h], [0, h]]; const A: number[][] = []
   s.forEach(([x, y], i) => { A.push([x, y, 1, 0, 0, 0, -q[i].x * x, -q[i].x * y, q[i].x], [0, 0, 0, x, y, 1, -q[i].y * x, -q[i].y * y, q[i].y]) })
   for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; [A[c], A[p]] = [A[p], A[c]]; const v = A[c][c]; if (Math.abs(v) < 1e-12) throw new Error('Die Ecken liegen auf einer Linie.'); for (let k = c; k < 9; k++) A[c][k] /= v; for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c]; if (f) for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k] } }

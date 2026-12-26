@@ -5,7 +5,7 @@ import { matchExercise } from './notation'
 
 export interface Backup { app: 'roek'; schema: number; createdAt: string; tables: Record<string, Record<string, unknown>[]> }
 /** Schrittweise Umstellung älterer Sicherungen: MIGRATIONS[n] hebt Version n auf n + 1 */
-export const MIGRATIONS: Record<number, (b: Backup) => Backup> = {}
+const MIGRATIONS: Record<number, (b: Backup) => Backup> = {}
 
 export async function makeBackup(): Promise<Backup> {
   const tables: Backup['tables'] = {}
@@ -37,7 +37,7 @@ export async function restoreBackup(b: Backup, mode: 'replace' | 'merge') {
 /* ---------- CSV ---------- */
 const esc = (v: unknown) => { const s = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v); const safe = /^[=+@\t\r]/.test(s) || /^-[^\d]/.test(s) ? `'${s}` : s; return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe }
 export const toCsv = (head: string[], rows: unknown[][]) => '\ufeff' + [head, ...rows].map(r => r.map(esc).join(';')).join('\r\n')
-export const SET_HEAD = ['Datum', 'Training', 'Übung', 'Satz', 'Satztyp', 'Gewicht kg', 'Wiederholungen', 'Zeit s', 'Distanz m', 'Prozent', 'Bezugsgewicht kg', 'Pause s', 'Zeitstempel', 'Notiz']
+const SET_HEAD = ['Datum', 'Training', 'Übung', 'Satz', 'Satztyp', 'Gewicht kg', 'Wiederholungen', 'Zeit s', 'Distanz m', 'Prozent', 'Bezugsgewicht kg', 'Pause s', 'Zeitstempel', 'Notiz']
 export const setsCsv = (sessions: Session[]) => toCsv(SET_HEAD, sessions.filter(s => s.status === 'done').sort((a, b) => a.startedAt - b.startedAt).flatMap(s => s.exercises.flatMap(e => e.sets.filter(x => x.done).map((x, i) => [dayKey(s.startedAt), s.name, e.name, i + 1, x.type, x.weight, x.reps, x.time, x.dist, x.pct, x.ref, x.restActual, x.doneAt ? new Date(x.doneAt).toISOString() : '', x.note]))))
 export async function activitiesCsv() {
   const a = (await db.activities.orderBy('startedAt').toArray()).filter(x => !restricted('activities', x))
@@ -45,7 +45,7 @@ export async function activitiesCsv() {
 }
 export async function bodyCsv() { return toCsv(['Datum', 'Messwert', 'Wert'], (await db.body.orderBy('date').toArray()).map(b => [b.date, b.key === 'weight' ? 'Körpergewicht' : b.key, b.value])) }
 
-export function parseCsv(text: string): string[][] {
+function parseCsv(text: string): string[][] {
   const t = text.replace(/^\ufeff/, ''); const sep = (t.split('\n')[0].match(/;/g)?.length ?? 0) >= (t.split('\n')[0].match(/,/g)?.length ?? 0) ? ';' : ','
   const rows: string[][] = []; let r: string[] = []; let c = ''; let q = false
   for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++ } else q = false } else c += ch } else if (ch === '"') q = true; else if (ch === sep) { r.push(c); c = '' } else if (ch === '\n') { r.push(c.replace(/\r$/, '')); rows.push(r); r = []; c = '' } else c += ch }

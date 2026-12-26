@@ -87,7 +87,7 @@ type DayState = 'done' | 'open' | 'moved' | 'missed' | 'rest'
 const dayState = (p: PlanEntry): DayState => { const s = p.rest ? 'rest' : planState(p); return s === 'open' && p.movedFrom ? 'moved' : s }
 const STATE: Record<DayState, string> = { done: 'erledigt', open: 'geplant', moved: 'verschoben', missed: 'nicht gemacht', rest: '' }
 /** Erledigt: gefüllt. Geplant: Kontur. Verschoben: Kontur mit Punkt. Nicht gemacht: blass. */
-export function Bead({ c, st }: { c: string; st: string }) {
+function Bead({ c, st }: { c: string; st: string }) {
   const b = `color-mix(in srgb, ${c} 74%, #e9e8e1)`
   return <span className="w-[7px] h-[24px] rounded-full grid place-items-center" style={st === 'rest' ? { height: 3, width: 9, background: 'rgba(233,232,225,.4)' } : st === 'done' ? { background: b, transition: 'background-color .2s, opacity .2s' } : { boxShadow: `inset 0 0 0 1.5px ${b}`, opacity: st === 'missed' ? 0.42 : 1, borderRadius: 99 }}>{st === 'moved' && <span className="w-[3px] h-[3px] rounded-full" style={{ background: b }} />}</span>
 }
