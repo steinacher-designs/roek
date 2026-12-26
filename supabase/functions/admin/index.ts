@@ -1,7 +1,7 @@
 import { admin, APP_URL, Fail, json, serve, user } from '../_shared/util.ts'
 import { drain } from '../_shared/pushes.ts'
 import { erase } from '../_shared/erase.ts'
-// Einziger Eingang zur Verwaltung. Verlangt eine gültige Anmeldung, einen bestätigten zweiten Faktor, der höchstens zwölf Stunden alt ist, und eine Rolle.
+// Einziger Eingang zur Verwaltung. Verlangt eine Anmeldung mit Passwort, die höchstens zwölf Stunden alt ist, und eine Rolle. Hat ein Konto einen zweiten Faktor eingerichtet, ist auch der nötig.
 const SESSION = 12 * 3600
 // deno-lint-ignore no-explicit-any
 type Any = any
@@ -16,8 +16,8 @@ serve(async req => {
   const call = async (a: string, q: Any = p): Promise<Any> => { const { data, error } = await admin.rpc('admin_call', { p_actor: u.id, p_action: a, p: q }); if (error) { if (error.code === '42501') throw /Kein Zugriff/.test(error.message) ? await deny('Kein Zugriff.', 403) : new Fail(error.message, 403); if (error.code === 'P0001') throw new Fail(error.message); console.error(error); throw new Fail('Das hat nicht geklappt.', 500) } return data }
   // Vor dem zweiten Faktor gibt es nur die Auskunft, ob dieses Konto überhaupt eine Rolle hat
   if (action === 'gate') { await call('me', {}); return json({ ok: true }) }
-  const c = claims(req); const at = Math.max(0, ...((c.amr ?? []) as Any[]).filter(x => x.method === 'totp' || x.method === 'mfa/totp').map(x => Number(x.timestamp) || 0))
-  if (c.aal !== 'aal2' || !at) throw new Fail('Bitte bestätige den zweiten Faktor.', 403); if (Date.now() / 1000 - at > SESSION) throw new Fail('Die Sitzung ist abgelaufen. Bitte melde dich neu an.', 401)
+  const c = claims(req); const at = Math.max(0, ...((c.amr ?? []) as Any[]).filter(x => ['password', 'totp', 'mfa/totp'].includes(x.method)).map(x => Number(x.timestamp) || 0))
+  if (c.aal !== 'aal2' && (u.factors ?? []).some(f => f.status === 'verified')) throw new Fail('Bitte bestätige den zweiten Faktor.', 403); if (Date.now() / 1000 - at > SESSION) throw new Fail('Die Sitzung ist abgelaufen. Bitte melde dich neu an.', 401)
   const attempt = async (a: string, f: () => Promise<Any>) => { const t = await call(a); try { return (await f.call(t)) ?? {} } catch (e) { const m = String((e as Error)?.message ?? e); await call('failed', { action: a, id: p.id, error: m }); throw new Fail(/not authorized|sending|smtp/i.test(m) ? 'Der Mailversand ist für diese Adresse nicht eingerichtet. Ohne eigenen Mailserver stellt Supabase nur an das eigene Team zu.' : 'Die Aktion ist fehlgeschlagen und wurde im Protokoll vermerkt.', 502) } }
   const must = (r: { error: Any }) => { if (r.error) throw r.error }
   switch (action) {

@@ -6,7 +6,7 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL as string; const KEY = import.met
 export const sb = createClient(URL_, KEY, { auth: { storage: sessionStorage, storageKey: 'roek-admin', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
 export interface Me { id: string; mail: string; level: number; role: Role }
 export type Role = 'owner' | 'admin' | 'support' | 'viewer'
-export type Stage = 'load' | 'login' | 'enroll' | 'code' | 'in'
+export type Stage = 'load' | 'login' | 'code' | 'in'
 export const me = store<Me | null>(null)
 export const stage = store<Stage>('load')
 export const notice = store('')
@@ -20,11 +20,11 @@ export async function call<T = any>(action: string, p: Record<string, unknown> =
 }
 /** Nur diesen Tab abmelden, die App auf anderen Geräten bleibt angemeldet */
 export async function leave(why = '') { me.set(null); await sb.auth.signOut({ scope: 'local' }).catch(() => {}); try { sessionStorage.removeItem('roek-admin') } catch { /* gesperrt */ } notice.set(why); stage.set('login') }
-/** Nach der Anmeldung: Rolle prüfen, dann zweiten Faktor einrichten oder abfragen */
-export async function proceed() {
+/** Nach der Anmeldung: Rolle prüfen und, falls eingerichtet, den zweiten Faktor abfragen */
+export async function proceed(login = false) {
   const { data } = await sb.auth.getSession(); if (!data.session) return stage.set('login')
   try { await call('gate') } catch (e) { if ((e as ApiError).status === 403) return leave('Dieses Konto hat keinen Zugriff.'); if ((e as ApiError).status !== 401) await leave((e as Error).message); return }
-  const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (a?.currentLevel === 'aal2') return enter(false); stage.set(a?.nextLevel === 'aal2' ? 'code' : 'enroll')
+  const { data: a } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (a?.nextLevel === 'aal2' && a.currentLevel !== 'aal2') return stage.set('code'); await enter(login)
 }
 export async function enter(login: boolean) { me.set(await call<Me>('me', { login })); notice.set(''); stage.set('in') }
 export async function boot() { try { await proceed() } catch { await leave() } }

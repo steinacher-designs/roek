@@ -10,11 +10,11 @@ Die Verwaltung unter `/admin/` ist eine eigene Anwendung mit eigenem Build, eige
    select adm.make_owner('mail@adresse');
    ```
    Der Befehl wirkt nur, solange es keinen Eigentümer gibt.
-3. Unter `/admin/` mit diesem Konto anmelden.
-4. Den QR-Code mit einer Authenticator-App scannen und den sechsstelligen Code eingeben.
-5. Empfohlen: unter **Einstellungen → Zweiter Faktor** ein zweites Gerät hinzufügen.
+3. Unter `/admin/` mit E-Mail und Passwort dieses Kontos anmelden.
 
-Handy verloren und kein zweites Gerät: im SQL-Editor `select adm.reset_mfa('mail@adresse');` ausführen und neu einrichten.
+Ein zweiter Faktor ist freiwillig: **Einstellungen → Zweiter Faktor → Gerät hinzufügen**. Danach verlangt die Anmeldung zusätzlich den Code. Ohne ihn schützt nur das Passwort den Zugang, es sollte lang sein und nirgends sonst verwendet werden.
+
+Handy mit dem Code verloren: im SQL-Editor `select adm.reset_mfa('mail@adresse');` ausführen. Danach reichen E-Mail und Passwort.
 
 Mit eingerichtetem zweiten Faktor verlangt Supabase für dieses Konto auch bei einer Passwortänderung den Code.
 
@@ -31,7 +31,7 @@ Neue Konten haben keine Rolle. Rollen vergibt nur der Eigentümer.
 
 ## Schutz
 
-- Browser erreichen das Schema `adm` nicht. Einziger Eingang ist die Edge Function `admin`. Sie verlangt eine gültige Anmeldung, einen bestätigten zweiten Faktor, der höchstens zwölf Stunden alt ist, und eine Rolle.
+- Browser erreichen das Schema `adm` nicht. Einziger Eingang ist die Edge Function `admin`. Sie verlangt eine Anmeldung mit Passwort, die höchstens zwölf Stunden alt ist, und eine Rolle. Ist ein zweiter Faktor eingerichtet, ist auch der nötig.
 - Die Rolle prüft die Datenbank bei jeder Aktion neu. Ein Entzug wirkt sofort.
 - Nach 20 abgewiesenen Zugriffen je Stunde und Anschluss ist der Zugang für eine Stunde gesperrt.
 - Die Sitzung liegt nur im geöffneten Tab und endet nach 30 Minuten ohne Bedienung.
