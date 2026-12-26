@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Download, Plus, Trash2, X } from 'lucide-react'
 import type { FuelCfg, FuelGoal, FuelMeal, FuelPart, FuelPrefs } from '../lib/types'
-import { fuelReady } from '../lib/cloud'
 import { patchSettings } from '../lib/db'
 import { dayKey, num, plural, uid } from '../lib/format'
 import { Btn, Card, Chips, Header, IconBtn, Label, NumRow, Page, Row, Rows, Section, Seg, Sheet, Text, ToggleRow } from '../ui/kit'
@@ -16,14 +15,14 @@ export const PARTS: [FuelPart, string, string][] = [
   ['shop', 'Einkaufsliste', 'Aus dem Plan und von Hand'], ['prep', 'Meal Prep', 'Einmal kochen, mehrmals essen'], ['after', 'Nach dem Training', '„Was gibt’s zu essen?“ unter der Zusammenfassung'], ['duo', 'Gemeinsam kochen mit DUO', 'Gerichte und Einkaufsliste teilen'],
 ]
 const setPart = (k: FuelPart, on: boolean, first = false) => { void setFuel(c => ({ at: first ? c.at : c.at || Date.now(), parts: { ...c.parts, [k]: on, ...(k === 'train' && on ? { plan: true } : {}), ...(k === 'plan' && !on ? { train: false } : {}), ...(k === 'prep' && on ? { plan: true } : {}) } })); if (on) void keepFuel() }
-const Parts = ({ cfg, duo, first }: { cfg: FuelCfg; duo: boolean; first?: boolean }) => <Rows>{PARTS.filter(x => x[0] !== 'duo' || fuelReady()).map(([k, l, s]) => <ToggleRow key={k} label={l} sub={k === 'duo' && !duo ? 'Braucht eine Verbindung im DUO' : s} on={cfg.parts[k]} set={v => setPart(k, v, first)} />)}</Rows>
+const Parts = ({ cfg, duo, first }: { cfg: FuelCfg; duo: boolean; first?: boolean }) => <Rows>{PARTS.map(([k, l, s]) => <ToggleRow key={k} label={l} sub={k === 'duo' && !duo ? 'Braucht eine Verbindung im DUO' : s} on={cfg.parts[k]} set={v => setPart(k, v, first)} />)}</Rows>
 
 /** Erste Schritte: nichts ist vorausgewählt */
 export function Welcome() {
   const { d, cfg } = useFuel(); const [step, setStep] = useState(0); const any = Object.values(cfg.parts).some(Boolean); const parts = cfg.parts; const end = async () => { await setFuel({ at: Date.now() }); go('/fuel', true); scrollTo(0, 0) }; useEffect(() => { scrollTo(0, 0) }, [step])
   if (step === 1) return <Goals first done={() => (parts.plan || parts.recipes || parts.after ? setStep(2) : void end())} />
   if (step === 2) return <Prefs first done={() => void end()} />
-  return <Page><Header title="FUEL" /><h1 className="h1 mt-2">Was möchtest du nutzen?</h1><p className="text-[var(--ink-2)] leading-relaxed mt-3 mb-5">Alles ist freiwillig und einzeln einstellbar. Du kannst nur Rezepte nutzen, nur eintragen oder beides.</p><Parts first cfg={cfg} duo={d.settings.ext.duo} /><p className="sub mt-4 px-1 leading-relaxed">{fuelReady() ? 'Deine Angaben bleiben auf dem Gerät und, wenn du angemeldet bist, in deiner eigenen Sicherung.' : 'Deine Angaben bleiben vorerst nur auf diesem Gerät.'} In der Verwaltung von RØK sind sie nicht sichtbar.</p><Btn className="w-full mt-6" disabled={!any} onClick={() => (parts.diary || parts.plan || parts.after ? setStep(1) : parts.recipes ? setStep(2) : void end())}>Weiter</Btn></Page>
+  return <Page><Header title="FUEL" /><h1 className="h1 mt-2">Was möchtest du nutzen?</h1><p className="text-[var(--ink-2)] leading-relaxed mt-3 mb-5">Alles ist freiwillig und einzeln einstellbar. Du kannst nur Rezepte nutzen, nur eintragen oder beides.</p><Parts first cfg={cfg} duo={d.settings.ext.duo} /><p className="sub mt-4 px-1 leading-relaxed">Deine Angaben bleiben auf dem Gerät und, wenn du angemeldet bist, in deiner eigenen Sicherung. In der Verwaltung von RØK sind sie nicht sichtbar.</p><Btn className="w-full mt-6" disabled={!any} onClick={() => (parts.diary || parts.plan || parts.after ? setStep(1) : parts.recipes ? setStep(2) : void end())}>Weiter</Btn></Page>
 }
 
 /* ---------- Ziele ---------- */
