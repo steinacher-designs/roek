@@ -5,7 +5,7 @@ import type { Settings } from './types'
 
 /* Verbindung zum eigenen Server beim Öffnen: Freischaltungen, Nachrichten, Wartung, Inhalte.
    Alles wird zwischengespeichert. Ohne Internet oder ohne Server gilt der letzte Stand, beim ersten Mal ist alles freigeschaltet. */
-export type FlagKey = 'duo' | 'battle' | 'foryou' | 'scanner' | 'garmin' | 'strava' | 'recaps' | 'signup' | 'beta'
+export type FlagKey = 'duo' | 'battle' | 'foryou' | 'scanner' | 'garmin' | 'strava' | 'recaps' | 'signup' | 'beta' | 'adapt' | 'adaptstrava'
 export interface Msg { id: string; kind: 'info' | 'update' | 'poll' | 'survey'; title: string; body: string; opts: string[]; multi: boolean; banner: boolean; at: string; fb: boolean }
 export interface Remote { flags: Partial<Record<FlagKey, boolean | number>>; maintenance: string | null; content: number; beta: boolean; messages: Msg[] }
 export interface Privacy { online: boolean; stats: boolean; reports: boolean; asked: number | null }
@@ -41,7 +41,7 @@ export async function pull(s: Settings, force = false) {
   if (!cloudConfig(s) || !navigator.onLine || !privacy.get().online || (!force && Date.now() - at < 10 * 60e3)) return
   at = Date.now()
   try {
-    const p = privacy.get(); const r = await ask<Remote>(s, '/rest/v1/rpc/app_start', { p: { v: __APP_VERSION__, key: await feedbackKey(), ext: p.stats ? Object.entries(s.ext).filter(e => e[1]).map(e => e[0]) : null } })
+    const p = privacy.get(); const r = await ask<Remote>(s, '/rest/v1/rpc/app_start', { p: { v: __APP_VERSION__, key: await feedbackKey(), ext: p.stats ? Object.entries(s.ext).filter(e => e[1] && e[0] !== 'adapt').map(e => e[0]) : null } })
     if (!r?.flags) return; remote.set(r); await db.meta.put({ id: 'remote', value: r })
     if (r.content !== ((await get<number>('content:rev')) ?? 0) || r.beta !== ((await get<boolean>('content:beta')) ?? false)) { const c = await ask<{ rev: number; items: never[] }>(s, '/rest/v1/rpc/app_content', {}); await (await import('./content')).apply(c.items); await db.meta.bulkPut([{ id: 'content:rev', value: c.rev }, { id: 'content:beta', value: r.beta }]) }
   } catch { at = 0 /* nächster Versuch beim nächsten Öffnen */ }

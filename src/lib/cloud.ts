@@ -259,10 +259,16 @@ export async function syncProvider(s: Settings, p: Provider, history = false): P
   return res
 }
 /** Schlaf, HRV, Ruhepuls und Schritte aus Garmin. Fehlende Werte bleiben leer. */
-async function syncHealth(s: Settings, full = false): Promise<number> {
+export async function syncHealth(s: Settings, full = false, weeks = full ? 4 : 1): Promise<number> {
   const to = dayKey(); let n = 0
-  for (let i = full ? 3 : 0; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b }); if (r.values.length) await db.body.bulkPut(r.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' }))); n += r.values.length }
+  for (let i = weeks - 1; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b, more: !!s.ext.adapt && !!s.adapt?.garmin }); if (r.values.length) await db.body.bulkPut(r.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' }))); n += r.values.length }
   return n
+}
+/** Garmin über das Partnerprogramm: Garmin hat die Daten schon an das Backend geschickt, hier werden sie nur abgeholt */
+export async function syncPartner(s: Settings): Promise<number> {
+  let n = 0; for (let page = 0; page < 60; page++) { const r = await call<{ activities: Incoming[]; more: boolean }>(s, 'garmin-partner', { action: 'sync', page }); n += (await ingest(r.activities, 'garmin')).added.length; if (!r.more) break }
+  const h = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin-partner', { action: 'health', more: !!s.ext.adapt && !!s.adapt?.garmin }); if (h.values.length) await db.body.bulkPut(h.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' })))
+  await db.meta.bulkPut([{ id: 'last:garmin', value: Date.now() }, { id: 'on:garmin-partner', value: true }]); return n
 }
 export async function loadTrack(s: Settings, a: Activity): Promise<boolean> {
   if (a.source === 'strava') { const r = await call<{ points: TrackPoint[] }>(s, 'strava', { action: 'streams', id: a.externalId }); await attach(a.id, r.points.map(p => ({ ...p, t: a.startedAt + p.t * 1000 })), s.maxHr); return r.points.length > 1 }
@@ -297,6 +303,7 @@ export async function autoSync(s: Settings) {
     if (Date.now() - (await metaNum('lastSync')) > 15 * 60e3) await syncNow(s)
     const on = async (p: string) => !!(await db.meta.get(`on:${p}`))?.value; let changed = false; const before = await db.activities.count()
     if (flag('garmin') && await on('garmin') && Date.now() - (await metaNum('last:garmin')) > 15 * 60e3) { await syncProvider(s, 'garmin'); changed = true }
+    if (flag('garmin') && await on('garmin-partner') && Date.now() - (await metaNum('last:garmin')) > 15 * 60e3) { await syncPartner(s); changed = true }
     if (flag('strava') && await on('strava')) { if (Date.now() - (await metaNum('last:strava')) > 15 * 60e3) { await syncProvider(s, 'strava'); changed = true } else if (Date.now() - (await metaNum('poll:strava')) > 60e3) { await pollStrava(s); changed = true } }
     if (changed && before !== (await db.activities.count())) await (await import('./data')).checkAwards()
   } catch (e) { if (navigator.onLine) { report('sync', e); track('sync_failed') } /* nächster Versuch beim nächsten Öffnen */ } finally { auto = false }

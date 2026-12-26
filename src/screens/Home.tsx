@@ -14,7 +14,9 @@ import { db, patchSettings } from '../lib/db'
 import { extOn, pending, social, socialOn } from '../lib/social'
 import { flag, privacy, remote } from '../lib/remote'
 import { HomeNotices } from './Feedback'
+import { AdaptCard } from '../ui/adapt'
 import { ConsentCard } from './Privacy'
+import { adaptOn } from '../lib/adaptday'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { deloading, deloadWeek, stalled } from '../lib/deload'
 import { freshRecap } from '../lib/recap'
@@ -50,7 +52,7 @@ export default function Home() {
       return <button key={k} aria-pressed={on} className="press flex flex-col items-center gap-2 py-2.5 rounded-[20px]" style={on ? { background: 'rgba(233,232,225,.115)' } : undefined} onClick={() => setPick(k)} aria-label={`${DAYS2[i]}, ${[...p.map(x => `${x.name} ${STATE[dayState(x)]}`), ...(extra.length ? [`${extra.length} weitere erledigt`] : [])].join(', ') || 'frei'}`}><span className={`text-[13px] ${t ? 'font-semibold' : 'text-[var(--ink-2)]'}`}>{DAYS2[i]}</span><span className="flex gap-[3px] h-[26px] items-center">{!p.length && !extra.length ? <span className="w-[3px] h-[3px] rounded-full bg-white/40" /> : <>{p.map(x => <Bead key={x.id} c={x.color} st={dayState(x)} />)}{extra.map((c, n) => <Bead key={n} c={c} st="done" />)}</>}</span></button> })}</div>
 
     {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><LiveClock s={s} /><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <div key={sel} className={pick ? 'swap' : ''}><DayCard day={sel} today={today} /></div>}
-    {flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <><HomeNotices />{pv.asked == null && !s && (any || Date.now() - since > 864e5) && navigator.onLine && <ConsentCard />}</>}
+    <AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <><HomeNotices />{pv.asked == null && !s && (any || Date.now() - since > 864e5) && navigator.onLine && <ConsentCard />}</>}
 
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
     {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />
@@ -76,6 +78,7 @@ function DuoDot() { const s = useStore(social); const e = extOn(useData().settin
 /** Leichte Woche: einmal dezent vorschlagen, nie von selbst beginnen */
 function DeloadHint() {
   const d = useData(); const [open, setOpen] = useState(false); const names = useMemo(() => stalled(d.sessions, d.exercises, d.settings), [d.sessions, d.exercises, d.settings]); const on = deloading(d.settings)
+  if (!on && adaptOn(d.settings)) return null // schlägt dann ADAPT vor
   if (on) return <Rows className="mt-3"><Row label="Leichte Woche" sub={`Bis ${dateShort(d.settings.deload!.to)}, weniger Gewicht und ein Satz weniger`} value={<button className="link" onClick={() => { const old = d.settings.deload; void patchSettings({ deload: null }); toast('Leichte Woche beendet', () => patchSettings({ deload: old })) }}>Beenden</button>} /></Rows>
   if (!names.length) return null
   return <><Rows className="mt-3"><Row label="Zeit für eine leichte Woche?" sub={`${names.length} Übungen stehen seit einer Weile`} chevron onClick={() => setOpen(true)} /></Rows>{open && <Sheet title="Leichte Woche" onClose={() => setOpen(false)}><p className="leading-relaxed text-[var(--ink-2)]">Du trainierst seit mindestens vier Wochen durchgehend, und bei diesen Übungen ging es in den letzten drei Trainings nicht weiter: {names.slice(0, 5).join(', ')}{names.length > 5 ? ` und ${names.length - 5} weitere` : ''}. Eine Woche mit weniger Belastung kann helfen.</p><p className="leading-relaxed text-[var(--ink-2)] mt-3">Sieben Tage lang schlägt RØK etwa 15 Prozent weniger Gewicht vor und lässt bei Übungen ab drei Sätzen einen weg. Dein Plan bleibt gleich, und du kannst alles ändern. Bei Schmerzen frag bitte eine Ärztin oder einen Arzt.</p><div className="grid gap-2 mt-5"><Btn onClick={() => { setOpen(false); void patchSettings({ deload: deloadWeek(), deloadAsked: Date.now() }); toast('Leichte Woche beginnt heute') }}>Heute beginnen</Btn><Btn kind="soft" onClick={() => { setOpen(false); void patchSettings({ deloadAsked: Date.now() }) }}>Nicht jetzt</Btn></div></Sheet>}</>

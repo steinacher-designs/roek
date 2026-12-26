@@ -8,7 +8,7 @@ export interface U { id: string; name: string; mail: string; created: string; se
 interface Full extends U { confirmed: boolean; mfa: boolean; sessions: number; records: number; bytes: number; files: number; links: { p: string; at: string }[]; feedback: { id: string; no: number; title: string; kind: string; status: string; at: string }[]; log: { at: string; action: string; actor_mail: string; detail: Record<string, unknown> }[] | null }
 export const ROLE: Record<Role, string> = { owner: 'Eigentümer', admin: 'Admin', support: 'Support', viewer: 'Nur lesen' }
 export const LVL: Record<Role, number> = { owner: 4, admin: 3, support: 2, viewer: 1 }
-const EXT: Record<string, string> = { duo: 'DUO', battle: 'BATTLE', foryou: 'FOR YOU' }
+const EXT: Record<string, string> = { duo: 'DUO', battle: 'BATTLE', foryou: 'FOR YOU', photos: 'Fotos' }
 export function useLater<T>(v: T, ms = 250) { const [s, set] = useState(v); useEffect(() => { const t = setTimeout(() => set(v), ms); return () => clearTimeout(t) }, [v, ms]); return s }
 export const SearchBox = ({ value, set, label }: { value: string; set: (v: string) => void; label: string }) => <div className="relative flex-1 min-w-[200px] max-w-[380px]"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-3)]" /><input type="search" className="field !pl-9" placeholder={label} aria-label={label} value={value} onChange={e => set(e.target.value)} /></div>
 export const Mark2 = ({ c, children }: { c: string; children: React.ReactNode }) => <span className="inline-flex items-center gap-2 whitespace-nowrap"><i className="dot" style={{ background: c }} />{children}</span>

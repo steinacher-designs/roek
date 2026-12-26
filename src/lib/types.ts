@@ -136,6 +136,8 @@ export interface Session extends Row {
   live?: { id: string; name: string; host: boolean; alternate: boolean } | null
   /** In einer leichten Woche aufgezeichnet */
   deload?: boolean
+  /** An den Tag angepasst. Entlastete Einheiten zählen nicht als Ausgangspunkt für Steigerungen. */
+  adapt?: { id: string; score: number | null; ease: boolean } | null
 }
 
 export interface Activity extends Row {
@@ -198,6 +200,8 @@ export interface Award extends Row {
 }
 export interface BodyEntry extends Row { key: string; date: string; value: number; src?: string }
 
+export interface AdaptCfg { at: number; check: boolean; suggest: boolean; sleep: boolean; endurance: boolean; recovery: boolean; garmin: boolean; strava: boolean; remind: string | null }
+
 export interface Location extends Row {
   name: string; equipment: string[]
   bar: number; plates: { kg: number; n: number }[]
@@ -257,7 +261,9 @@ export interface Settings extends Row {
   /** Kleines Profilbild neben der Begrüßung */
   avatarHome: boolean
   /** Freiwillige Erweiterungen, standardmäßig aus */
-  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean }
+  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean }
+  /** RØK ADAPT. Der Zeitpunkt der Einwilligung steht in at. */
+  adapt?: AdaptCfg | null
   /** Leichte Woche: Zeitraum und wann zuletzt gefragt wurde */
   deload?: { from: string; to: string } | null; deloadAsked?: number
   /** Logoanimation beim Kaltstart */

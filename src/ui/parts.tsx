@@ -1,3 +1,4 @@
+import { adapted, adaptOn } from '../lib/adaptday'
 import type { Activity, EnduranceTarget, Template } from '../lib/types'
 import { SportIcon } from './brand'
 import { expectedDuration } from '../lib/stats'
@@ -46,6 +47,10 @@ export async function startSession(d: Data, o: Parameters<typeof makeSession>[1]
     if (r === 'open') return go('/session'); if (r !== 'new') return
     const old = await active.discard(); if (old) toast('Vorheriges Training verworfen')
   }
-  await active.start(makeSession(d, { bodyWeight: d.bodyWeight, warm: o.template?.role ? o.template : d.routine(o.template?.warmId), ...o })); go('/session')
+  // Eine übernommene Anpassung gilt nur für heute. Die Vorlage bleibt, wie sie ist.
+  const ad = o.template?.items.length && !o.shortened && !o.repeat && adaptOn(d.settings) ? await adapted(o.template.id) : undefined
+  const s = makeSession(d, { bodyWeight: d.bodyWeight, warm: o.template?.role ? o.template : d.routine(o.template?.warmId), ...o, ...(ad ? { template: { ...o.template!, items: ad.items! } } : {}) })
+  if (ad) s.adapt = { id: ad.id, score: ad.score, ease: true }
+  await active.start(s); go('/session')
 }
 export const Dot = ({ c, size = 9 }: { c: string; size?: number }) => <span className="inline-block rounded-full shrink-0" style={{ width: size, height: size, background: c }} />

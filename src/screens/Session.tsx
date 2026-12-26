@@ -1,3 +1,4 @@
+import { painToday } from '../lib/adaptday'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Disc3, Ellipsis, Flag, History, Link2, NotebookPen, Pause, Percent, Play, Plus, Repeat2, Timer, Trash2, Unlink2 } from 'lucide-react'
 import type { Activity, Exercise, Session, SessionExercise, SetType, WSet } from '../lib/types'
@@ -114,11 +115,13 @@ function Strength({ s }: { s: Session }) {
     <div className={`padspace ${typing ? 'on' : ''}`} />
   </Page>
 }
+/** Bei gemeldeten Schmerzen oder an einem entlasteten Tag kein Vorschlag nach oben */
+const calmTip = (t: ReturnType<typeof progressionFor>, d: ReturnType<typeof useData>) => (t && t.delta > 0 && (active.get()?.adapt?.ease || painToday(d)) ? null : t)
 const pickGhost = (all: Session[], e: SessionExercise, s: Pick<Session, 'startedAt'>): Ghost | undefined => { const g = ghosts(all, e.exerciseId, s.startedAt); return (e.ghostId && g.find(x => x.session.id === e.ghostId)) || g[0] }
 
 const ExerciseCard = memo(function ExerciseCard({ startedAt, e, open, set }: { startedAt: number; e: SessionExercise; open: boolean; set: (o: Open) => void }) {
   const d = useData(); const ex = d.exercises.get(e.exerciseId); const g = useMemo(() => pickGhost(d.sessions, e, { startedAt }), [d.sessions, e.exerciseId, e.ghostId, startedAt]) // eslint-disable-line react-hooks/exhaustive-deps
-  const { value: ref, maxes } = useMemo(() => refFor(ex, d.sessions), [ex, d.sessions]); const prog = useMemo(() => progressionFor(ex, d.sessions, d, e.sets), [ex, d.sessions, d.settings, d.location, e.sets.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { value: ref, maxes } = useMemo(() => refFor(ex, d.sessions), [ex, d.sessions]); const prog = useMemo(() => calmTip(progressionFor(ex, d.sessions, d, e.sets), d), [ex, d.sessions, d.settings, d.location, e.sets.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const labels = setLabels(e.sets); const nDone = e.sets.filter(x => x.done).length; const all = !!e.sets.length && nDone === e.sets.length; const step = stepFor(ex, d)
   const showPct = (ex?.showPct ?? d.settings.showPct) && !!ref && e.kind === 'weight'; const isTime = e.kind === 'time'; const isDist = e.kind === 'distance'; const noWeight = e.kind === 'bw' || isTime
   const openA = e.sets.filter(x => x.type === 'A' && !x.done); const took = !!prog && openA.length > 0 && openA.every(x => x.weight === prog.weight)
@@ -208,7 +211,7 @@ function ExMenu({ s, e, ex, go: open, onClose }: { s: Session; e: SessionExercis
 }
 /** Erklärung zum Vorschlag. Übernommen wird nur auf Wunsch, jeder Wert bleibt änderbar. */
 function TipSheet({ e, onClose }: { e: SessionExercise; onClose: () => void }) {
-  const d = useData(); const ex = d.exercises.get(e.exerciseId); const p = progressionFor(ex, d.sessions, d, e.sets); if (!p || !ex) return null
+  const d = useData(); const ex = d.exercises.get(e.exerciseId); const p = calmTip(progressionFor(ex, d.sessions, d, e.sets), d); if (!p || !ex) return null
   const take = () => { active.ex(e.id, y => y.sets.forEach(x => { if (x.type === 'A' && !x.done) { x.weight = p.weight; x.suggested = true; x.auto = false } })); onClose() }
   return <Sheet title={kg(p.weight, unitFor(ex.id))} sub={`${signed(r2(toDisp(p.delta, unitFor(ex.id))))} ${unitFor(ex.id)} für ${e.name}`} onClose={onClose}><p className="leading-relaxed text-[15.5px]">{p.why}</p><p className="sub mt-3">Zuletzt {p.last}. Aufwärmsätze zählen dabei nicht mit.</p><div className="grid gap-2 mt-5"><Btn onClick={take}>Für offene Sätze übernehmen</Btn><button className="link" onClick={() => { void db.exercises.update(ex.id, { prog: { ...(ex.prog ?? { repMin: 6, repMax: 8, sets: 3, step: stepFor(ex, d) }), enabled: false } }); onClose(); toast('Für diese Übung kommt kein Vorschlag mehr', () => db.exercises.update(ex.id, { prog: ex.prog })) }}>Bei dieser Übung nichts mehr vorschlagen</button></div></Sheet>
 }

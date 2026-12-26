@@ -24,6 +24,8 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 |---|---|---|
 | Trainings, Pläne, Körperwerte, Profil, Einstellungen | ja | ja |
 | Fortschrittsfotos | ja, nicht in der Sicherungsdatei | nein |
+| Check-in, Schlafwert, Stress, Body Battery (ADAPT) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
+| Bereitschaft, Vorschläge, Liste der Anpassungen (ADAPT) | ja | nein |
 | Hintergrundbild, gescannte Seiten | ja | nein |
 | Profilfoto | ja | nur nach Freigabe |
 | Aktivitäten von Strava | höchstens sieben Tage | nein |
@@ -67,10 +69,13 @@ Jede Kategorie ergibt 0 bis 100 Punkte, gewertet wird der Durchschnitt. Verglich
 ### FOR YOU
 Der Server prüft die Freischaltbedingung und gibt Inhalt und Dateien erst danach heraus. Überraschungen werden vorher nicht angezeigt. Grundlage sind die von der jeweiligen Person eingetragenen Trainings. Ein Video darf 30 MB groß sein, je Konto stehen 200 MB bereit.
 
+### ADAPT
+Schätzt aus Belastung, Schlaf, Erholung und eigenen Angaben eine Trainingsbereitschaft von 0 bis 100 und schlägt Anpassungen vor. Beschreibung der Regeln, Datenquellen und Freigaben: [ADAPT.md](ADAPT.md).
+
 ## Bekannte Grenzen
 
 - iOS hält Web-Apps bei gesperrtem Bildschirm an. Der Pausenton folgt beim Entsperren, die Zeit stimmt.
-- Garmin und Strava werden beim Öffnen abgeglichen, nicht im Hintergrund.
+- Garmin (persönlicher Schlüssel) und Strava werden beim Öffnen abgeglichen. Im Hintergrund liefert nur das Garmin-Partnerprogramm.
 - Nachrichten aus FOR YOU öffnen sich, sobald die App geöffnet ist und abgleicht.
 - Links öffnen auf dem iPhone Safari statt der installierten App. Dort den Code eingeben oder den Link einfügen.
 - Geplante Trainings lassen sich nicht an Garmin-Uhren senden. Dafür ist eine Freigabe von Garmin nötig.

@@ -41,14 +41,21 @@ function deep(o: any, keys: RegExp, depth = 0): number | null { if (!o || typeof
 const rows = (j: any): any[] => (Array.isArray(j) ? j : j && typeof j === 'object' ? (Object.values(j).find(v => Array.isArray(v) && v.length && typeof v[0] === 'object') as any[]) ?? [] : [])
 // deno-lint-ignore no-explicit-any
 const dayOf = (o: any): string | null => { const v = o?.calendarDate ?? o?.date ?? o?.dailySleepDTO?.calendarDate ?? o?.summaryDate; return /^\d{4}-\d\d-\d\d/.test(String(v)) ? String(v).slice(0, 10) : null }
-async function health(token: string, from: string, to: string) {
+// deno-lint-ignore no-explicit-any
+const score = (o: any) => { const s = o?.sleepScores ?? o?.dailySleepDTO?.sleepScores; return n(s?.overall?.value) ?? n(s?.overall) ?? n(o?.sleepScore) ?? n(o?.overallSleepScore?.value) }
+/** Höchster Stand des Tages, also wie weit die Nacht aufgeladen hat */
+// deno-lint-ignore no-explicit-any
+const battery = (o: any) => n(o?.bodyBattery?.maxValue) ?? n(o?.bodyBatteryHighestValue) ?? deep(o?.bodyBattery, /^(maxValue|highestValue)$/)
+async function health(token: string, from: string, to: string, more: boolean) {
   const out: { key: string; date: string; value: number }[] = []; const failed: string[] = []
   const part = async (name: string, path: string, read: (o: unknown) => [string, number | null, number, number][]) => {
     try { for (const o of rows(await (await get(token, path)).json())) { const d = dayOf(o); if (d) for (const [key, v, lo, hi] of read(o)) if (v != null && v >= lo && v <= hi) out.push({ key, date: d, value: Math.round(v * 10) / 10 }) } } catch (e) { if (e instanceof Fail && (e.status === 409 || e.status === 429)) throw e; failed.push(name) }
   }
-  await part('Schlaf', `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${from}&endDate=${to}`, o => { const s = deep(o, /^(sleepTimeSeconds|totalSleepSeconds|totalSleepTimeInSeconds|sleepTimeInSeconds|durationInSeconds)$/); return [['sleep', s == null ? null : s / 3600, 0.5, 20]] })
+  await part('Schlaf', `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${from}&endDate=${to}`, o => { const s = deep(o, /^(sleepTimeSeconds|totalSleepSeconds|totalSleepTimeInSeconds|sleepTimeInSeconds|durationInSeconds)$/); return [['sleep', s == null ? null : s / 3600, 0.5, 20], ...(more ? [['score', score(o), 1, 100] as [string, number | null, number, number]] : [])] })
   await part('HRV', `/hrv-service/hrv/daily/${from}/${to}`, o => [['hrv', deep(o, /^(lastNightAvg|lastNightAverage|nightlyAvg)$/), 1, 400]])
-  await part('Tageswerte', `/usersummary-service/v2/dailysummaries?startDate=${from}&endDate=${to}`, o => [['rhr', deep(o, /^(restingHeartRate|restingHeartRateInBeatsPerMinute|resting|restingValue)$/), 20, 150], ['steps', deep(o, /^(totalSteps|steps|stepsCount)$/), 0, 200000]])
+  await part('Tageswerte', `/usersummary-service/v2/dailysummaries?startDate=${from}&endDate=${to}`, o => [['rhr', deep(o, /^(restingHeartRate|restingHeartRateInBeatsPerMinute|resting|restingValue)$/), 20, 150], ['steps', deep(o, /^(totalSteps|steps|stepsCount)$/), 0, 200000], ...(more ? [['bb', battery(o), 5, 100] as [string, number | null, number, number]] : [])])
+  // Stress und Body Battery nur nach Einwilligung in ADAPT
+  if (more) await part('Stress', `/usersummary-service/stats/stress/daily/${from}/${to}`, o => [['stress', deep(o, /^(overallStressLevel|averageStressLevel|avgStressLevel)$/), 1, 100]])
   return { values: out, failed }
 }
 
@@ -63,7 +70,7 @@ serve(async req => {
       const l = await (await get(await access(u.id), `/activitylist-service/activities/search/activities?${q}`)).json(); if (!Array.isArray(l)) throw new Fail('Garmin hat unerwartet geantwortet.', 502)
       return json({ activities: l.map(map).filter(x => x.startedAt && x.duration), more: l.length === per })
     }
-    case 'health': { const ok = (x: unknown) => /^\d{4}-\d\d-\d\d$/.test(String(x)); if (!ok(b.from) || !ok(b.to)) throw new Fail('Ungültiger Zeitraum.'); return json(await health(await access(u.id), b.from, b.to)) }
+    case 'health': { const ok = (x: unknown) => /^\d{4}-\d\d-\d\d$/.test(String(x)); if (!ok(b.from) || !ok(b.to)) throw new Fail('Ungültiger Zeitraum.'); return json(await health(await access(u.id), b.from, b.to, b.more === true)) }
     case 'file': { if (!/^\d+$/.test(String(b.id))) throw new Fail('Ungültige Aktivität.'); const r = await get(await access(u.id), `/download-service/files/activity/${b.id}`); const z = new Uint8Array(await r.arrayBuffer()); if (z.length > 12e6) throw new Fail('Die Datei ist zu groß.'); return json({ zip: b64(z) }) }
     case 'disconnect': await dropToken(u.id, 'garmin'); return json({ ok: true })
   }

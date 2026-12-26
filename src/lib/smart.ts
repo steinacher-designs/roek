@@ -51,7 +51,7 @@ export function smartTip(ex: Exercise | undefined, sessions: Session[], c: LoadC
   const gs = ghosts(sessions, ex.id, now + 1).filter(g => !own || !at || !g.session.locationId || g.session.locationId === at)
   const light = deloading(c.settings, dayKey(new Date(now)))
   // Nach einer leichten Woche dort weitermachen, wo es davor war
-  const g = (light ? gs : gs.filter(x => !x.session.deload))[0] ?? gs[0]; if (!g || now - g.session.startedAt > 42 * DAY) return null
+  const g = (light ? gs : gs.filter(x => !x.session.deload && !x.session.adapt?.ease))[0] ?? gs[0]; if (!g || now - g.session.startedAt > 42 * DAY) return null
   const work = (x: typeof g) => x.ex.sets.filter(s => s.type === 'A' && s.done && s.weight != null && s.reps != null)
   const w = work(g); if (!w.length) return null
   const ranged = (plan?.filter(s => s.type === 'A' && s.repMax) ?? []); const old = g.ex.sets.filter(s => s.type === 'A' && s.repMax)

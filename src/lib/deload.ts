@@ -7,7 +7,7 @@ export const deloading = (s: Pick<Settings, 'deload'>, day = dayKey()) => !!s.de
 /** Leichte Woche nur vorschlagen, wenn nach mehreren vollen Wochen mehrere Übungen stehen. Liefert die betroffenen Übungen. */
 export function stalled(sessions: Session[], ex: Map<string, Exercise>, s: Pick<Settings, 'deload' | 'deloadAsked'>, now = Date.now()): string[] {
   if (deloading(s, dayKey(new Date(now))) || (s.deloadAsked && now - s.deloadAsked < 21 * DAY) || (s.deload && now - Date.parse(s.deload.to) < 35 * DAY)) return []
-  const done = sessions.filter(x => x.status === 'done' && x.sport === 'strength' && x.startedAt > now - 63 * DAY).sort((a, b) => a.startedAt - b.startedAt)
+  const done = sessions.filter(x => x.status === 'done' && x.sport === 'strength' && !x.adapt?.ease && x.startedAt > now - 63 * DAY).sort((a, b) => a.startedAt - b.startedAt)
   // Erst nach vier Wochen Training am Stück. Wer gerade pausiert hat, ist schon erholt.
   const late = done.filter(x => x.startedAt > now - 28 * DAY); if (late.length < 8 || now - late[late.length - 1].startedAt > 7 * DAY) return []
   for (let i = 1; i < late.length; i++) if (late[i].startedAt - late[i - 1].startedAt > 8 * DAY) return []

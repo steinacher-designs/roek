@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../lib/data'
 import { db } from '../lib/db'
-import { REC_LABEL, recovery, type RecState } from '../lib/recovery'
+import { REC_LABEL, recovery, type Rec, type RecState } from '../lib/recovery'
 import { ago, dayKey } from '../lib/format'
 import { HEALTH_LABEL } from '../lib/health'
 import { Card, Chips, NumRow, Row, Section, Sheet } from './kit'
@@ -23,12 +23,17 @@ function Figure({ parts, state, pick, sel, label }: { parts: Record<string, stri
   const half = <>{<path d={BASE} fill="rgba(233,232,225,.085)" />}{Object.entries(parts).map(([m, p]) => <path key={m} d={p} fill={state.has(m) ? FILL[state.get(m)!] : 'rgba(233,232,225,.13)'} stroke={sel === m ? '#e9e8e1' : 'none'} strokeWidth=".9" onClick={() => pick(m)} style={{ cursor: 'pointer', transition: 'fill .3s' }} />)}</>
   return <figure className="flex-1 m-0"><svg viewBox="10 0 80 192" className="w-full max-h-[300px]" role="img" aria-label={label}><g>{half}</g><g transform="matrix(-1 0 0 1 100 0)">{half}</g></svg><figcaption className="sub text-center mt-1">{label}</figcaption></figure>
 }
+/** Vorder- und Rückseite nebeneinander mit Legende */
+export function BodyMap({ rec, sel, set }: { rec: Rec[]; sel: string | null; set: (m: string | null) => void }) {
+  const m = new Map(rec.map(r => [r.muscle, r.state])); const cur = rec.find(r => r.muscle === sel); const g = rec.filter(r => r.state === 'tired').map(r => r.muscle)
+  return <><div className="flex gap-2 justify-center">{([['Vorne', FRONT], ['Hinten', BACK]] as const).map(([n, p]) => <Figure key={n} label={n} parts={p} state={m} sel={sel} pick={x => set(sel === x ? null : x)} />)}</div>
+    <div className="min-h-[44px] mt-3 text-[15px]" aria-live="polite">{sel ? <p>{sel}: {cur ? `${REC_LABEL[cur.state].toLowerCase()}${cur.last ? `, zuletzt belastet ${ago(cur.last)}` : ''}` : 'in der letzten Woche nicht belastet'}</p> : g.length ? <p>Noch beansprucht: {g.join(', ')}</p> : rec.length ? <p>Alles weitgehend erholt.</p> : <p>In den letzten Tagen gab es keine Belastung.</p>}</div>
+    <div className="flex flex-wrap gap-x-5 gap-y-1">{(Object.keys(FILL) as RecState[]).map(s => <span key={s} className="sub flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: FILL[s] }} />{REC_LABEL[s]}</span>)}</div></>
+}
 export function Recovery() {
-  const d = useData(); const [sel, setSel] = useState<string | null>(null); const [sh, setSh] = useState(false); const l = useMemo(() => recovery(d.sessions, d.activities, d.body, { maxHr: d.settings.maxHr }), [d.sessions, d.activities, d.body, d.settings.maxHr]); const m = new Map(l.map(r => [r.muscle, r.state])); const cur = l.find(r => r.muscle === sel); const today = dayKey(); const own = d.body.some(b => b.date === today && b.key.startsWith('c:')); const g = (s: RecState) => l.filter(r => r.state === s).map(r => r.muscle)
+  const d = useData(); const [sel, setSel] = useState<string | null>(null); const [sh, setSh] = useState(false); const l = useMemo(() => recovery(d.sessions, d.activities, d.body, { maxHr: d.settings.maxHr }), [d.sessions, d.activities, d.body, d.settings.maxHr]); const today = dayKey(); const own = d.body.some(b => b.date === today && b.key.startsWith('c:'))
   const vals = ['sleep', 'hrv', 'rhr'].map(k => ({ k, b: d.body.filter(b => b.key === k).pop() })).filter(x => x.b && x.b.date >= dayKey(Date.now() - 2 * 864e5))
-  return <Section title="Regeneration" action={<button className="link" onClick={() => setSh(true)}>{own ? 'Angaben ändern' : 'Wie geht’s dir?'}</button>}><Card className="px-[18px] pt-5 pb-4"><div className="flex gap-2 justify-center">{([['Vorne', FRONT], ['Hinten', BACK]] as const).map(([n, p]) => <Figure key={n} label={n} parts={p} state={m} sel={sel} pick={x => setSel(sel === x ? null : x)} />)}</div>
-    <div className="min-h-[44px] mt-3 text-[15px]" aria-live="polite">{sel ? <p>{sel}: {cur ? `${REC_LABEL[cur.state].toLowerCase()}, zuletzt belastet ${ago(cur.last!)}` : 'in der letzten Woche nicht belastet'}</p> : g('tired').length ? <p>Noch beansprucht: {g('tired').join(', ')}</p> : l.length ? <p>Alles weitgehend erholt.</p> : <p>In den letzten Tagen gab es keine Belastung.</p>}</div>
-    <div className="flex flex-wrap gap-x-5 gap-y-1">{(Object.keys(FILL) as RecState[]).map(s => <span key={s} className="sub flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: FILL[s] }} />{REC_LABEL[s]}</span>)}</div></Card>
+  return <Section title="Regeneration" action={<button className="link" onClick={() => setSh(true)}>{own ? 'Angaben ändern' : 'Wie geht’s dir?'}</button>}><Card className="px-[18px] pt-5 pb-4"><BodyMap rec={l} sel={sel} set={setSel} /></Card>
     {!!vals.length && <p className="sub mt-2.5 px-1">{vals.map(({ k, b }) => `${HEALTH_LABEL[k][0]} ${HEALTH_LABEL[k][1](b!.value)}`).join(', ')}</p>}<p className="sub mt-1.5 px-1">Grobe Schätzung aus Sätzen, Ausdauer und Erholungszeit. Kein medizinischer Wert.</p>{sh && <CheckIn onClose={() => setSh(false)} />}</Section>
 }
 /** Freiwillig, wird nie von selbst abgefragt */

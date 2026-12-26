@@ -59,7 +59,9 @@ Der Zugang ist nur für private Nutzung und nur zum Lesen. Geplante Trainings an
 Für den Betrieb mit mehreren Nutzern ist die Funktion `garmin-partner` vorbereitet (Activity API, OAuth 2.0, Push). Nach der Freigabe durch Garmin:
 1. Zugang beantragen: <https://developer.garmin.com/gc-developer-program/overview/>
 2. `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET` und ein selbst gewähltes `GARMIN_PUSH_SECRET` als Secrets setzen.
-3. Im Garmin-Portal als Redirect-URL `https://enbefixlrmccsfiikbth.supabase.co/functions/v1/garmin-partner` eintragen, als Push-Adresse für Activities und Deregistrations dieselbe Adresse mit `?push=PUSH_SECRET`.
+3. Im Garmin-Portal als Redirect-URL `https://enbefixlrmccsfiikbth.supabase.co/functions/v1/garmin-partner` eintragen, als Push-Adresse für Activities, Sleeps, Dailies, HRV, Stress Details und Deregistrations dieselbe Adresse mit `?push=PUSH_SECRET`.
+
+Mit hinterlegten Zugangsdaten verbindet die App Garmin per Anmeldung, der persönliche Schlüssel entfällt.
 
 ## 3. Strava
 
