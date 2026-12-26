@@ -2,7 +2,7 @@ import type { Settings } from '../lib/types'
 import { db } from '../lib/db'
 import { rpc, social } from '../lib/social'
 import { store } from '../lib/signal'
-import { explain } from '../lib/cloud'
+import { explain, fuelReady } from '../lib/cloud'
 import { flag } from '../lib/remote'
 import { toast } from '../ui/store'
 import { part } from './store'
@@ -12,7 +12,7 @@ export interface Dish { id: string; day: string | null; recipe: string; name: st
 export interface CookItem { id: string; name: string; key: string | null; g: number | null; per: 'g' | 'ml'; aisle: string; done: boolean; by: 'me' | 'you' }
 export interface Cook { dishes: Dish[]; items: CookItem[] }
 export const cook = store<Cook | null>(null); export const cookErr = store('')
-export const cookOn = (s: Settings) => part(s, 'duo') && s.ext.duo && flag('duo')
+export const cookOn = (s: Settings) => part(s, 'duo') && fuelReady() && s.ext.duo && flag('duo')
 const K = 'fuel:cook'
 export async function cookDo(s: Settings, p: Record<string, unknown> = { a: 'get' }): Promise<boolean> {
   if (!cook.get()) { const c = (await db.meta.get(K))?.value as Cook | undefined; if (c) cook.set(c) }

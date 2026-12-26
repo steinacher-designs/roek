@@ -30,6 +30,6 @@ Freiwillige Erweiterung für Ernährungstagebuch, Rezepte und Essensplanung. Sta
 Neue Rezepte: Block in `src/fuel/data/rezepte-*.txt` ergänzen. Zeile 1 enthält Kennung, Name, Mahlzeiten (F, M, A, S), Portionen, Minuten (+ Wartezeit), Schwierigkeit, Bild, Geräte, Merkmale und Küche; danach Zutaten, Schritte, `T:` Austausch und `H:` Haltbarkeit. `npm test` prüft Mengen, Nährwerte und Kategorien.
 
 ## Speicherung
-Tabellen `foods`, `foodlog`, `fooddays`, `recipes`, `pantry`, `shopping`, `mealplans` auf dem Gerät. Angemeldet gleichen sie wie Trainings über `public.records` ab, geschützt durch dieselben Zeilenregeln. Rezeptfotos bleiben auf dem Gerät. In der Verwaltung ist nur der Schalter `fuel` sichtbar, keine Einträge und keine Zahl der Nutzer. Ausschalten löscht nichts, „FUEL-Daten endgültig löschen“ entfernt alles auch aus der Sicherung.
+Tabellen `foods`, `foodlog`, `fooddays`, `recipes`, `pantry`, `shopping`, `mealplans` auf dem Gerät. Sobald der Server die Tabellen kennt (Migration `fuel`), gleichen sie bei Angemeldeten wie Trainings über `public.records` ab, geschützt durch dieselben Zeilenregeln. Rezeptfotos bleiben auf dem Gerät. In der Verwaltung ist nur der Schalter `fuel` sichtbar, keine Einträge und keine Zahl der Nutzer. Ausschalten löscht nichts, „FUEL-Daten endgültig löschen“ entfernt alles auch aus der Sicherung.
 
 Gemeinsam kochen speichert Gerichte, mitgeteilte Portionen und die gemeinsame Einkaufsliste in `soc.dishes` und `soc.groceries`. Beim Trennen werden sie gelöscht. Ziele, Körperwerte und Tagebuch werden nicht übertragen.

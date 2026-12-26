@@ -4,7 +4,8 @@ import { forCloud } from './avatar'
 import { flag, paused } from './remote'
 import { report, track } from './usage'
 import { FIELDWISE, mergeMoves, mergeRow, same, sameRow } from './merge'
-import { AUTH, asRemote, db, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
+import { AUTH, asRemote, db, FUEL_TABLES, remove, restricted, SYNC_TABLES, type SyncTable } from './db'
+import { remote } from './remote'
 import { addDays, clock, dayKey, num } from './format'
 import { isWork } from './calc'
 import { findDuplicate, linkPlan, matchActivity, unlinkPlan } from './plan'
@@ -92,6 +93,9 @@ async function oneWeek(cloud: Set<string>) {
   const gone = (await db.recurring.toArray()).filter(x => !cloud.has(x.id)).map(x => x.id)
   await asRemote(() => db.transaction('rw', db.recurring, db.plan, async () => { await db.recurring.bulkDelete(gone); await db.plan.filter(p => !!p.recurringId && gone.includes(p.recurringId) && !p.sessionId && !p.activityId).delete() }))
 }
+const FUEL = new Set<string>(FUEL_TABLES)
+/** FUEL-Daten erst übertragen, wenn der Server die Tabellen kennt. Bis dahin bleiben sie auf dem Gerät und stören den übrigen Abgleich nicht. */
+export const fuelReady = () => remote.get().flags.fuel !== undefined
 /** Geräteübergreifender Abgleich je Datensatz, die jüngere Änderung gewinnt. Laufende Trainings bleiben auf dem Gerät. */
 export async function sync(t: Transport, key = 'default'): Promise<{ up: number; down: number }> {
   const ck = `sync:${key}`; const known = (await db.meta.get(ck))?.value as { seq: number; pushed: number } | undefined; const st = known ?? { seq: 0, pushed: 0 }; const first = !known
@@ -122,16 +126,16 @@ export async function sync(t: Transport, key = 'default'): Promise<{ up: number;
     cur = Math.max(...rows.map(r => r.seq)); top = Math.max(top, cur); if (rows.length < PAGE) break
   }
   if (first && !trained) await oneWeek(cloudPlan)
-  const out: Omit<Remote, 'seq'>[] = []
-  for (const tbl of SYNC_TABLES) for (const r of await db.table(tbl).filter(x => (x.updatedAt ?? 1) > st.pushed).toArray()) {
+  const out: Omit<Remote, 'seq'>[] = []; const fk = `sync:fuel:${key}`; const ready = fuelReady(); const caught = !!(await db.meta.get(fk))?.value; const since = (t: string) => (FUEL.has(t) && !caught ? 0 : st.pushed)
+  for (const tbl of SYNC_TABLES) for (const r of FUEL.has(tbl) && !ready ? [] : await db.table(tbl).filter(x => (x.updatedAt ?? 1) > since(tbl)).toArray()) {
     if ((tbl === 'sessions' && r.status === 'active') || restricted(tbl, r)) continue
     const data = tbl === 'settings' ? { ...r, supabaseUrl: '', supabaseKey: '', avatar: forCloud(r.avatar) } : tbl === 'scans' ? { ...r, pages: [] } : r
     out.push({ tbl, id: r.id, data, deleted: false, client_at: r.updatedAt ?? 1 })
   }
-  for (const x of await db.tombstones.where('at').above(st.pushed).toArray()) out.push({ tbl: x.tbl, id: x.row, data: null, deleted: true, client_at: x.at })
+  for (const x of await db.tombstones.toArray()) if (x.at > since(x.tbl) && (ready || !FUEL.has(x.tbl))) out.push({ tbl: x.tbl, id: x.row, data: null, deleted: true, client_at: x.at })
   for (let i = 0; i < out.length; i += 200) { await t.push(out.slice(i, i + 200)); up += Math.min(200, out.length - i) }
   // Kleine Überlappung fängt Änderungen ab, die während des Abgleichs entstanden sind
-  await db.meta.put({ id: ck, value: { seq: top, pushed: began - 1000 } }); await db.meta.put({ id: 'lastSync', value: began })
+  await db.meta.put({ id: ck, value: { seq: top, pushed: began - 1000 } }); await db.meta.put({ id: 'lastSync', value: began }); if (ready && !caught) await db.meta.put({ id: fk, value: true })
   return { up, down }
 }
 let running: Promise<{ up: number; down: number }> | null = null
