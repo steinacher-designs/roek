@@ -3,7 +3,7 @@ import { admin, b64, Fail, json, serve } from '../_shared/util.ts'
 const ASK: [RegExp, string][] = [[/^(www\.|m\.|music\.)?youtube\.com$|^youtu\.be$/, 'https://www.youtube.com/oembed?format=json&url='], [/^(www\.|player\.)?vimeo\.com$/, 'https://vimeo.com/api/oembed.json?url='], [/^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/, 'https://www.tiktok.com/oembed?url=']]
 const PIC = /^(i\d*\.ytimg\.com|i\.vimeocdn\.com|[a-z0-9.-]+\.tiktokcdn(-[a-z]+)?\.com)$/
 const seen = new Map<string, number[]>()
-const get = (u: string, o: RequestInit = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(6000), headers: { accept: '*/*' } })
+const get = (u: string, o: RequestInit = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(6000), headers: { accept: '*/*', 'user-agent': 'ROEK/2.9 (+https://steinacher-designs.github.io/roek/)' } })
 serve(async req => {
   if (req.method !== 'POST') throw new Fail('Nicht erlaubt.', 405)
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? ''; const now = Date.now(); const l = (seen.get(ip) ?? []).filter(t => now - t < 36e5); if (l.length >= 120) throw new Fail('Zu viele Abfragen. Bitte versuche es später noch einmal.', 429); if (seen.size > 5000) seen.clear(); seen.set(ip, [...l, now])

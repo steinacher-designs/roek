@@ -1,6 +1,6 @@
 # Datenschutzerklärung RØK
 
-**Entwurf, Fassung 1.1, 27. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
+**Entwurf, Fassung 1.2, 27. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
 
 ## Wer verantwortlich ist
 
@@ -61,6 +61,8 @@ Zu jeder Entscheidung speichert RØK eine Kennung, die Fassung dieser Erklärung
 | Strava | Nur wenn du es verbindest | RØK liest Aktivitäten. Kopien liegen höchstens sieben Tage auf dem Gerät. Krafttrainings gehen nur an Strava, wenn du es einschaltest. |
 | Apple Health | Nur wenn du eine Datei auswählst | Nichts. Die Datei wird auf dem Gerät gelesen. |
 | Open Food Facts (Frankreich) | Bei Produktsuche und Barcode in FUEL | Suchbegriff oder Barcode und technisch deine IP-Adresse |
+| YouTube, Vimeo, TikTok: Titel und Vorschaubild (COMBAT) | Wenn du einen Videolink speicherst | Den Link, abgefragt über den Server in Frankfurt. Deine IP-Adresse erhalten die Anbieter dabei nicht. |
+| YouTube, Vimeo, TikTok, Instagram: Wiedergabe (COMBAT) | Erst wenn du ein Video abspielst oder öffnest | IP-Adresse und technische Angaben. Es gelten die Bestimmungen des Anbieters. 【zu prüfen: Einbettung und Cookies】 |
 | Hugging Face (USA) | Beim ersten Gebrauch der Handschrifterkennung im Scanner | IP-Adresse beim Laden des Modells. Deine Bilder bleiben auf dem Gerät. |
 | Mitteilungsdienst deines Browsers (Apple, Google oder Mozilla) | Nur wenn du Mitteilungen einschaltest | Verschlüsselte Mitteilung und eine technische Adresse deines Geräts |
 
@@ -87,6 +89,8 @@ Die Gemeinschaft in STUDIO schaltest du getrennt ein. Dafür liegen auf dem Serv
 Rechtsgrundlage ist die Nutzung der Funktion, die du einschaltest, Art. 6 Abs. 1 lit. b DSGVO 【zu prüfen】. „Gemeinschaft verlassen“ löscht alles davon. Kopien, die andere Personen gespeichert haben, bleiben bei ihnen.
 
 【Zu prüfen: Pflichten nach dem Digital Services Act für öffentliche Inhalte von Nutzern, vor allem Kontaktstelle, Nutzungsbedingungen, Umgang mit Meldungen und Begründung von Sperren】
+
+RØK COMBAT ist aus, bis du es einschaltest. Techniken, Notizen, Links und Systeme liegen dann auf deinem Gerät und, mit Konto, in deiner Sicherung. Andere Personen sehen sie nicht.
 
 ## Wer bei RØK etwas sieht
 

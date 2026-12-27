@@ -28,6 +28,8 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 | Bereitschaft, Vorschläge, Liste der Anpassungen (ADAPT) | ja | nein |
 | Tagebuch, eigene Lebensmittel, Rezepte, Pläne, Vorrat, Einkaufsliste (FUEL) | ja | in der Sicherung des Kontos |
 | Programme, Cover, Sammlungen, Verlauf (STUDIO) | ja | in der Sicherung des Kontos |
+| Techniken, Kategorien, Systeme, Videolinks (COMBAT) | ja | in der Sicherung des Kontos |
+| Vorschaubilder zu Videolinks (COMBAT) | ja | nein |
 | Studio-Profil, Veröffentlichungen, gemeinsame Sammlungen, Aktivität | Anzeige des letzten Stands | nur mit eingeschalteter Gemeinschaft |
 | Hintergrundbild, gescannte Seiten | ja | nein |
 | Profilfoto | ja | nur nach Freigabe |
@@ -77,6 +79,9 @@ Ernährungstagebuch, Rezepte und Essensplanung, vollständig auf dem Gerät bere
 
 ### STUDIO
 Programme, Cover-Designer, Sammlungen und eine freiwillige Gemeinschaft. Aufbau, Regeln und Rechte: [STUDIO.md](STUDIO.md).
+
+### COMBAT
+Technikbuch für Kampfsport mit Kategorien, Videolinks und Systemen. Aufbau und Regeln: [COMBAT.md](COMBAT.md).
 
 ### ADAPT
 Schätzt aus Belastung, Schlaf, Erholung und eigenen Angaben eine Trainingsbereitschaft von 0 bis 100 und schlägt Anpassungen vor. Beschreibung der Regeln, Datenquellen und Freigaben: [ADAPT.md](ADAPT.md).

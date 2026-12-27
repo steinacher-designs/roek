@@ -21,3 +21,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.admin]
 verify_jwt = false
+# Titel und Bild zu Videolinks, auch ohne Konto
+[functions.video]
+verify_jwt = false
