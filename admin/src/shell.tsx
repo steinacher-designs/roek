@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, BarChart3, BookOpen, Dumbbell, LayoutDashboard, LogOut, Menu, MessageSquare, PanelLeft, Send, Settings, ShieldCheck, ToggleRight, Users } from 'lucide-react'
+import { Activity, BarChart3, BookOpen, Dumbbell, LayoutDashboard, LogOut, Menu, MessageSquare, PanelLeft, Send, Settings, GalleryVerticalEnd, ShieldCheck, ToggleRight, Users } from 'lucide-react'
 import { Mark, Wordmark } from '../../src/ui/brand'
 import { leave, me } from './api'
 import { may, route, useApi, useStore, Void } from './ui'
@@ -10,11 +10,12 @@ import { FeedbackPage } from './feedback'
 import { Messages } from './messages'
 import { Content } from './content'
 import { Flags } from './flags'
+import { StudioPage } from './studio'
 import { Privacy } from './privacy'
 import { System } from './system'
 import { SettingsPage } from './settings'
 
-const NAV = [['', 'Übersicht', LayoutDashboard, 1, Overview], ['nutzer', 'Nutzer', Users, 2, UsersPage], ['analysen', 'Analysen', BarChart3, 1, Analytics], ['trainings', 'Trainings', Dumbbell, 1, Trainings], ['feedback', 'Feedback', MessageSquare, 2, FeedbackPage], ['nachrichten', 'Nachrichten', Send, 2, Messages], ['inhalte', 'Inhalte', BookOpen, 1, Content], ['funktionen', 'Funktionen', ToggleRight, 1, Flags], ['datenschutz', 'Datenschutz', ShieldCheck, 2, Privacy], ['system', 'System', Activity, 1, System], ['einstellungen', 'Einstellungen', Settings, 1, SettingsPage]] as const
+const NAV = [['', 'Übersicht', LayoutDashboard, 1, Overview], ['nutzer', 'Nutzer', Users, 2, UsersPage], ['analysen', 'Analysen', BarChart3, 1, Analytics], ['trainings', 'Trainings', Dumbbell, 1, Trainings], ['feedback', 'Feedback', MessageSquare, 2, FeedbackPage], ['nachrichten', 'Nachrichten', Send, 2, Messages], ['inhalte', 'Inhalte', BookOpen, 1, Content], ['studio', 'Studio', GalleryVerticalEnd, 2, StudioPage], ['funktionen', 'Funktionen', ToggleRight, 1, Flags], ['datenschutz', 'Datenschutz', ShieldCheck, 2, Privacy], ['system', 'System', Activity, 1, System], ['einstellungen', 'Einstellungen', Settings, 1, SettingsPage]] as const
 const get = () => { try { return localStorage.getItem('roek-admin-slim') === '1' } catch { return false } }
 export function Shell() {
   const r = useStore(route); const u = useStore(me); const [open, setOpen] = useState(false); const [slim, setSlim] = useState(get); const at = r.split('/')[0]; const cur = NAV.find(n => n[0] === at) ?? NAV[0]

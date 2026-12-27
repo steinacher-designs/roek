@@ -1,0 +1,22 @@
+/* Eigene Gestaltung von RØK STUDIO. Wird nur mit dem Studio geladen. */
+html[data-clear] .head-fade { opacity: 0; } .head-fade { transition: opacity .22s; }
+.st-tabs { display: flex; gap: 20px; margin: -2px 2px 18px; overflow-x: auto; scrollbar-width: none; } .st-tabs::-webkit-scrollbar { display: none; }
+.st-tabs button { min-height: 44px; font-size: 19px; font-weight: 500; letter-spacing: -.03em; color: var(--ink-3); white-space: nowrap; transition: color .18s; } .st-tabs button[aria-current] { color: var(--ink); }
+.st-bleed { margin-left: calc(50% - min(50vw, 280px)); margin-right: calc(50% - min(50vw, 280px)); }
+.st-cover { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; background: #22251f; border-radius: 3px; } .st-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; animation: st-in .22s ease-out; } @keyframes st-in { from { opacity: 0 } }
+.st-rail { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin: 0 -16px; padding: 0 16px; scroll-padding: 16px; scrollbar-width: none; } .st-rail::-webkit-scrollbar { display: none; } .st-rail > * { flex: 0 0 auto; scroll-snap-align: start; }
+.st-sect { margin: 38px 2px 13px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .st-sect h2 { font-size: 22px; font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }
+.st-list > * { border-top: 1px solid var(--line); } .st-list > *:last-child { border-bottom: 1px solid var(--line); }
+.st-line { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 11px 2px; text-align: left; }
+.st-hero { position: relative; margin-top: calc(-1 * (var(--safe-t) + 74px)); } .st-hero .st-cover { border-radius: 0; }
+.st-ground { position: absolute; top: calc(-1 * (var(--safe-t) + 74px)); left: calc(50% - 50vw); right: calc(50% - 50vw); height: 1500px; z-index: -1; pointer-events: none; }
+.st-mini { opacity: 0; transform: translateY(5px); transition: opacity .18s, transform .22s var(--ease); display: flex; align-items: center; gap: 10px; min-width: 0; } .st-mini[data-on] { opacity: 1; transform: none; }
+.st-act { display: grid; justify-items: center; gap: 5px; min-width: 62px; padding: 8px 4px; font-size: 12px; color: var(--ink-2); }
+.st-day { display: grid; gap: 4px; } .st-day i { display: block; height: 7px; border-radius: 1px; background: rgba(233, 232, 225, .13); } .st-day i[data-on] { background: var(--st, var(--accent)); } .st-day i[data-next] { box-shadow: inset 0 0 0 1px var(--ink); }
+.st-stage { position: relative; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .st-stage canvas { display: block; width: 100%; height: 100%; }
+.st-frame { position: absolute; border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); pointer-events: none; } .st-grip { position: absolute; width: 44px; height: 44px; margin: -22px; display: grid; place-items: center; pointer-events: auto; touch-action: none; } .st-grip::after { content: ''; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.st-guide { position: absolute; background: #ff5a36; pointer-events: none; }
+.st-range { display: grid; grid-template-columns: 104px 1fr 44px; align-items: center; gap: 10px; min-height: 44px; } .st-range input { width: 100%; }
+.st-sw { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); flex: none; } .st-sw[aria-pressed='true'] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.st-tools { position: fixed; left: 0; right: 0; bottom: 0; z-index: 57; max-width: 560px; margin: 0 auto; background: rgba(22, 24, 20, .97); padding: 6px 16px calc(var(--safe-b) + 10px); }
+@media (prefers-reduced-motion: reduce) { .st-mini, .st-cover img { transition: none; animation: none; } }

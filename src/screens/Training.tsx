@@ -9,14 +9,16 @@ import { Btn, Card, Chips, Empty, Header, IconBtn, Page, Row, Rows, SearchField,
 import { Dot, startSession, TemplateCard } from '../ui/parts'
 import { ExerciseRow, NewRow, useExerciseFilter } from '../ui/picker'
 import { query, score } from '../lib/search'
+import { flag } from '../lib/remote'
+import { StudioLink } from './Home'
 import { go, toast } from '../ui/store'
 import { db } from '../lib/db'
 import { routineSec } from '../lib/routine'
 import { about } from '../ui/routine'
 
 export default function Training({ tab }: { tab: string }) {
-  const t = tab === 'uebungen' || tab === 'buch' ? tab : 'vorlagen'; const s = useActive()
-  return <Page docked={!!s}><Header left={null} title={<span className="text-[23px] tracking-[-.035em]">Training.</span>} right={<button className="pill press" aria-label={t === 'uebungen' ? 'Eigene Übung anlegen' : t === 'buch' ? 'Training nachtragen' : 'Vorlage erstellen'} onClick={() => go(t === 'uebungen' ? '/uebung/neu' : t === 'buch' ? '/log/neu' : '/vorlage/neu')}><Plus size={20} strokeWidth={1.6} /></button>} />
+  const t = tab === 'uebungen' || tab === 'buch' ? tab : 'vorlagen'; const s = useActive(); const on = useData().settings.ext.studio && flag('studio')
+  return <Page docked={!!s}><Header left={null} title={<span className="text-[23px] tracking-[-.035em]">Training.</span>} right={<div className="flex gap-2">{on && <StudioLink />}<button className="pill press" aria-label={t === 'uebungen' ? 'Eigene Übung anlegen' : t === 'buch' ? 'Training nachtragen' : 'Vorlage erstellen'} onClick={() => go(t === 'uebungen' ? '/uebung/neu' : t === 'buch' ? '/log/neu' : '/vorlage/neu')}><Plus size={20} strokeWidth={1.6} /></button></div>} />
     <Seg label="Bereich" value={t} set={v => go(v === 'vorlagen' ? '/training' : `/training/${v}`, true)} options={[['vorlagen', 'Vorlagen'], ['uebungen', 'Übungen'], ['buch', 'Trainingsbuch']]} />
     <div key={t} className="mt-4 swap">{t === 'vorlagen' ? <Templates /> : t === 'uebungen' ? <Library /> : <Book />}</div></Page>
 }

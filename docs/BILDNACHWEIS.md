@@ -17,6 +17,25 @@ Berechnet mit `scripts/avatare.py` aus den Fotos oben und aus weiteren CC0-Aufna
 
 `grain.png` ist berechnetes Filmkorn. Schriften: DM Sans und IBM Plex Mono, beide SIL Open Font License. Zeichen: Lucide (ISC). Anbieterzeichen: Simple Icons (CC0), die Marken gehören Strava, Garmin und Apple. Die Klänge der Rückblicke berechnet die App selbst. Ø-Zeichen, Wortmarke, Trainingssymbole und Plaketten sind eigene Entwürfe.
 
+## Cover in STUDIO (`public/studio`)
+
+Fotos von [Burst](https://burst.shopify.com), Lizenz wie bei den Rezeptbildern. In Schwarzweiß umgewandelt, zugeschnitten und verkleinert. Die Urheberangabe steht auf der verlinkten Seite.
+
+| Datei | Foto |
+|---|---|
+| `row.webp` | [gym-weight-lifting](https://burst.shopify.com/photos/gym-weight-lifting) |
+| `rack.webp` | [exercise-free-weights](https://burst.shopify.com/photos/exercise-free-weights) |
+| `laces.webp` | [jogger-laces-up](https://burst.shopify.com/photos/jogger-laces-up) |
+| `push.webp` | [one-arm-push-up](https://burst.shopify.com/photos/one-arm-push-up) |
+| `curl.webp` | [bending-to-lift-weight](https://burst.shopify.com/photos/bending-to-lift-weight) |
+| `chin.webp` | [fitness-man-chin-ups](https://burst.shopify.com/photos/fitness-man-chin-ups) |
+| `hex.webp` | [gym-weights](https://burst.shopify.com/photos/gym-weights) |
+| `arms.webp` | [runner-stretching-arms-in-sun](https://burst.shopify.com/photos/runner-stretching-arms-in-sun) |
+| `surf.webp` | [person-standing-in-wavy-water-holding-a-surfboard](https://burst.shopify.com/photos/person-standing-in-wavy-water-holding-a-surfboard) |
+| `room.webp` | [workout-fitness-center](https://burst.shopify.com/photos/workout-fitness-center) |
+
+Schriften: Anton, Archivo, Big Shoulders Display und Instrument Serif, alle SIL Open Font License 1.1, auf lateinische Zeichen gekürzt. Cover und Programme der RØK Originals sind eigene Entwürfe.
+
 ## Rezeptbilder (`public/fuel/img`)
 
 Fotos von [Burst](https://burst.shopify.com), [Burst-Lizenz](https://burst.shopify.com/licenses/shopify-some-rights-reserved): freie Nutzung und Bearbeitung, auch gewerblich, kein Verkauf der Bilder. Zugeschnitten und verkleinert, `-s` ist die Vorschau. Die Bilder zeigen ähnliche Gerichte und sind in der App als Symbolbild gekennzeichnet. Ohne Namen in der Tabelle steht die Urheberangabe auf der verlinkten Seite.

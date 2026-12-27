@@ -27,6 +27,8 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 | Check-in, Schlafwert, Stress, Body Battery (ADAPT) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
 | Bereitschaft, Vorschläge, Liste der Anpassungen (ADAPT) | ja | nein |
 | Tagebuch, eigene Lebensmittel, Rezepte, Pläne, Vorrat, Einkaufsliste (FUEL) | ja | in der Sicherung des Kontos |
+| Programme, Cover, Sammlungen, Verlauf (STUDIO) | ja | in der Sicherung des Kontos |
+| Studio-Profil, Veröffentlichungen, gemeinsame Sammlungen, Aktivität | Anzeige des letzten Stands | nur mit eingeschalteter Gemeinschaft |
 | Hintergrundbild, gescannte Seiten | ja | nein |
 | Profilfoto | ja | nur nach Freigabe |
 | Aktivitäten von Strava | höchstens sieben Tage | nein |
@@ -72,6 +74,9 @@ Der Server prüft die Freischaltbedingung und gibt Inhalt und Dateien erst danac
 
 ### FUEL
 Ernährungstagebuch, Rezepte und Essensplanung, vollständig auf dem Gerät berechnet. Aufbau, Regeln und Quellen: [FUEL.md](FUEL.md).
+
+### STUDIO
+Programme, Cover-Designer, Sammlungen und eine freiwillige Gemeinschaft. Aufbau, Regeln und Rechte: [STUDIO.md](STUDIO.md).
 
 ### ADAPT
 Schätzt aus Belastung, Schlaf, Erholung und eigenen Angaben eine Trainingsbereitschaft von 0 bis 100 und schlägt Anpassungen vor. Beschreibung der Regeln, Datenquellen und Freigaben: [ADAPT.md](ADAPT.md).

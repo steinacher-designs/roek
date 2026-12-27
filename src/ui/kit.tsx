@@ -151,7 +151,7 @@ export function AskHost() {
 export function ToastHost() { const t = useStore(toasts); return t ? <ToastView key={t.id} t={t} /> : null }
 function ToastView({ t }: { t: Toast }) {
   const ref = useLeave<HTMLDivElement>({ opacity: 0, transform: 'translateY(8px)' }, 170, 89)
-  return <div className="toast" role="status" ref={ref}><span className="py-2">{t.text}</span>{t.undo && <button className="font-medium px-4 h-10 rounded-full bg-black/8 shrink-0" onClick={() => { void t.undo!(); toasts.set(null) }}>{t.label ?? 'Rückgängig'}</button>}</div>
+  return <div className={`toast ${t.top ? 'up' : ''}`} role="status" ref={ref}><span className="py-2">{t.text}</span>{t.undo && <button className="font-medium px-4 h-10 rounded-full bg-black/8 shrink-0" onClick={() => { void t.undo!(); toasts.set(null) }}>{t.label ?? 'Rückgängig'}</button>}</div>
 }
 /** Auswahl aus einer Liste */
 export function PickRow<T extends string>({ label, value, options, set, sub }: { label: string; value: T; options: [T, string][]; set: (v: T) => void; sub?: ReactNode }) {

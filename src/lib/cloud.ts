@@ -101,7 +101,8 @@ export async function sync(t: Transport, key = 'default'): Promise<{ up: number;
   // Beim ersten Abgleich treffen zwei Bestände aufeinander. Vorher den Stand dieses Geräts sichern, dann ergänzen statt überschreiben.
   if (first) await keepSnapshot(key)
   const trained = first && ((await db.sessions.where('status').equals('done').count()) + (await db.activities.count())) > 0; const began = Date.now(); let down = 0; let up = 0; const cloudPlan = new Set<string>()
-  let cur = Math.max(0, st.seq - 200); let top = st.seq
+  // Kamen mit einem Update Tabellen dazu, einmal von vorn lesen. Die ältere Version hat deren Zeilen übersprungen.
+  const tk = `sync:tabs:${key}`; const grown = !first && (await db.meta.get(tk))?.value !== SYNC_TABLES.length; let cur = grown ? 0 : Math.max(0, st.seq - 200); let top = st.seq
   for (;;) {
     const rows = await t.pull(cur, PAGE); if (!rows.length) break
     await asRemote(() => db.transaction('rw', [...SYNC_TABLES.map(x => db.table(x)), db.tombstones], async () => {
@@ -134,7 +135,7 @@ export async function sync(t: Transport, key = 'default'): Promise<{ up: number;
   for (const x of await db.tombstones.toArray()) if (x.at > since(x.tbl)) out.push({ tbl: x.tbl, id: x.row, data: null, deleted: true, client_at: x.at })
   for (let i = 0; i < out.length; i += 200) { await t.push(out.slice(i, i + 200)); up += Math.min(200, out.length - i) }
   // Kleine Überlappung fängt Änderungen ab, die während des Abgleichs entstanden sind
-  await db.meta.put({ id: ck, value: { seq: top, pushed: began - 1000 } }); await db.meta.put({ id: 'lastSync', value: began }); if (!caught) await db.meta.put({ id: fk, value: true })
+  await db.meta.put({ id: ck, value: { seq: top, pushed: began - 1000 } }); await db.meta.put({ id: tk, value: SYNC_TABLES.length }); await db.meta.put({ id: 'lastSync', value: began }); if (!caught) await db.meta.put({ id: fk, value: true })
   return { up, down }
 }
 let running: Promise<{ up: number; down: number }> | null = null

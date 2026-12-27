@@ -57,6 +57,12 @@ Der Bereich **Datenschutz** zeigt Entscheidungen, Widerrufe, offene Konten, Fass
 - Ausgeschaltete Funktionen sperrt zusätzlich die Datenbank. Vorhandene Daten bleiben erhalten.
 - Bei Wartung pausieren Abgleich und DUO. Trainings speichert das Gerät und gleicht sie danach ab.
 
+## Studio
+
+- **Drops:** Veröffentlichungen für RØK STUDIO entwerfen, planen, veröffentlichen und zurückziehen. Ablauf: [STUDIO.md](STUDIO.md).
+- **Meldungen:** Inhalte ausblenden oder bestehen lassen, Studio-Profile sperren. Angezeigt wird nur, was gemeldet wurde.
+- Support sieht den Bereich, Änderungen brauchen die Rolle Admin. Der Server prüft das bei jeder Aktion.
+
 ## Grenzen
 
 - Eine Sperre verhindert neue Anmeldungen sofort. Eine laufende Sitzung endet spätestens nach etwa einer Stunde.

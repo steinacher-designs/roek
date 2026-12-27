@@ -7,7 +7,7 @@ import { consent } from './usage'
    Was gilt, ergibt sich aus dem jeweils jüngsten Eintrag. Ohne gültiges Ja gilt überall Nein. */
 export type Cat = 'stats' | 'reports' | 'training' | 'health' | 'food' | 'extra'
 /** Fassung der Datenschutzerklärung */
-export const POLICY = '1.0'
+export const POLICY = '1.1'
 /** Ändert sich der Zweck einer Kategorie wesentlich, steigt nur ihre Nummer. Gefragt wird dann nur nach dieser. */
 export const VERSION: Record<Cat, number> = { stats: 1, reports: 1, training: 1, health: 1, food: 1, extra: 1 }
 export const CATS = Object.keys(VERSION) as Cat[]

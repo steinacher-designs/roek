@@ -1,6 +1,6 @@
 import { MyAvatar } from '../ui/avatar'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Utensils, BookOpen, CalendarPlus, Camera, Check, ChevronRight, Watch, Disc3, FileUp, Menu, Percent, Play, Plus, Repeat, UsersRound } from 'lucide-react'
+import { Utensils, BookOpen, CalendarPlus, Camera, Check, ChevronRight, Watch, Disc3, FileUp, Menu, Percent, Play, Plus, Repeat, UsersRound, GalleryVerticalEnd } from 'lucide-react'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
 import type { PlanEntry, Session } from '../lib/types'
@@ -20,7 +20,7 @@ import { adaptOn } from '../lib/adaptday'
 import { deloading, deloadWeek, stalled } from '../lib/deload'
 import { freshRecap } from '../lib/recap'
 import { Btn, Card, Header, Page, Row, Rows, Sheet } from '../ui/kit'
-import { DEMO, go, toast, useHour, useNow, useStore } from '../ui/store'
+import { DEMO, go, studioNews, toast, useHour, useNow, useStore } from '../ui/store'
 import { SportIcon, Wordmark } from '../ui/brand'
 import { actualText, describe, photo, startSession, targetText } from '../ui/parts'
 import { PercentSheet, PlateSheet } from '../ui/tools'
@@ -29,6 +29,8 @@ const FuelCard = lazy(() => import('../fuel/Card'))
 export const DASH: [string, string][] = [['sessions', 'Einheiten'], ['time', 'Trainingszeit'], ['km', 'Ausdauer in km'], ['volume', 'Arbeitsvolumen'], ['strength', 'Krafttrainings'], ['endurance', 'Ausdauereinheiten'], ['streak', 'Serie voller Wochen'], ['weight', 'Körpergewicht'], ['last', 'Letztes Training'], ['goal', 'Nächstes Ziel'], ['record', 'Letzter Rekord']]
 const FIG = ['sessions', 'time', 'km', 'volume', 'strength', 'endurance', 'streak', 'weight']
 
+/** Eingang zu RØK STUDIO, nur wenn es eingeschaltet ist */
+export const StudioLink = () => { const n = useStore(studioNews); return <button className="pill press relative" aria-label={n ? 'Studio, neue Mitteilung' : 'Studio'} onClick={() => go(n ? '/studio/freunde' : '/studio')}><GalleryVerticalEnd size={18} strokeWidth={1.5} />{n && <span className="absolute top-[9px] right-[9px] w-[7px] h-[7px] rounded-full bg-[var(--accent)]" />}</button> }
 export default function Home() {
   const d = useData(); const s = useActive(); useHour(); const today = dayKey(); const mon = weekStart(today); useStore(remote); const [menu, setMenu] = useState(false); const [tool, setTool] = useState<'pct' | 'plates' | null>(null)
   useEffect(() => { void materialize(mon, addDays(mon, 6)) }, [mon])
@@ -46,7 +48,7 @@ export default function Home() {
   const fuel = d.settings.ext.fuel && flag('fuel') ? d.settings.fuel?.home ?? 'mid' : null; const Fuel = ({ at }: { at: string }) => (fuel === at ? <Suspense fallback={null}><FuelCard /></Suspense> : null)
   const run = (f: () => void) => { setMenu(false); f() }
   return <Page docked={!!s}>
-    <Header left={<button className="pill press" aria-label="Menü" onClick={() => setMenu(true)}><Menu size={20} strokeWidth={1.6} /></button>} title={<Wordmark height={18} />} right={<div className="flex gap-2">{socialOn(d.settings) && <DuoDot />}<button className="pill press !px-4" onClick={() => go('/plan')} aria-label={`Kalenderwoche ${cw}, Plan öffnen`}><span className="text-[var(--ink-2)]">KW {cw}</span></button></div>} />
+    <Header left={<button className="pill press" aria-label="Menü" onClick={() => setMenu(true)}><Menu size={20} strokeWidth={1.6} /></button>} title={<Wordmark height={18} />} right={<div className="flex gap-2">{socialOn(d.settings) && <DuoDot />}{d.settings.ext.studio && flag('studio') && <StudioLink />}<button className="pill press !px-4" onClick={() => go('/plan')} aria-label={`Kalenderwoche ${cw}, Plan öffnen`}><span className="text-[var(--ink-2)]">KW {cw}</span></button></div>} />
     <div className="ml-1 -mt-1 flex items-center gap-3"><div className="flex-1 min-w-0"><p className="text-[22px] leading-tight font-medium tracking-[-.025em] truncate" lang="en" data-testid="hello">{hello(d.settings.name)}</p><p className="text-[17px] text-[var(--ink-2)] mt-0.5">{dateLong(sel)}</p></div>{d.settings.avatarHome && <button className="press rounded-full shrink-0 w-11 h-11 grid place-items-center" aria-label="Zum Profil" onClick={() => go('/profil')}><MyAvatar size={42} /></button>}</div>
     <div className="grid grid-cols-7 mt-4 mb-6" role="group" aria-label="Diese Woche">{Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map((k, i) => {
       const p = d.plan.filter(x => x.date === k); const extra = [...d.sessions.filter(x => dayKey(x.startedAt) === k && !p.some(q => q.sessionId === x.id)).map(x => x.color), ...d.activities.filter(x => x.day === k && !p.some(q => q.activityId === x.id)).map(() => '#82988B')]; const t = k === today; const on = k === sel
@@ -67,6 +69,7 @@ export default function Home() {
       {lastS && <Row icon={<Repeat size={18} strokeWidth={1.6} />} label="Letztes Training wiederholen" sub={`${lastS.name}, ${ago(lastS.startedAt)}`} chevron={false} onClick={() => run(() => startSession(d, { repeat: lastS }))} />}
       <Row icon={<CalendarPlus size={18} strokeWidth={1.6} />} label="Training nachtragen" chevron={false} onClick={() => run(() => go('/log/neu'))} />
       <Row icon={<SportIcon sport="run" size={20} />} label="Lauf oder Radfahrt eintragen" chevron={false} onClick={() => run(() => go('/aktivitaet/neu'))} />
+      {d.settings.ext.studio && flag('studio') && <Row icon={<GalleryVerticalEnd size={18} strokeWidth={1.6} />} label="Studio" chevron={false} onClick={() => run(() => go('/studio'))} />}
       <Row icon={<Percent size={18} strokeWidth={1.6} />} label="Prozentrechner" chevron={false} onClick={() => run(() => setTool('pct'))} />
       <Row icon={<Disc3 size={18} strokeWidth={1.6} />} label="Scheibenrechner" chevron={false} onClick={() => run(() => setTool('plates'))} />
       <Row icon={<BookOpen size={18} strokeWidth={1.6} />} label="Trainingsbuch" chevron={false} onClick={() => run(() => go('/training/buch'))} />

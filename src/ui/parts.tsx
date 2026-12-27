@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react'
+import { flag } from '../lib/remote'
 import { adapted, adaptOn } from '../lib/adaptday'
 import type { Activity, EnduranceTarget, Template } from '../lib/types'
 import { SportIcon } from './brand'
@@ -32,10 +34,13 @@ export const targetText = (e?: EnduranceTarget | null) => (e ? [e.km ? `${num(e.
 export const actualText = (a: Activity) => { const t = a.moving ?? a.duration; return [a.distance ? km(a.distance, 2) : null, `${hm(a.duration)} h`, a.distance && t ? (a.sport === 'ride' ? `${num((a.distance / t) * 3.6, 1)} km/h` : a.sport === 'run' ? pace(t / (a.distance / 1000)) : null) : null, a.avgHr ? `${num(a.avgHr, 0)} bpm` : null].filter(Boolean).join(', ') }
 /** Training samt Warm-up und Cool-down */
 const fullDuration = (t: Template, d: Data) => { const e = expectedDuration(t, d.sessions, d.activities, d.settings); return { ...e, sec: e.sec + routineSec(d.routine(t.warmId)) + routineSec(d.routine(t.coolId)) } }
+const TplCover = lazy(() => import('../studio/TplCover'))
+/** Selbst gestaltetes Cover, nur mit eingeschaltetem Studio */
+export function Cover({ t, className, w }: { t: Template; className?: string; w?: number }) { const s = useData().settings; return s.ext.studio && flag('studio') ? <Suspense fallback={null}><TplCover id={t.id} className={className} w={w} /></Suspense> : null }
 export function TemplateCard({ t, onClick, badge }: { t: Template; onClick: () => void; badge?: ReactNode }) {
   const d = useData(); const l = lastUse(t, d)
   return <button onClick={onClick} className="glass press text-left overflow-hidden flex flex-col">
-    <span className="photo block h-[92px] rounded-[25px] rounded-b-[14px] w-full" style={photo(t.sport, t.name, t.color)}><span className="flex justify-between p-3.5 text-[var(--ink)]"><SportIcon sport={t.sport} size={21} />{badge}</span></span>
+    <span className="photo block h-[92px] rounded-[25px] rounded-b-[14px] w-full" style={photo(t.sport, t.name, t.color)}><span className="flex justify-between p-3.5 text-[var(--ink)]"><SportIcon sport={t.sport} size={21} />{badge}</span>{!badge && <Cover t={t} className="!absolute right-3 top-3 w-[58px] z-10" />}</span>
     <span className="block px-3.5 pt-3 pb-3.5 w-full"><span className="block text-[19px] font-medium tracking-[-.025em] leading-tight truncate">{t.name}.</span><span className="sub block truncate mt-0.5">{t.desc || t.muscles.join(', ') || 'Eigene Vorlage'}</span><span className="block text-[13px] text-[var(--ink-3)] mt-2.5 leading-[1.45]">{describe(t, d)}<br />{l ? `zuletzt ${ago(l)}` : 'noch nicht trainiert'}</span></span>
   </button>
 }

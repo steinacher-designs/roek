@@ -6,6 +6,8 @@ export { store } from '../lib/signal'
 import { store } from '../lib/signal'
 export function useStore<T>(st: { get: () => T; sub: (f: () => void) => () => void }) { return useSyncExternalStore(st.sub, st.get) }
 
+/** Neue Mitteilung in RØK STUDIO, gesetzt nur bei eingeschalteter Gemeinschaft */
+export const studioNews = store(false)
 export const DEMO = import.meta.env.VITE_DEMO === '1'
 export const asset = (p: string): string => `${import.meta.env.BASE_URL}${p}`
 /* Navigation über den URL-Hash: funktioniert auf GitHub Pages ohne Serverregeln.
@@ -52,7 +54,7 @@ export const back = (fallback = '/') => {
 }
 
 /* Kurzmeldung mit Rückgängig */
-export interface Toast { id: number; text: string; undo?: () => unknown; label?: string }
+export interface Toast { id: number; text: string; undo?: () => unknown; label?: string; /** Oben anzeigen, damit im Training nichts verdeckt wird */ top?: boolean }
 export const toasts = store<Toast | null>(null)
 let tid = 0
 export function toast(text: string, undo?: () => unknown) { const id = ++tid; toasts.set({ id, text, undo }); setTimeout(() => { if (toasts.get()?.id === id) toasts.set(null) }, undo ? 6000 : 3200) }

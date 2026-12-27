@@ -155,6 +155,11 @@ const DRAW: { [K in Slide['kind']]: (d: D, s: Extract<Slide, { kind: K }>) => vo
     const { x, H, t, p } = d; head(d, s.title); const g = Math.min(250, (H * 0.5) / s.rows.length); let y = H * 0.5 - ((s.rows.length - 1) * g) / 2 + 20
     s.rows.forEach(([l, a, b], i) => { const q = at(t, 0.35 + i * 0.15); x.globalAlpha = q; T(x, l, M, y - 82, { size: 40, w: 440, c: p.dim }); T(x, a, M, y + 14, { size: 84, w: 480, c: p.dim }); T(x, b, SW - M, y + 14, { size: 116, al: 'r', c: p.fg }); x.fillStyle = p.fg; x.globalAlpha = q * 0.2; if (i < s.rows.length - 1) x.fillRect(M, y + 64, SW - 2 * M, 2); x.globalAlpha = 1; y += g })
   },
+  covers(d, s) {
+    // Cover des Jahres als Wand. Jedes fährt für sich an seinen Platz.
+    const { x, H, t, p } = d; head(d, s.title); const n = s.imgs.length; const cols = n === 1 ? 1 : n <= 4 ? 2 : 3; const gap = 18; const top = 400; const max = foot(d, s.line) - 90 - top; const rows = Math.ceil(n / cols); const w = Math.min((SW - 2 * M - gap * (cols - 1)) / cols, ((max - gap * (rows - 1)) / rows) * 0.8, n === 1 ? 760 : SW); const h = w * 1.25
+    s.imgs.forEach((im, i) => { const q = at(t, 0.3 + i * 0.12, 1.1); if (!q) return; const cx = M + (i % cols) * (w + gap); const cy = top + Math.floor(i / cols) * (h + gap) + (1 - q) * 260; x.save(); x.globalAlpha = q; const z = 1.12 - 0.12 * q; x.beginPath(); x.rect(cx, cy, w, h); x.clip(); x.drawImage(im, cx - (w * (z - 1)) / 2, cy - (h * (z - 1)) / 2, w * z, h * z); x.restore() }); void H; void p; last(d, s.line, 1.1)
+  },
   overview(d, s) {
     const { x, H, t, p, look } = d; const top = look.calm ? 330 : 520; const sz = fit(x, s.title, SW - 2 * M + 20, look.calm ? 170 : 470, 660, -0.07); if (!look.calm) { x.save(); x.globalAlpha = 0.9; x.fillStyle = p.ac; x.fillRect(0, 0, SW, top + 70); x.restore() }
     rise(x, s.title, M - sz * 0.05, top, { size: sz, w: 660, tr: -0.07, c: look.calm ? p.fg : p.bg }, at(t, 0.1)); const y0 = top + (look.calm ? 150 : 190); const g = Math.min(158, (foot(d) + 60 - y0) / Math.max(1, s.rows.length - 0.4))

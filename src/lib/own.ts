@@ -1,5 +1,5 @@
 import type { Settings } from './types'
-import { db, wipe } from './db'
+import { db, patchSettings, wipe } from './db'
 import { dayKey, plural } from './format'
 import { download, makeBackup } from './backup'
 import { active } from './active'
@@ -18,5 +18,6 @@ export async function eraseDevice() {
 export async function eraseAccount(s: Settings, begin?: () => void): Promise<boolean> {
   if ((await ask({ title: 'Konto löschen?', text: 'Alle online gesicherten Daten und die Verbindungen zu Garmin und Strava werden unwiderruflich entfernt. Auf diesem Gerät bleibt alles erhalten, außer den Aktivitäten von Strava.', actions: [{ label: 'Konto endgültig löschen', value: 'y', kind: 'rust' }, { label: 'Abbrechen', value: 'n', kind: 'soft' }] })) !== 'y') return false
   begin?.(); if ((await db.meta.get('on:strava'))?.value) await call(s, 'strava', { action: 'disconnect' }).catch(() => {}); await forgetStrava(); await call(s, 'account', { action: 'delete', confirm: 'LÖSCHEN' }); await (await getClient(s))!.auth.signOut({ scope: 'local' })
-  await db.meta.bulkDelete((await db.meta.toCollection().primaryKeys()).filter(k => /^(sync:|on:|last)/.test(String(k)))); return true
+  await db.meta.bulkDelete((await db.meta.toCollection().primaryKeys()).filter(k => /^(sync:|on:|last|studio:(net|feed|col))/.test(String(k))))
+  if (s.studio?.community) { await patchSettings({ studio: { ...s.studio, community: false, activity: 'off' } }); await db.programs.toCollection().modify(p => { p.pub = null }) } return true
 }

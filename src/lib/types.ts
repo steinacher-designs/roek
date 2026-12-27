@@ -1,4 +1,5 @@
 import type { Avatar } from './avatar'
+import type { StudioCfg } from '../studio/model'
 export type SetType = 'W' | 'A' | 'D' | 'F' | 'B'
 export type Kind = 'weight' | 'bw' | 'bwplus' | 'assist' | 'time' | 'distance'
 export type Sport = 'strength' | 'run' | 'ride' | 'other'
@@ -261,7 +262,9 @@ export interface Settings extends Row {
   /** Kleines Profilbild neben der Begrüßung */
   avatarHome: boolean
   /** Freiwillige Erweiterungen, standardmäßig aus */
-  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean }
+  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean; studio?: boolean }
+  /** RØK STUDIO. Programme, Cover und Sammlungen, standardmäßig aus. */
+  studio?: StudioCfg | null
   /** RØK FUEL. Ernährung, Rezepte und Planung, standardmäßig aus. */
   fuel?: FuelCfg | null
   /** RØK ADAPT. Der Zeitpunkt der Einwilligung steht in at. */

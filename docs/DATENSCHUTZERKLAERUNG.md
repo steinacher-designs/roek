@@ -1,6 +1,6 @@
 # Datenschutzerklärung RØK
 
-**Entwurf, Fassung 1.0, 26. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
+**Entwurf, Fassung 1.1, 27. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
 
 ## Wer verantwortlich ist
 
@@ -74,9 +74,23 @@ Zu jeder Entscheidung speichert RØK eine Kennung, die Fassung dieser Erklärung
 
 DUO, BATTLE, FOR YOU und gemeinsames Kochen sind aus, bis du sie einschaltest und dich mit einer Person verbindest. Diese Person sieht deinen Namen, dein Profilbild und das, was du freigibst. Beim Trennen endet der Zugriff.
 
+RØK STUDIO ist aus, bis du es einschaltest. Programme, Cover und Sammlungen liegen dann auf deinem Gerät und, mit Konto, in deiner Sicherung. Die persönliche Auswahl rechnet auf dem Gerät und braucht die Einwilligung für Trainingsempfehlungen. Eigene Fotos in Covern werden verkleinert und ohne Ort gespeichert.
+
+Die Gemeinschaft in STUDIO schaltest du getrennt ein. Dafür liegen auf dem Server in Frankfurt:
+
+- Dein Studio-Profil mit Benutzername, Name, Bild und freiwilligen Angaben. Es ist privat, bis du es öffentlich stellst.
+- Was du veröffentlichst oder teilst: Aufbau von Programmen, Beschreibungen, das fertige Cover, Sammlungen, Kommentare und Bewertungen. Gewichte, Trainingsprotokolle und Körperwerte gehören nie dazu.
+- Wem du folgst, wen du blockierst, was du speicherst und welche Programme du beginnst. Aus Speichern und Beginnen entstehen Summen für „Beliebt“, ab drei Personen.
+- Deine Aktivität, nur wenn du sie freigibst: Programm, Einheit, Beginn und Ende der letzten Einheit. Sichtbar für die gewählten Personen, höchstens 24 Stunden nach dem Ende. Jede Einheit lässt sich privat stellen.
+- Meldungen zu Inhalten.
+
+Rechtsgrundlage ist die Nutzung der Funktion, die du einschaltest, Art. 6 Abs. 1 lit. b DSGVO 【zu prüfen】. „Gemeinschaft verlassen“ löscht alles davon. Kopien, die andere Personen gespeichert haben, bleiben bei ihnen.
+
+【Zu prüfen: Pflichten nach dem Digital Services Act für öffentliche Inhalte von Nutzern, vor allem Kontaktstelle, Nutzungsbedingungen, Umgang mit Meldungen und Begründung von Sperren】
+
 ## Wer bei RØK etwas sieht
 
-Die Verwaltung zeigt E-Mail-Adresse, Namen, Zeitpunkt der Anmeldung und dein Feedback, dazu Summen aus der Statistik. Trainings, Fotos, Nachrichten, Gesundheits- und Ernährungsdaten zeigt sie nicht. Anteile bei Einwilligungen erscheinen erst ab fünf Konten. Zugriffe und Änderungen in der Verwaltung werden bis zu zwei Jahre protokolliert.
+Die Verwaltung zeigt E-Mail-Adresse, Namen, Zeitpunkt der Anmeldung und dein Feedback, dazu Summen aus der Statistik. Aus STUDIO zeigt sie Summen und gemeldete Inhalte. Trainings, Fotos, Nachrichten, Gesundheits- und Ernährungsdaten zeigt sie nicht. Anteile bei Einwilligungen erscheinen erst ab fünf Konten. Zugriffe und Änderungen in der Verwaltung werden bis zu zwei Jahre protokolliert.
 
 Technisch hat der Betreiber als Inhaber der Datenbank Zugriff auf die gespeicherten Sicherungen. Sie sind nicht Ende zu Ende verschlüsselt.
 
