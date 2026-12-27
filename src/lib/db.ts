@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type { Activity, Award, Benchmark, BodyEntry, Break, Exercise, Food, FoodDay, FoodLog, Location, MealPlanSaved, Media, OwnRecipe, PantryItem, ShopItem, PercentTemplate, PlanEntry, Recurring, Row, Scan, Session, Settings, Template, Track, WarmupTemplate, WeekGoal } from './types'
+import type { Cat, Move, System } from '../combat/model'
 import type { Collection, CoverRow, Program, Run } from '../studio/model'
 import { LIBRARY } from '../data/exercises'
 import { ROUTINES } from '../data/moves'
@@ -39,6 +40,9 @@ class RoekDB extends Dexie {
   covers!: Table<CoverRow, string>
   collections!: Table<Collection, string>
   runs!: Table<Run, string>
+  moves!: Table<Move, string>
+  movecats!: Table<Cat, string>
+  systems!: Table<System, string>
   tombstones!: Table<Tombstone, string>
   meta!: Table<{ id: string; value: unknown }, string>
   constructor() {
@@ -54,12 +58,16 @@ class RoekDB extends Dexie {
     this.version(2).stores({ foods: 'id, code, last', foodlog: 'id, day, ref', fooddays: 'id', recipes: 'id', pantry: 'id', shopping: 'id', mealplans: 'id' })
     // RØK STUDIO: ebenfalls nur neue Tabellen
     this.version(3).stores({ programs: 'id, created', covers: 'id', collections: 'id', runs: 'id, status' })
+    // RØK COMBAT
+    this.version(4).stores({ moves: 'id', movecats: 'id', systems: 'id' })
   }
 }
 export const db = new RoekDB()
 
 /** Tabellen, die in Backup und Synchronisierung enthalten sind */
-export const SYNC_TABLES = ['settings', 'exercises', 'templates', 'warmups', 'percents', 'sessions', 'activities', 'tracks', 'plan', 'recurring', 'weekGoals', 'breaks', 'benchmarks', 'awards', 'body', 'locations', 'scans', 'foods', 'foodlog', 'fooddays', 'recipes', 'pantry', 'shopping', 'mealplans', 'programs', 'covers', 'collections', 'runs'] as const
+export const SYNC_TABLES = ['settings', 'exercises', 'templates', 'warmups', 'percents', 'sessions', 'activities', 'tracks', 'plan', 'recurring', 'weekGoals', 'breaks', 'benchmarks', 'awards', 'body', 'locations', 'scans', 'foods', 'foodlog', 'fooddays', 'recipes', 'pantry', 'shopping', 'mealplans', 'programs', 'covers', 'collections', 'runs', 'moves', 'movecats', 'systems'] as const
+/** Tabellen von RØK COMBAT, getrennt löschbar */
+export const COMBAT_TABLES = ['moves', 'movecats', 'systems'] as const
 /** Tabellen von RØK STUDIO, getrennt löschbar */
 export const STUDIO_TABLES = ['programs', 'covers', 'collections', 'runs'] as const
 /** Tabellen von RØK FUEL, getrennt löschbar */

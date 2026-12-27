@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArchiveRestore, CalendarDays, List, Plus } from 'lucide-react'
+import { ArchiveRestore, CalendarDays, List, Plus, Swords } from 'lucide-react'
 import type { Template } from '../lib/types'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
@@ -27,7 +27,7 @@ function Templates() {
   // Ausdauer zeichnet die Uhr auf. Ihre Vorlagen bleiben im Plan wählbar und kommen über die Einstellungen zurück.
   const show = (t: Template) => t.sport === 'strength' || t.sport === 'other' || (d.settings.trackEndurance && d.settings.sports[t.sport])
   const l = d.templates.filter(t => !t.archived && show(t)); const old = [...d.templates, ...d.routines].filter(t => t.archived); const r = d.routines.filter(x => !x.archived && x.role === role)
-  return <>{l.length ? <div className="grid grid-cols-2 gap-[11px]">{l.map(t => <TemplateCard key={t.id} t={t} onClick={() => go(`/vorlage/${t.id}`)} />)}</div> : <Empty title="Noch keine Vorlage">Über das Plus oben rechts anlegen.</Empty>}
+  return <>{d.settings.ext.combat && flag('combat') && <Rows className="mb-3"><Row icon={<Swords size={19} strokeWidth={1.5} />} label="Combat" sub="Techniken, Systeme und Videos" onClick={() => go('/combat')} /></Rows>}{l.length ? <div className="grid grid-cols-2 gap-[11px]">{l.map(t => <TemplateCard key={t.id} t={t} onClick={() => go(`/vorlage/${t.id}`)} />)}</div> : <Empty title="Noch keine Vorlage">Über das Plus oben rechts anlegen.</Empty>}
     <Rows className="mt-3"><Row label="Freies Training" sub="Ohne Vorlage beginnen" onClick={() => startSession(d, {})} /><Row label="Geteilte Vorlage einfügen" sub="Link von einer anderen Person" onClick={() => setPaste('')} /></Rows>
     {paste != null && <Sheet title="Geteilte Vorlage" onClose={() => setPaste(null)}><Text label="Link" placeholder="Link hier einfügen" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={paste} set={setPaste} /><Btn className="w-full mt-4" disabled={!/teilen\/[A-Za-z0-9_-]{20,}/.test(paste)} onClick={() => { const m = paste.match(/teilen\/([A-Za-z0-9_-]+)/); setPaste(null); if (m) go(`/teilen/${m[1]}`) }}>Ansehen</Btn></Sheet>}
     <Section title="Warm-up und Mobility" action={<button className="link" onClick={() => go(`/routine/neu?art=${role}`)}>Neu</button>}><Seg label="Art der Routine" value={role} set={setRole} options={[['warm', 'Warm-up'], ['mob', 'Mobility'], ['cool', 'Cool-down']]} /><Rows className="mt-2.5">{r.map(x => <Row key={x.id} label={x.name} sub={[x.desc, plural(x.steps?.length ?? 0, 'Übung', 'Übungen')].filter(Boolean).join(', ')} value={about(routineSec(x))} chevron onClick={() => go(`/routine/${x.id}`)} />)}{!r.length && <Row label="Noch keine Routine" sub="Über „Neu“ anlegen" />}</Rows></Section>
