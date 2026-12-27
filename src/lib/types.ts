@@ -267,6 +267,8 @@ export interface Settings extends Row {
   /** RØK COMBAT. Technikbuch für Kampfsport, standardmäßig aus. */
   combat?: CombatCfg | null
   /** RØK STUDIO. Programme, Cover und Sammlungen, standardmäßig aus. */
+  /** Zuletzt vorgestellte und gelesene Version, siehe lib/news.ts */
+  news?: { shown: string; read: string }
   studio?: StudioCfg | null
   /** RØK FUEL. Ernährung, Rezepte und Planung, standardmäßig aus. */
   fuel?: FuelCfg | null

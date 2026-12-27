@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Check, Download, FileSpreadsheet, GripVertical, History, ImagePlus, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Check, Download, FileSpreadsheet, GripVertical, History, ImagePlus, Plus, RotateCcw, Sparkles, Trash2, Upload } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { Appearance, Break, Location, Settings } from '../lib/types'
 import { useData, checkAwards } from '../lib/data'
@@ -22,6 +22,7 @@ import { GOALS, LEVELS } from './Onboarding'
 import { DASH } from './Home'
 import { active, useActive } from '../lib/active'
 import { apply, check, up as updates, type UpState } from '../lib/update'
+import { cmp, loadNews, mark, unread } from '../lib/news'
 import { Wordmark } from '../ui/brand'
 import { loadImage } from '../lib/scan/image'
 import { eraseDevice, exportAll } from '../lib/own'
@@ -31,11 +32,11 @@ export const BGS: [string, string, string][] = [['forest', 'Forest', 'Nebliger K
 /** Jede Vorlage ist für sich abgestimmt, weil die Fotos unterschiedlich hell sind */
 const TUNE: Record<string, Partial<Appearance>> = { forest: { brightness: 38, blur: 4, sat: 95, glass: 55 }, obsidian: { brightness: 92, blur: 2, sat: 70, glass: 50 }, alpine: { brightness: 32, blur: 3, sat: 0, glass: 55 }, concrete: { brightness: 32, blur: 2, sat: 70, glass: 52 }, iron: { brightness: 78, blur: 1, sat: 60, glass: 50 }, black: { glass: 62 }, custom: { brightness: 36, blur: 7, sat: 60, glass: 55 } }
 const ACC = ['#98A18A', '#C7BAA0', '#8FA3A9', '#B98A76', '#AAA99E', '#A7AD7C']
-const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'App-Updates', datenschutz: 'Datenschutz & Datenverwaltung', erklaerung: 'Datenschutzerklärung' }
+const TITLES: Record<string, string> = { person: 'Über dich', training: 'Sätze, Pausen und Gewichte', aufwaermen: 'Aufwärmen und Prozente', orte: 'Trainingsorte', pausen: 'Trainingspausen', design: 'Darstellung', start: 'Startseite', hinweise: 'Hinweise', daten: 'Daten', updates: 'Über RØK', neuerungen: 'Was ist neu?', datenschutz: 'Datenschutz & Datenverwaltung', erklaerung: 'Datenschutzerklärung' }
 
 export default function SettingsView({ page }: { page: string }) {
-  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates, datenschutz: PrivacyPage, erklaerung: PolicyPage } as Record<string, () => React.ReactNode>)[page]
-  return <Page><Header title={TITLES[page] ?? 'Einstellungen'} onBack={() => back('/profil')} />{P ? <P /> : <Empty title="Diese Seite gibt es nicht" />}</Page>
+  const P = ({ person: Person, training: Train, aufwaermen: Warm, orte: Places, pausen: Breaks, design: Design, start: Dash, hinweise: Notes, daten: DataPage, updates: Updates, neuerungen: News, datenschutz: PrivacyPage, erklaerung: PolicyPage } as Record<string, () => React.ReactNode>)[page]
+  return <Page><Header title={TITLES[page] ?? 'Einstellungen'} onBack={() => back(page === 'neuerungen' ? '/einstellungen/updates' : '/profil')} />{P ? <P /> : <Empty title="Diese Seite gibt es nicht" />}</Page>
 }
 const up = (p: Partial<Settings>) => void patchSettings(p)
 
@@ -85,7 +86,14 @@ const UP: Record<UpState, string> = { idle: '', checking: 'Suche nach Updates', 
 function Updates() {
   const u = useStore(updates); const live = !!useActive(); const busy = u.state === 'checking' || u.state === 'loading' || u.state === 'applying'; const ready = u.state === 'ready'
   return <><Card className="px-5 py-5"><Wordmark height={17} /><p className="mt-4 text-[17px]">Version {__APP_VERSION__}</p><p className="sub mt-1">Zuletzt geprüft: {u.checked ? `${dayKey(u.checked) === dayKey() ? 'Heute' : ago(u.checked)[0].toUpperCase() + ago(u.checked).slice(1)}, ${new Date(u.checked).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : 'noch nie'}</p><p className="mt-4 min-h-[21px] text-[var(--sand-ink)]" role="status">{UP[u.state]}</p><Btn className="w-full mt-4" kind={ready ? 'main' : 'soft'} disabled={busy || (ready && live)} onClick={() => void (ready ? apply() : check(true))}>{ready ? 'Jetzt aktualisieren' : 'Nach Updates suchen'}</Btn></Card>
+    <Rows className="mt-3"><Row icon={<Sparkles size={18} strokeWidth={1.6} />} label="Was ist neu?" sub="Alle Versionen" dot={unread(useStore(mark))} onClick={() => go('/einstellungen/neuerungen')} /></Rows>
     <p className="sub mt-4 px-1">{ready && live ? 'Dein Training läuft noch. Das Update wartet bis zum nächsten Start.' : 'Updates kommen von selbst und werden beim nächsten Start übernommen. Deine Trainings, Pläne und Einstellungen bleiben dabei unverändert.'}</p></>
+}
+const NewsHistory = lazy(() => import('../ui/news').then(m => ({ default: m.NewsHistory })))
+function News() {
+  // Stand beim Öffnen festhalten, damit die Punkte sichtbar bleiben, während die Seite offen ist
+  const [from, setFrom] = useState<string | null>(null); useEffect(() => { void loadNews().then(m => setFrom(m.read)) }, [])
+  return from ? <Suspense fallback={null}><NewsHistory isNew={v => cmp(v, from) > 0} /></Suspense> : null
 }
 function Dash() {
   const s = useData().settings; const sens = useSort(); const off = DASH.filter(x => !s.dashboard.includes(x[0]))

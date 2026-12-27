@@ -51,7 +51,8 @@ In Chrome öffnen, Menü **App installieren**.
 
 ## Updates
 
-- Jede Veröffentlichung bekommt eine eigene Nummer: die ersten beiden Stellen aus `package.json`, dahinter die laufende Nummer des Builds. Für einen größeren Schritt nur `version` in `package.json` ändern.
+- Jede Veröffentlichung braucht eine neue Nummer in `package.json` und einen Eintrag dazu in `src/releases.ts`. Fehlt eines davon, bricht die Veröffentlichung ab.
+- Nach einem Update zeigt RØK einmal „Was ist neu?“. Alle Versionen stehen unter **Profil → Über RØK → Was ist neu?**.
 - RØK sucht beim Öffnen und nach mindestens 30 Minuten Pause nach einer neuen Version, lädt sie im Hintergrund und übernimmt sie beim nächsten Start. Während eines Trainings wird nicht aktualisiert.
 - Jede Version hat einen eigenen Cache. Er wird erst aktiv, wenn alle Dateien vollständig geladen sind. Schlägt das fehl, läuft die bisherige Version weiter.
 - App-Dateien liegen im Cache, Trainingsdaten in IndexedDB. Ein Update berührt nur den Cache. Die Logik steht in `src/lib/update.ts`.

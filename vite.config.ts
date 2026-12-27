@@ -5,8 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 import pkg from './package.json' with { type: 'json' }
 
-// Versionsnummer: die ersten beiden Stellen aus package.json, dahinter die laufende Nummer des Builds auf GitHub
-const run = process.env.GITHUB_RUN_NUMBER; const version = run ? pkg.version.replace(/\d+$/, run) : pkg.version
+// Die Versionsnummer steht nur in package.json. Sie gehört zum obersten Eintrag in src/releases.ts und benennt den Cache.
+const version = pkg.version
 const tess = JSON.parse(readFileSync('node_modules/tesseract.js/package.json', 'utf8')).version as string
 
 export default defineConfig({
@@ -28,7 +28,7 @@ export default defineConfig({
     workbox: {
       // Je Version ein eigener Cache. Erst wenn er vollständig ist, wartet die neue Version, vorher bleibt die alte unverändert.
       cacheId: `roek-${version}`, importScripts: ['push.js'],
-      globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'], globIgnores: ['ocr/**', 'fuel/**', 'studio/**', 'icons/splash-*', '**/trocr*', '**/ort*', '**/html2canvas*', '**/purify*', '**/index.es-*', '**/*.woff'], maximumFileSizeToCacheInBytes: 4e6, cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\/(demo|admin)(\/|$)/],
+      globPatterns: ['**/*.{js,css,html,woff2,webp,png,svg}'], globIgnores: ['ocr/**', 'fuel/**', 'studio/**', 'news/**', 'icons/splash-*', '**/trocr*', '**/ort*', '**/html2canvas*', '**/purify*', '**/index.es-*', '**/*.woff'], maximumFileSizeToCacheInBytes: 4e6, cleanupOutdatedCaches: true, clientsClaim: true, navigateFallbackDenylist: [/\/(demo|admin)(\/|$)/],
       // Texterkennung erst bei der ersten Nutzung ablegen, danach auch offline verfügbar
       runtimeCaching: [{ urlPattern: ({ url, sameOrigin }) => sameOrigin && !/\/demo\//.test(url.pathname) && /\/ocr\/|trocr|ort-/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: `roek-ocr-${tess}`, expiration: { maxEntries: 20 } } },
         // Bilder und Nährwerte von FUEL erst bei Nutzung ablegen

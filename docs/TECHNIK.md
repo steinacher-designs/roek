@@ -86,6 +86,11 @@ Technikbuch für Kampfsport mit Kategorien, Videolinks und Systemen. Aufbau und 
 ### ADAPT
 Schätzt aus Belastung, Schlaf, Erholung und eigenen Angaben eine Trainingsbereitschaft von 0 bis 100 und schlägt Anpassungen vor. Beschreibung der Regeln, Datenquellen und Freigaben: [ADAPT.md](ADAPT.md).
 
+### Versionen und „Was ist neu?“
+`src/releases.ts` enthält alle Versionen mit Datum, Neuerungen, Verbesserungen und Fehlerbehebungen. Daraus entstehen das Blatt nach einem Update (`src/ui/news.tsx`) und der Verlauf unter Profil, Über RØK. `src/lib/news.ts` merkt sich, welche Version schon vorgestellt und welche gelesen wurde, auf dem Gerät und als Kopie in den Einstellungen für weitere Geräte mit demselben Konto.
+
+Das Blatt erscheint je Version einmal beim Öffnen. Während der Ersteinrichtung, eines Trainings, einer Eingabe oder wenn schon etwas anderes offen ist, wartet es bis zum nächsten Öffnen. Mehrere verpasste Versionen werden zusammengefasst. Neuinstallationen und die Demo zeigen es nicht. Jede neue Version braucht eine neue Nummer in `package.json` und oben in `src/releases.ts` einen Eintrag mit derselben Nummer.
+
 ## Bekannte Grenzen
 
 - iOS hält Web-Apps bei gesperrtem Bildschirm an. Der Pausenton folgt beim Entsperren, die Zeit stimmt.

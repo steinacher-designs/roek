@@ -1,0 +1,29 @@
+/* „Was ist neu?“: matteres, durchlässigeres Glas als die übrigen Blätter. Folgt als einzige Fläche der Hell-Dunkel-Einstellung des Geräts. */
+.sheet.news { background: rgba(33, 36, 31, .88); }
+.news-meta { display: flex; gap: 9px; font-size: 11.5px; letter-spacing: .09em; line-height: 1.2; font-weight: 500; color: var(--ink-3); }
+.news-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.news-item { display: flex; gap: 16px; padding: 15px 0; }
+.news-item + .news-item { border-top: 1px solid var(--line); }
+.sheet.news .news-item { animation: news-in .42s var(--sheet) calc(90ms + var(--i, 0) * 45ms) both; }
+@keyframes news-in { from { opacity: 0; transform: translateY(10px); } }
+.news-try { display: inline-flex; align-items: center; min-height: 36px; margin-top: 10px; padding: 0 15px; border-radius: 999px; background: rgba(255, 255, 255, .09); font-size: 14px; }
+.news-item:last-child { padding-bottom: 4px; }
+/* Inhalt läuft hinter „Alles klar“ weich aus */
+.sheet.news { --news-end: #232721; }
+.sheet.news .body > .sticky { z-index: 2; }
+.sheet.news .body > .sticky::before { content: ''; position: absolute; z-index: -1; inset: -14px -18px calc(-22px - var(--safe-b)); background: linear-gradient(transparent, var(--news-end) 38px); pointer-events: none; }
+/* Vorschau: Bilder der echten Oberfläche gehen langsam ineinander über */
+.news-shots { position: relative; aspect-ratio: 722 / 400; margin-top: 12px; border-radius: 18px; overflow: hidden; background: #171a16; opacity: 0; transition: opacity .3s; }
+.news-shots[data-on] { opacity: 1; }
+.news-shots img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.news-shots img[data-at] { opacity: 1; }
+.news-shots img[data-at='now'] { z-index: 1; animation: news-shot .45s ease-out both; }
+@keyframes news-shot { from { opacity: 0; } }
+@media (prefers-color-scheme: light) {
+  .sheet.news { --ink: #1b1e1a; --ink-2: rgba(27, 30, 26, .8); --ink-3: rgba(27, 30, 26, .68); --line: rgba(27, 30, 26, .1); --news-end: #cfcec6; color: var(--ink); color-scheme: light; background: rgba(236, 235, 227, .9); border-color: rgba(255, 255, 255, .4); }
+  .sheet.news > .touch-none > div:first-child { background: rgba(27, 30, 26, .22); }
+  .sheet.news [aria-label='Schließen'], .sheet.news .news-try { background: rgba(27, 30, 26, .08); }
+  .sheet.news .btn-main { background: #23271f; color: #ecebe3; }
+}
+@media (prefers-reduced-transparency: reduce) { .sheet.news { background: #242722; } }
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: light) { .sheet.news { background: #ecebe3; } }

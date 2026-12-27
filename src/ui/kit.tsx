@@ -15,9 +15,9 @@ export const Page = ({ children, docked }: { children: ReactNode; docked?: boole
 export const Section = ({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) => <section><div className="sect"><h2 className="h3">{title}</h2>{action}</div>{children}</section>
 export const Card = ({ children, className = '', ...p }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) => <div className={`glass overflow-hidden ${className}`} {...p}>{children}</div>
 export const Rows = ({ children, className = '' }: { children: ReactNode; className?: string }) => <Card className={`rows ${className}`}>{children}</Card>
-export function Row({ icon, label, sub, value, onClick, chevron, danger }: { icon?: ReactNode; label: ReactNode; sub?: ReactNode; value?: ReactNode; onClick?: () => void; chevron?: boolean; danger?: boolean }) {
+export function Row({ icon, label, sub, value, onClick, chevron, danger, dot }: { icon?: ReactNode; label: ReactNode; sub?: ReactNode; value?: ReactNode; onClick?: () => void; chevron?: boolean; danger?: boolean; /** Dezenter Punkt für Ungelesenes */ dot?: boolean }) {
   const T = onClick ? 'button' : 'div'
-  return <T className="row" onClick={onClick} style={danger ? { color: 'var(--rust-ink)' } : undefined}>{icon && <span className="shrink-0 w-6 grid place-items-center opacity-80">{icon}</span>}<span className="flex-1 min-w-0"><span className="block">{label}</span>{sub != null && sub !== '' && <span className="sub block">{sub}</span>}</span>{value != null && <span className="shrink-0 text-right text-[var(--ink-2)]">{value}</span>}{(chevron ?? (!!onClick && value == null && !danger)) && <ChevronRight size={17} strokeWidth={1.6} className="shrink-0 opacity-45 -mr-1" />}</T>
+  return <T className="row" onClick={onClick} style={danger ? { color: 'var(--rust-ink)' } : undefined}>{icon && <span className="shrink-0 w-6 grid place-items-center opacity-80">{icon}</span>}<span className="flex-1 min-w-0"><span className="block">{label}{dot && <i className="news-dot ml-2 -mt-0.5 align-middle" role="img" aria-label="Neu" />}</span>{sub != null && sub !== '' && <span className="sub block">{sub}</span>}</span>{value != null && <span className="shrink-0 text-right text-[var(--ink-2)]">{value}</span>}{(chevron ?? (!!onClick && value == null && !danger)) && <ChevronRight size={17} strokeWidth={1.6} className="shrink-0 opacity-45 -mr-1" />}</T>
 }
 const Switch = ({ on, set, label }: { on: boolean; set: (v: boolean) => void; label: string }) => <button role="switch" aria-checked={on} aria-label={label} className="switch" onClick={e => { e.stopPropagation(); set(!on) }} />
 export const ToggleRow = ({ label, sub, on, set }: { label: string; sub?: ReactNode; on: boolean; set: (v: boolean) => void }) => <div className="row"><span className="flex-1"><span className="block">{label}</span>{sub && <span className="sub block">{sub}</span>}</span><Switch on={on} set={set} label={label} /></div>
@@ -117,7 +117,7 @@ function PadBody({ p }: { p: Pad }) {
 }
 
 /* ---------- Bottom Sheet ---------- */
-export function Sheet({ title, sub, onClose, children, footer, over, tall }: { title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean; /** Feste Höhe, damit beim Suchen nichts springt */ tall?: boolean }) {
+export function Sheet({ title, sub, onClose, children, footer, over, tall, className = '' }: { className?: string; title?: ReactNode; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; over?: boolean; /** Feste Höhe, damit beim Suchen nichts springt */ tall?: boolean }) {
   const el = useRef<HTMLDivElement>(null); const dim = useRef<HTMLDivElement>(null); const fn = useRef(onClose); fn.current = onClose
   /* Ziehen: folgt dem Finger, schließt bei genug Weg oder Schwung und federt sonst zurück */
   const g = useRef<{ y0: number; d: number; t: number; y: number; v: number } | null>(null)
@@ -139,7 +139,7 @@ export function Sheet({ title, sub, onClose, children, footer, over, tall }: { t
     return () => { removeEventListener('keydown', k); document.body.style.overflow = o; f?.focus?.({ preventScroll: true }) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const move = { onPointerDown: (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); grab(e.clientY) }, onPointerMove: (e: React.PointerEvent) => drag(e.clientY), onPointerUp: drop, onPointerCancel: drop }
-  return createPortal(<><div ref={dim} className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''} ${tall ? 'tall' : ''}`}>
+  return createPortal(<><div ref={dim} className={`scrim ${over ? 'over' : ''}`} onClick={close} /><div ref={el} tabIndex={-1} role="dialog" aria-modal="true" className={`sheet outline-none ${over ? 'over' : ''} ${tall ? 'tall' : ''} ${className}`}>
     <div className="shrink-0 touch-none" {...move}><div className="mx-auto mt-2 h-1 w-9 rounded-full bg-white/20" /><div className="flex items-start gap-3 px-[18px] pt-3 pb-3"><div className="flex-1 min-w-0 pt-1.5"><div className="h2">{title}</div>{sub && <div className="sub mt-0.5">{sub}</div>}</div><IconBtn label="Schließen" onClick={close} className="bg-white/[.07] !w-9 !h-9 mt-1"><X size={17} strokeWidth={1.8} /></IconBtn></div></div>
     <div className="body">{children}{footer && <div className="sticky bottom-0 pt-4 -mb-1">{footer}</div>}<div style={{ height: 'var(--pad, 0px)' }} /></div>
   </div></>, document.body)

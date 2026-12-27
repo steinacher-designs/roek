@@ -83,6 +83,7 @@ input:-webkit-autofill, input:-webkit-autofill:focus { -webkit-text-fill-color: 
 .nav a[aria-current] { color: var(--ink); }
 .nav { transition: transform .28s var(--sheet), visibility 0s; animation: rise .32s var(--sheet); } .nav.away { transform: translateY(calc(100% + var(--nav-b) + 6px)); visibility: hidden; transition: transform .2s var(--ease), visibility 0s .2s; }
 @keyframes rise { from { transform: translateY(calc(100% + var(--nav-b) + 6px)) } }
+.news-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 .nav .mark { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 999px; background: rgba(20, 23, 18, .84); transition: transform .22s var(--sheet); }
 .dock { position: fixed; left: 13px; right: 13px; bottom: calc(var(--dock) + 9px); translate: 0 calc(-1 * max(0px, var(--pad, 0px) - var(--dock))); z-index: 39; max-width: 460px; margin: 0 auto; transition: translate .22s var(--ease); animation: dock .22s var(--ease); }
 @keyframes dock { from { opacity: 0; transform: translateY(10px) } }

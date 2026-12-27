@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
 
 // Eigener Build für RØK ADMIN. Die App enthält nichts davon und umgekehrt.
-const run = process.env.GITHUB_RUN_NUMBER; const version = run ? pkg.version.replace(/\d+$/, run) : pkg.version
+const version = pkg.version
 const url = loadEnv('production', '.', 'VITE_').VITE_SUPABASE_URL ?? ''
 const csp = (dev: boolean) => `default-src 'none'; script-src 'self'${dev ? " 'unsafe-inline'" : ''}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: ${url}; connect-src 'self' ${url}${dev ? ' ws: http:' : ''}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`
 export default defineConfig(({ command }) => ({

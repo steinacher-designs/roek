@@ -14,6 +14,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # Ohne neue Nummer würden Geräte die Änderung nicht als Update erkennen
+      - name: Neue Versionsnummer prüfen
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: |
+          v=$(node -p "require('./package.json').version"); owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          if curl -fsS "https://$owner.github.io/${GITHUB_REPOSITORY#*/}/sw.js?$GITHUB_RUN_ID" | grep -qF "roek-$v\""; then echo "::error::Version $v ist schon veröffentlicht. Nummer in package.json erhöhen und src/releases.ts ergänzen."; exit 1; fi
       - run: npm test
       - run: npm run build:pages
       - name: Fertige App in den Zweig gh-pages legen

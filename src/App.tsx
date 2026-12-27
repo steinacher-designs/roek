@@ -10,6 +10,8 @@ import { AskHost, Btn, Empty, Header, Keypad, Page, ToastHost } from './ui/kit'
 import { calm } from './ui/motion'
 import { Mark } from './ui/brand'
 import { UpdateHint } from './ui/update'
+import { firstRun, NewsHost } from './ui/newshost'
+import { mark, unread } from './lib/news'
 import { bgLayers, TINT } from './ui/parts'
 import { RestDock } from './ui/rest'
 import { useEffects } from './lib/effects'
@@ -78,8 +80,8 @@ const Screen = memo(function Screen({ path }: { path: string }) {
 /** Eigene Komponente, damit der Sekundentakt nicht die ganze Oberfläche neu zeichnet */
 function Effects() { useEffects(useData().settings); useHour(); return null }
 function Nav({ path }: { path: string }) {
-  const i = tabOf(path); const p = usePadId()
-  return <nav className={`nav ${p ? 'away' : ''}`} aria-label="Hauptnavigation"><span className="mark" style={{ transform: `translateX(${i * 100}%)` }} />{TABS.map(([to, label, Icon], n) => <a key={to} href={`#${to}`} aria-current={n === i ? 'page' : undefined} className="press" onClick={() => { if (path === to && scrollY > 0) scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }) }}><Icon size={19} strokeWidth={1.5} /><span>{label}</span></a>)}</nav>
+  const i = tabOf(path); const p = usePadId(); const fresh = unread(useStore(mark))
+  return <nav className={`nav ${p ? 'away' : ''}`} aria-label="Hauptnavigation"><span className="mark" style={{ transform: `translateX(${i * 100}%)` }} />{TABS.map(([to, label, Icon], n) => <a key={to} href={`#${to}`} aria-current={n === i ? 'page' : undefined} className="press" onClick={() => { if (path === to && scrollY > 0) scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }) }}><Icon size={19} strokeWidth={1.5} /><span>{label}</span>{fresh && to === '/profil' && <i className="news-dot absolute top-[9px] left-[calc(50%+11px)]" role="img" aria-label="Neuerungen" />}</a>)}</nav>
 }
 /** Kompakter Hinweis auf die laufende Einheit in allen anderen Bereichen */
 function LiveDock() {
@@ -124,8 +126,9 @@ function Shell() {
   useStore(log); const [due, setDue] = useState<'wait' | 'ask' | 'no'>(() => (d.settings.onboarded && missing().length && !active.get() ? 'wait' : 'no'))
   useEffect(() => { if (due !== 'wait') return; let on = true; const show = () => { if (on) { on = false; setDue(missing().length ? 'ask' : 'no') } }; let acc = false; try { acc = !!localStorage.getItem(AUTH) } catch { /* gesperrt */ } if (!acc || !navigator.onLine) return show(); const t = setTimeout(show, 2500); void getAuth(d.settings).then(() => syncConsent()).catch(() => {}).then(show); return () => { on = false; clearTimeout(t) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (d.settings.onboarded && due !== 'no') return <><Backdrop />{due === 'ask' && <Consent onDone={() => { setDue('no'); scrollTo(0, 0) }} />}<AskHost /><ToastHost /></>
+  if (!d.settings.onboarded) firstRun.now = true
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
-  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{stu && <Suspense fallback={null}><StudioHost /></Suspense>}{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><AskHost /><ToastHost /></>
+  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{stu && <Suspense fallback={null}><StudioHost /></Suspense>}{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><NewsHost path={path} /><AskHost /><ToastHost /></>
 }
 export default function App() {
   const [state, setState] = useState<'load' | 'ok' | 'error'>('load'); const [msg, setMsg] = useState('')
