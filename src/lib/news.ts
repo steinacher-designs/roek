@@ -13,7 +13,11 @@ export const mark = store<NewsMark | null>(null)
 
 export const cmp = (a: string, b: string) => { const x = a.split('.').map(Number); const y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return Math.sign(d) } return 0 }
 const later = (a?: string, b?: string) => (!a ? b : !b ? a : cmp(a, b) >= 0 ? a : b)
-const NOW = __APP_VERSION__
+/** Neueste Version mit Eintrag in releases.ts */
+export const NEWS = '2.10.0'
+/** Kleine Version danach, die bewusst ohne Vorstellung bleibt. Sonst null. */
+export const QUIET: string | null = '2.10.1'
+const NOW = NEWS
 const ok = (m: unknown): Partial<NewsMark> => { const o = (m ?? {}) as Partial<NewsMark>; const f = (v: unknown) => (typeof v === 'string' && /^\d+(\.\d+){0,2}$/.test(v) ? v : undefined); return { shown: f(o.shown), read: f(o.read) } }
 
 /** Es gilt immer der weiteste Stand. Ohne jeden Eintrag war RØK schon vor dieser Anzeige installiert. */

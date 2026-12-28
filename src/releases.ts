@@ -2,7 +2,7 @@ import { Apple, BellRing, BookOpen, Brush, Cable, ChefHat, ChartNoAxesColumn, Ci
 import type { FlagKey } from './lib/remote'
 
 /* Zentrale Liste aller Versionen, die neueste zuerst. Grundlage für die Anzeige „Was ist neu?“ und den Versionsverlauf.
-   Der oberste Eintrag gehört zur Version in package.json, das prüft tests/news.test.ts. Aufbau: docs/TECHNIK.md. */
+   Der oberste Eintrag gehört zur Version in package.json oder zur letzten davor, wenn QUIET in lib/news.ts gesetzt ist. Das prüft tests/news.test.ts. Aufbau: docs/TECHNIK.md. */
 export type Ext = 'duo' | 'battle' | 'foryou' | 'adapt' | 'fuel' | 'studio' | 'combat'
 export interface Feature {
   icon: LucideIcon; title: string; text: string

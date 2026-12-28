@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import pkg from '../package.json'
 import lock from '../package-lock.json'
 import { db } from '../src/lib/db'
-import { BEFORE, cmp, digest, loadNews, setRead, setShown, target, unread } from '../src/lib/news'
+import { BEFORE, cmp, digest, loadNews, NEWS, QUIET, setRead, setShown, target, unread } from '../src/lib/news'
 import { RELEASES, type Release } from '../src/releases'
 import { DEFAULT_SETTINGS } from '../src/data/templates'
 
 describe('Release Notes', () => {
-  it('oberster Eintrag gehört zur aktuellen Version', () => { expect(RELEASES[0].v).toBe(pkg.version); expect(lock.version).toBe(pkg.version); expect(lock.packages[''].version).toBe(pkg.version) })
+  it('oberster Eintrag gehört zur aktuellen Version', () => { expect(RELEASES[0].v).toBe(NEWS); expect(QUIET ?? NEWS).toBe(pkg.version); if (QUIET) expect(cmp(QUIET, NEWS)).toBe(1); expect(lock.version).toBe(pkg.version); expect(lock.packages[''].version).toBe(pkg.version) })
   it('absteigend, einmalig, mit gültigem Datum', () => { RELEASES.forEach((r, i) => { expect(r.v).toMatch(/^\d+\.\d+\.\d+$/); expect(r.date).toMatch(/^\d{4}-\d\d-\d\d$/); expect(Number.isNaN(Date.parse(r.date))).toBe(false); if (i) { expect(cmp(RELEASES[i - 1].v, r.v)).toBe(1); expect(RELEASES[i - 1].date >= r.date).toBe(true) } }) })
   it('jede Version nennt etwas, kurz und ohne Emojis', () => { for (const r of RELEASES) { const t = [...(r.neu ?? []).flatMap(f => [f.title, f.text]), ...(r.better ?? []), ...(r.fixed ?? [])]; expect(t.length).toBeGreaterThan(0); for (const x of t) { expect(x.trim()).toBe(x); expect(x.length).toBeGreaterThan(2); expect(x.length).toBeLessThanOrEqual(130); expect(x).not.toMatch(/\p{Extended_Pictographic}|TODO|Lorem|Platzhalter/u) } } })
   it('Vorschaubilder sind vorhanden und klein', () => { for (const s of RELEASES.flatMap(r => (r.neu ?? []).flatMap(f => f.shots ?? []))) { const p = `public/news/${s}.webp`; expect(existsSync(p), p).toBe(true); expect(statSync(p).size).toBeLessThan(41e3) } })

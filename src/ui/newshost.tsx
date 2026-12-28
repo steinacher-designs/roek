@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { active } from '../lib/active'
 import { AUTH, db } from '../lib/db'
-import { cmp, loadNews, setRead } from '../lib/news'
+import { cmp, loadNews, NEWS, setRead } from '../lib/news'
 import { asks, pad } from './store'
 
 const NewsSheet = lazy(() => import('./news').then(m => ({ default: m.NewsSheet })))
@@ -20,11 +20,11 @@ export function NewsHost({ path }: { path: string }) {
       if (busy.current || document.hidden) return; busy.current = true
       try {
         if (firstRun.now) { firstRun.now = false; return await setRead() }
-        const start = Date.now(); if (cmp(__APP_VERSION__, (await loadNews()).shown) <= 0) return
+        const start = Date.now(); if (cmp(NEWS, (await loadNews()).shown) <= 0) return
         // Mit Konto kurz auf den Abgleich warten, damit eine auf einem anderen Gerät gesehene Version nicht noch einmal erscheint
         let acc = false; try { acc = !!localStorage.getItem(AUTH) } catch { /* gesperrt */ }
         await wait(900); if (acc && navigator.onLine) for (let i = 0; i < 12 && start - (((await db.meta.get('lastSync'))?.value as number | undefined) ?? 0) > 15 * 60e3; i++) await wait(500)
-        const m = await loadNews(); if (!on || cmp(__APP_VERSION__, m.shown) <= 0) return
+        const m = await loadNews(); if (!on || cmp(NEWS, m.shown) <= 0) return
         const typing = document.activeElement?.matches('input, textarea, select'); const other = document.querySelector('.sheet, [role="dialog"], [data-testid="letter"]')
         if (active.get() || /^\/(session|rueckblick|log)/.test(at.current) || asks.get() || pad.get() || typing || other) return
         setAfter(m.shown)
