@@ -1,0 +1,25 @@
+import { choose, open, supported } from '../link/bluetooth.js'
+import { backup, Console, genuine, identify, install, loader, problems, remove, start, testParts } from './install.js'
+const BUNDLE = /*BUNDLE*/ null; const REF = /*REF*/ null; const el = id => document.getElementById(id); const NEED = Object.entries(BUNDLE.files).reduce((n, [k, b]) => n + (k === 'rb.app' ? 0 : atob(b).length), 0) + 24000
+let con = null, link = null, info = null, parts = [], busy = false, same = null
+const say = t => { el('note').textContent = t }; const lock = b => { for (const s of ['s2', 's3', 's4', 's5']) el(s).inert = b }
+const list = (id, rows) => el(id).replaceChildren(...rows.flatMap(([k, v, bad]) => { const a = document.createElement('dt'); a.textContent = k; const b = document.createElement('dd'); b.textContent = v; if (bad) b.className = 'bad'; return [a, b] }))
+const act = (id, f) => { el(id).onclick = async () => { if (busy) return; busy = true; el(id).disabled = true; try { await f() } catch (e) { if (e?.name !== 'NotFoundError') say(e?.message ?? String(e)) } finally { busy = false; el(id).disabled = id === 'go' && !el('sure').checked } } }
+const report = () => [`RØK Band Bericht ${new Date().toLocaleString('de-AT')}`, ...Object.entries({ Gerät: info.board, Espruino: info.ver, Speicher: `${info.used} von ${info.vars}`, Frei: info.free, Bootloader: info.boot, MBR: info.mbr }).map(([k, v]) => `${k}: ${v}`), `Espruino geprüft: ${same === true ? 'ja' : same === false ? 'nein, andere Fassung' : 'offen'}`, ...parts.map(p => `${p.name}: ${p.text}${p.ok ? '' : ' (auffällig)'}`)].join('\n')
+if (!supported()) { el('nobt').hidden = false; el('connect').disabled = true }
+act('connect', async () => {
+  link?.close(); lock(true); parts = []; same = null; list('parts', []); el('copy').hidden = true; const d = await choose(); say('Wird verbunden'); link = await open(d, { onText: s => con?.rx(s), onClose: () => { lock(true); if (!busy) say('Die Verbindung ist beendet.') } }); con = new Console(link.write)
+  try { info = await identify(con) } catch { link.close(); throw new Error('Keine Antwort. Läuft am Armband schon RØK, dann öffne dort Optionen, Werkstatt und verbinde noch einmal.') }
+  const p = problems(info, 0); list('info', [['Gerät', info.board, info.board !== 'F07'], ['Espruino', info.ver], ['Arbeitsspeicher', `${info.used} von ${info.vars} belegt`], ['Freier Speicher', `${Math.round(info.free / 1024)} KB`], ...(info.boot ? [['Bootloader', info.boot, info.boot !== '0x7a000'], ['Startdaten', info.mbr]] : [])])
+  if (p.length) return say(`${p.join(' ')} Hier geht es nicht weiter.`); lock(false); say('Verbunden.')
+})
+act('test', async () => {
+  parts = []; same = null; const show = () => list('parts', [...parts.map(x => [x.name, x.text, !x.ok]), ...(same === null ? [] : [['Espruino', same === true ? 'Stimmt mit der geprüften Datei überein' : same === false ? 'Andere Fassung als erwartet' : `Wird verglichen, ${same}`, same === false]])]); await testParts(con, r => { parts.push(r); show() }); say('Espruino wird verglichen. Das dauert etwa eine Minute.'); same = await genuine(con, REF, p => { same = `${Math.round(p * 100)} %`; show() }); show(); el('copy').hidden = false; say(parts.every(x => x.ok) && same ? 'Alle Bauteile antworten wie erwartet.' : 'Mindestens ein Wert ist auffällig. Spiel noch nichts auf und schick zuerst den Bericht.')
+})
+act('copy', async () => { await navigator.clipboard.writeText(report()); say('Bericht kopiert.') })
+act('save', async () => { const f = await backup(con, p => { el('b1').style.width = `${p * 100}%` }); for (const [n, b] of Object.entries(f)) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = `f07-${n}.bin`; a.click(); await new Promise(r => setTimeout(r, 400)) } say('Drei Dateien gesichert.') })
+el('sure').onchange = () => { el('go').disabled = !el('sure').checked || busy }
+act('go', async () => { const p = problems(info, NEED); if (p.length) throw new Error(p.join(' ')); if (parts.length && parts.some(x => !x.ok)) throw new Error('Die Prüfung war auffällig. Bitte zuerst klären.'); if (same !== true && parts.length) throw new Error('Auf dem Armband läuft nicht genau die geprüfte Espruino-Fassung.'); if (!parts.length) throw new Error('Bitte zuerst die Bauteile prüfen.'); say('Wird übertragen. Armband nah am Computer lassen.'); await install(con, BUNDLE, x => { el('b2').style.width = `${x * 100}%` }); await start(con); say('Fertig. Das Armband startet jetzt mit RØK.') })
+let armed = null; const twice = (id, text, f) => act(id, async () => { if (armed !== id) { armed = id; setTimeout(() => { armed = null }, 8000); return say(text) } armed = null; await f() })
+twice('wipe', 'Noch einmal drücken, um RØK und alle Werte vom Armband zu löschen.', async () => { await remove(con); await start(con); say('RØK ist entfernt. Das Armband startet neu.') })
+twice('dfu', 'Noch einmal drücken, um in den Lademodus zu wechseln. Ohne passende Datei bleibt das Armband danach leer.', async () => { await loader(con); say('Das Armband meldet sich gleich als DfuTarg. Weiter in nRF Connect.') })

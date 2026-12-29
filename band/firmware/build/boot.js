@@ -1,0 +1,1 @@
+eval(function(){var a=require("Storage"),c=+(a.read("rb.n")||0),b=(a.read("rb.a")||"").split(",");if(c>2||!b[1]){NRF.setAdvertising({},{name:"ROEK Werkstatt"});return""}a.write("rb.n",""+(c+1));setTimeout(function(){require("Storage").erase("rb.n")},3e4);return E.memoryArea(307200+4096*(13+7*b[0]),+b[1])}());

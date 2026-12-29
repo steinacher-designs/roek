@@ -36,6 +36,7 @@ const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.T
 const FUEL = () => import('./fuel'); const Fuel = lazy(FUEL)
 const STUDIO = () => import('./studio'); const Studio = lazy(STUDIO); const StudioHost = lazy(() => import('./studio/Host'))
 const COMBAT = () => import('./combat'); const Combat = lazy(COMBAT)
+const Band = lazy(() => import('./band')); const BandHost = lazy(() => import('./band/Host'))
 const Feedback = lazy(() => import('./screens/Feedback')); const Inbox = lazy(() => import('./screens/Feedback').then(m => ({ default: m.Inbox })))
 const Off = () => <Page><Header title="Derzeit nicht verfügbar" /><Empty title="Diese Funktion ist gerade ausgeschaltet">Deine bisherigen Daten bleiben erhalten.</Empty></Page>
 const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.LetterHost })))
@@ -67,6 +68,7 @@ const Screen = memo(function Screen({ path }: { path: string }) {
     case 'adapt': return flag('adapt') ? <Adapt page={id} /> : <Off />
     case 'fuel': return flag('fuel') ? <Fuel page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
     case 'studio': return flag('studio') ? <Studio page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
+    case 'band': return flag('band') ? <Band page={id.split('?')[0]} /> : <Off />
     case 'combat': return flag('combat') ? <Combat page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
     case 'fotos': return <Photos />
     case 'feedback': return <Feedback />
@@ -128,7 +130,7 @@ function Shell() {
   if (d.settings.onboarded && due !== 'no') return <><Backdrop />{due === 'ask' && <Consent onDone={() => { setDue('no'); scrollTo(0, 0) }} />}<AskHost /><ToastHost /></>
   if (!d.settings.onboarded) firstRun.now = true
   if (!d.settings.onboarded) return <><Backdrop /><Onboarding /><Keypad /><AskHost /><ToastHost /></>
-  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{stu && <Suspense fallback={null}><StudioHost /></Suspense>}{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><NewsHost path={path} /><AskHost /><ToastHost /></>
+  return <><Backdrop /><Effects /><div key={pageKey(path)} data-live={!!s && !inSession}><Suspense fallback={<div className="page" />}><Screen path={path} /></Suspense></div>{!inSession && !story && path !== '/' && <LiveDock />}{!(inSession && s) && !story && <Nav path={path} />}<AwardReveal />{stu && <Suspense fallback={null}><StudioHost /></Suspense>}{!!d.settings.ext.band && flag('band') && <Suspense fallback={null}><BandHost /></Suspense>}{socialOn(d.settings) && <Suspense fallback={null}><LetterHost /></Suspense>}<Keypad /><UpdateHint quiet={!!s || story} /><NewsHost path={path} /><AskHost /><ToastHost /></>
 }
 export default function App() {
   const [state, setState] = useState<'load' | 'ok' | 'error'>('load'); const [msg, setMsg] = useState('')

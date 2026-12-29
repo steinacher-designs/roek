@@ -1,0 +1,50 @@
+diff --git a/boards/LINUX.py b/boards/LINUX.py
+index cb8a0e49..1dff7bc4 100644
+--- a/boards/LINUX.py
++++ b/boards/LINUX.py
+@@ -17,7 +17,7 @@ import pinutils;
+ info = {
+  'name' : "Normal Linux Compile",
+  'default_console' : "EV_USBSERIAL",
+- 'variables' :  0, # 0 = resizable variables, rather than fixed
++ 'variables' : 3150, # 0 = resizable variables, rather than fixed
+  'binary_name' : 'espruino',
+  'build' : {
+    'libraries' : [
+@@ -33,7 +33,7 @@ info = {
+ #     'DEFINES+=-DFLASH_64BITS_ALIGNMENT=1', # For testing 64 bit flash writes
+ #     'CFLAGS+=-m32', 'LDFLAGS+=-m32', 'DEFINES+=-DUSE_CALLFUNCTION_HACK', # For testing 32 bit builds
+      'DEFINES+=-DUSE_FONT_6X8 -DGRAPHICS_PALETTED_IMAGES -DGRAPHICS_ANTIALIAS',
+-     'DEFINES+=-DSPIFLASH_BASE=0 -DSPIFLASH_LENGTH=FLASH_SAVED_CODE_LENGTH', # For Testing Flash Strings
++     #'DEFINES+=-DSPIFLASH_BASE=0 -DSPIFLASH_LENGTH=FLASH_SAVED_CODE_LENGTH', # For Testing Flash Strings
+      'LINUX=1',
+    ]
+  }
+diff --git a/src/jsflash.c b/src/jsflash.c
+index 147b6fc3..d096dd16 100644
+--- a/src/jsflash.c
++++ b/src/jsflash.c
+@@ -774,6 +774,7 @@ JsVar* jsvAddressToVar(size_t addr, uint32_t length) {
+     return jsvNewFlashString((char*)(size_t)addr, (size_t)length);
+   }
+ #endif
++  if (mappedAddr) return jsvNewNativeString((char*)mappedAddr, (size_t)length);
+ #ifdef LINUX
+   // linux fakes flash with a file, so we can't just return a pointer to it!
+   uint32_t alignedSize = jsfAlignAddress((uint32_t)length);
+diff --git a/targets/linux/jshardware.c b/targets/linux/jshardware.c
+index 0fbd8506..a1917a04 100644
+--- a/targets/linux/jshardware.c
++++ b/targets/linux/jshardware.c
+@@ -951,9 +951,8 @@ void jshFlashWrite(void *buf, uint32_t addr, uint32_t len) {
+ }
+ 
+ // No - we can't memory-map the flash memory under Linux (well, we could but for testing it's handy not to)
+-size_t jshFlashGetMemMapAddress(size_t ptr) {
+-  return 0;
+-}
++#include <sys/mman.h>
++size_t jshFlashGetMemMapAddress(size_t ptr) { static char *m = 0; if (!m) { FILE *f = fopen(FAKE_FLASH_FILENAME, "r+b"); if (!f) return 0; m = mmap(0, FAKE_FLASH_BLOCKSIZE*FAKE_FLASH_BLOCKS, PROT_READ, MAP_SHARED, fileno(f), 0); fclose(f); if (m == MAP_FAILED) { m = 0; return 0; } } return (size_t)(m + (ptr - FLASH_START)); }
+ 
+ unsigned int jshSetSystemClock(JsVar *options) {
+   return 0;

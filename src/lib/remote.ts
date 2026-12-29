@@ -6,7 +6,7 @@ import { may } from './consent'
 
 /* Verbindung zum eigenen Server beim Öffnen: Freischaltungen, Nachrichten, Wartung, Inhalte.
    Alles wird zwischengespeichert. Ohne Internet oder ohne Server gilt der letzte Stand, beim ersten Mal ist alles freigeschaltet. */
-export type FlagKey = 'duo' | 'battle' | 'foryou' | 'scanner' | 'garmin' | 'strava' | 'recaps' | 'signup' | 'beta' | 'adapt' | 'adaptstrava' | 'fuel' | 'studio' | 'studiosocial' | 'combat'
+export type FlagKey = 'duo' | 'battle' | 'foryou' | 'scanner' | 'garmin' | 'strava' | 'recaps' | 'signup' | 'beta' | 'adapt' | 'adaptstrava' | 'fuel' | 'studio' | 'studiosocial' | 'combat' | 'band'
 export interface Msg { id: string; kind: 'info' | 'update' | 'poll' | 'survey'; title: string; body: string; opts: string[]; multi: boolean; banner: boolean; at: string; fb: boolean }
 export interface Remote { flags: Partial<Record<FlagKey, boolean | number>>; maintenance: string | null; content: number; beta: boolean; messages: Msg[] }
 export interface Privacy { online: boolean; stats: boolean; reports: boolean; asked: number | null }

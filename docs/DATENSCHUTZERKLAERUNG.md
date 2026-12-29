@@ -1,6 +1,6 @@
 # Datenschutzerklärung RØK
 
-**Entwurf, Fassung 1.2, 27. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
+**Entwurf, Fassung 1.3, 29. Dezember 2026.** Beschrieben ist, was die App tatsächlich tut. Markierte Stellen fehlen noch oder sind vor einer Veröffentlichung rechtlich zu prüfen. Dieser Text ist keine Rechtsberatung.
 
 ## Wer verantwortlich ist
 
@@ -35,7 +35,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO, bei Gesundheitsdaten zusätzlich
 | Nutzungsstatistik und Produktverbesserung | Feste Ereignisse wie App geöffnet oder Training beendet, Sportart und Dauer, App-Version, Betriebssystem, Browser, Gerätetyp, zufällige Gerätekennung | Verbesserung der App | Server in Frankfurt, ohne Verbindung zum Konto, höchstens zwei Jahre. Widerruf löscht alles, was das Gerät gesendet hat. |
 | Fehlerberichte und Diagnosedaten | Technische Fehlermeldung ohne Eingaben, Stelle im Programm, App-Version | Fehler finden | Server in Frankfurt, ohne Bezug zu Konto oder Gerät, höchstens ein Jahr |
 | Persönliche Trainingsempfehlungen | Trainings, Sätze, Gewichte, Wiederholungen | Vorschläge zu Gewicht, leichter Woche und ADAPT | Berechnung nur auf dem Gerät |
-| Gesundheits- und Regenerationsdaten | Schlaf, HRV, Ruhepuls, Stress, Body Battery, Schritte, aktive Energie, Angaben im Check-in | Anzeige der Erholung und ADAPT | Gerät, mit Konto auch die Sicherung in Frankfurt, bis zur Löschung |
+| Gesundheits- und Regenerationsdaten | Schlaf, HRV, Ruhepuls, Stress, Body Battery, Schritte, aktive Energie, Pulsverlauf vom RØK Band, Angaben im Check-in | Anzeige der Erholung und ADAPT | Gerät, mit Konto auch die Sicherung in Frankfurt, bis zur Löschung |
 | Persönliche Ernährungsempfehlungen | Einträge, Ziele, Vorlieben, Unverträglichkeiten und Zutaten in FUEL | Rezeptvorschläge und Essensplanung | Berechnung nur auf dem Gerät |
 | Zusätzliche Angaben zu deinem Konto | Letzter Besuch, App-Version, eingeschaltete Erweiterungen außer ADAPT und FUEL | Auswertung und Hilfe bei Problemen | Server in Frankfurt, nur der letzte Stand, bis zum Widerruf |
 
@@ -57,6 +57,7 @@ Zu jeder Entscheidung speichert RØK eine Kennung, die Fassung dieser Erklärung
 |---|---|---|
 | GitHub Pages (GitHub, Inc., USA) | Beim Laden der App und von Updates | IP-Adresse und technische Angaben. GitHub speichert IP-Adressen aus Sicherheitsgründen. |
 | Supabase (Supabase, Inc., USA) | Mit Konto, bei Neuigkeiten, Feedback und erlaubter Statistik | Betreibt Datenbank und Anmeldung in Frankfurt am Main. Protokolle und Betriebsdaten können außerhalb der EU verarbeitet werden. |
+| RØK Band | Nur wenn du es einschaltest und verbindest | Direkte Bluetooth-Verbindung zwischen Armband und Gerät, kein weiterer Anbieter. Schritte, Schlaf, Ruhepuls und Puls im Training werden nur mit Einwilligung zu Gesundheitsdaten übernommen. |
 | Garmin | Nur wenn du es verbindest | RØK liest Aktivitäten und, mit Einwilligung, Gesundheitswerte. Der Zugangsschlüssel liegt verschlüsselt auf dem Server. |
 | Strava | Nur wenn du es verbindest | RØK liest Aktivitäten. Kopien liegen höchstens sieben Tage auf dem Gerät. Krafttrainings gehen nur an Strava, wenn du es einschaltest. |
 | Apple Health | Nur wenn du eine Datei auswählst | Nichts. Die Datei wird auf dem Gerät gelesen. |

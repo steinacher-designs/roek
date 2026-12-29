@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RØK Band, wenn das Armband da ist</title>
+<style>
+:root { color-scheme: light dark; --bg: #f5f5f1; --ink: #1c1f1a; --dim: #5d6158; --card: #fff; --line: #dcddd5; --warn: #a2482c; --sage: #66724b; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121410; --ink: #e9e8e1; --dim: #a5a79c; --card: #1c1f1a; --line: #33372f; --warn: #e09a80; --sage: #b4bd9c; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, sans-serif; } main { max-width: 680px; margin: 0 auto; padding: 40px 20px 90px; }
+h1 { font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 10px; } h2 { font-size: 22px; font-weight: 600; margin: 44px 0 8px; } h3 { font-size: 17px; margin: 22px 0 4px; } p { margin: 0 0 12px; } .dim { color: var(--dim); }
+ol, ul { padding-left: 22px; margin: 8px 0 14px; } li { margin: 6px 0; } .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin: 16px 0; } .stop { border-color: var(--warn); } .stop b { color: var(--warn); }
+label { display: flex; gap: 12px; padding: 7px 0; align-items: flex-start; } input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--sage); flex: none; } code { font-size: .92em; overflow-wrap: anywhere; } a { color: inherit; }
+@media print { body { background: #fff; color: #000; font-size: 12pt; } .box { break-inside: avoid; } }
+</style></head><body><main>
+<h1>Wenn das Armband da ist</h1>
+<p class="dim">Zuerst nur ansehen, nichts verändern. Erst nach der Prüfung kommt neue Software darauf. Du brauchst keinen Lötkolben und musst nichts öffnen.</p>
+
+<div class="box stop"><b>Drei Regeln</b><ul><li>Nie eine Datei aufspielen, die „Bootloader“ oder „SoftDevice“ enthält. Das kann das F07 dauerhaft unbrauchbar machen.</li><li>Nur die Datei aus Schritt 4 verwenden, keine ähnliche.</li><li>Wenn etwas anders aussieht als hier beschrieben: aufhören und Bilder schicken.</li></ul></div>
+
+<h2>Vor der Lieferung</h2>
+<div class="box"><label><input type="checkbox"><span>Am iPhone aus dem App Store laden: <b>nRF Connect for Mobile</b> (Nordic Semiconductor)</span></label><label><input type="checkbox"><span>Am iPhone laden: <b>Bluefy</b>, ein Browser, der Bluetooth kann</span></label><label><input type="checkbox"><span>Computer mit Bluetooth und Chrome oder Edge bereitstellen, Windows genügt</span></label><label><input type="checkbox"><span>Simulator ausprobieren</span></label></div>
+
+<h2>1. Auspacken</h2>
+<div class="box"><label><input type="checkbox"><span>Fotos: Verpackung mit Modellnummer, Rückseite, eingeschaltete Anzeige</span></label><label><input type="checkbox"><span>Voll laden, etwa eine Stunde</span></label><label><input type="checkbox"><span>Prüfen: Leuchtet die Anzeige gleichmäßig? Reagiert die Taste? Vibriert es? Leuchtet das Licht am Pulssensor?</span></label></div>
+<p>Ist schon hier etwas defekt, lieber umtauschen. Nach dem Aufspielen anderer Software ist das schwieriger.</p>
+
+<h2>2. Mit der Hersteller-App ansehen</h2>
+<p>Lade die App, die in der Anleitung des Armbands steht (bei baugleichen Geräten „iBand“). Verbinde das Armband einmal und mach ein Bild von der Seite mit <b>Gerätenummer und Firmware-Version</b>. Nur mit dieser Nummer lässt sich später die passende Originalsoftware suchen. Ein angebotenes Update noch nicht starten.</p>
+<p>Danach das Armband in der App wieder trennen und die App ganz schließen. Sonst findet nRF Connect es nicht.</p>
+
+<h2>3. Mit nRF Connect ansehen</h2>
+<p>Dabei wird nur gelesen.</p>
+<ol><li>nRF Connect öffnen, Bluetooth erlauben, <b>Scanner</b> öffnen.</li><li>Armband ganz nah ans iPhone halten. Es ist das Gerät mit dem stärksten Signal, meist mit „F07“ im Namen.</li><li>Eintrag aufklappen. <b>Bild 1:</b> Name, Signal und alle Angaben darunter.</li><li><b>Connect</b> antippen. <b>Bild 2:</b> die ganze Liste der Dienste, wenn nötig mehrere Bilder.</li><li>Gibt es den Dienst „Device Information“, dort jeden Wert mit dem Pfeil nach unten lesen. <b>Bild 3:</b> Model Number, Hardware Revision, Firmware Revision, Software Revision.</li><li>Wieder trennen.</li></ol>
+<p>Erscheint ein Knopf <b>DFU</b>, noch nicht antippen, aber mit fotografieren.</p>
+<div class="box"><b>Das bitte schicken</b><label><input type="checkbox"><span>Fotos aus Schritt 1</span></label><label><input type="checkbox"><span>Bild mit Gerätenummer und Firmware-Version aus der Hersteller-App</span></label><label><input type="checkbox"><span>Bild 1, 2 und 3 aus nRF Connect</span></label></div>
+<div class="box stop"><b>Hier aufhören, wenn</b><ul><li>auf Gerät oder Verpackung F07 Max, F10 oder etwas anderes als F07 steht</li><li>die Anzeige deutlich anders aussieht als am Bild der Verpackung</li><li>in nRF Connect kein Hinweis auf DFU zu finden ist</li></ul><p style="margin:0">Dann zuerst die Bilder prüfen lassen.</p></div>
+
+<h2>4. Espruino aufspielen</h2>
+<p><b>Erst nach Freigabe der Bilder.</b> Ab hier ist die Herstellersoftware weg. Zurück geht es nur, wenn die passende Originaldatei gefunden wurde.</p>
+<p>Datei: <code>espruino_2v05.107_F07_SDK11_minimal.zip</code> aus <a href="https://github.com/fanoush/ds-d6/tree/master/espruino/DFU/F07">github.com/fanoush/ds-d6</a>. Sie liegt nicht bei, weil dort keine Lizenz zur Weitergabe angegeben ist. Prüfsumme (SHA-256):<br><code>39491a44cf9763d02fb5b7d52170c7f30303e0cae7c99f375b14f1c5a72f1bb0</code></p>
+<ol><li>Datei am iPhone laden und in „Dateien“ sichern, nicht entpacken.</li><li>Armband voll laden und am Strom lassen.</li><li>In nRF Connect verbinden, <b>DFU</b> öffnen, die ZIP-Datei wählen.</li><li>Vor dem Start nachsehen: Als Inhalt darf nur <b>Application</b> dastehen.</li><li>Starten und das iPhone daneben liegen lassen, bis 100 % erreicht sind.</li><li>Das Armband startet neu und heißt danach „F07“ mit vier Zeichen dahinter oder „Espruino“. Die Anzeige bleibt dunkel, das ist richtig.</li></ol>
+<p>Bricht es ab, meldet sich das Armband als <b>DfuTarg</b>. Dann damit verbinden und dieselbe Datei noch einmal senden.</p>
+
+<h2>5. Prüfen und RØK aufspielen</h2>
+<ol><li>Am Computer <code>installer/roek-band-einrichten.html</code> in Chrome oder Edge öffnen.</li><li><b>Armband wählen.</b> Die Seite lehnt fremde Geräte und andere Fassungen ab.</li><li><b>Prüfen.</b> Das dauert etwa eine Minute. Danach <b>Bericht kopieren</b> und schicken.</li><li><b>Sichern.</b> Drei Dateien landen bei den Downloads. Aufheben.</li><li>Ist nichts rot, <b>Aufspielen</b>. Das dauert einige Minuten.</li><li>Das Logo erscheint, dann die Uhr.</li></ol>
+<p>Ein roter Wert ist kein Schaden. Er heißt nur, dass die Software zuerst angepasst werden muss.</p>
+
+<h2>6. Mit RØK verbinden</h2>
+<p>Das geht, sobald die Erweiterung in RØK veröffentlicht ist.</p>
+<ol><li>RØK in Bluefy öffnen und mit deinem Konto anmelden.</li><li>Profil, Erweiterungen, <b>RØK Band</b> einschalten, dann <b>Armband verbinden</b>.</li><li>Den Code vom Armband eingeben.</li></ol>
+
+<h2>7. Die erste Woche</h2>
+<div class="box"><label><input type="checkbox"><span>Puls im Sitzen mit zwei Fingern am Hals zählen und vergleichen</span></label><label><input type="checkbox"><span>100 Schritte gehen und vergleichen</span></label><label><input type="checkbox"><span>Ein Training mit Armband, dabei einmal außer Reichweite gehen</span></label><label><input type="checkbox"><span>Schlafzeit einer Nacht vergleichen</span></label><label><input type="checkbox"><span>Notieren, wie lange der Akku hält</span></label></div>
+<p>Erst mit diesen Werten lässt sich sagen, wie genau das Armband misst.</p>
+
+<h2>Wenn etwas nicht geht</h2>
+<h3>Das Armband reagiert nicht</h3><p>Taste etwa 20 Sekunden halten, dann startet es neu. Sonst ans Ladegerät stecken und eine Stunde warten.</p>
+<h3>Es heißt „ROEK Werkstatt“</h3><p>Die RØK-Software ist dreimal nicht richtig gestartet und hat sich abgeschaltet. Einrichtungsseite öffnen und noch einmal aufspielen.</p>
+<h3>Die Einrichtungsseite bekommt keine Antwort</h3><p>Läuft RØK schon, am Armband <b>Optionen, Werkstatt</b> wählen und neu verbinden. Eine offene Verbindung am Handy vorher trennen.</p>
+<h3>Zurück zu Espruino oder zur Originalsoftware</h3><p>Auf der Einrichtungsseite unter <b>Zurück</b>. „RØK entfernen“ lässt Espruino drauf. „In den Lademodus“ macht das Armband bereit für eine andere Datei in nRF Connect. Das nur drücken, wenn die passende Datei schon bereitliegt.</p>
+<h3>Gar nichts hilft</h3><p>Ein Rest an Risiko bleibt. Lässt sich das Armband über Bluetooth nicht mehr erreichen, bräuchte es das Öffnen des Gehäuses und ein Programmiergerät.</p>
+</main></body></html>

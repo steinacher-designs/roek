@@ -1,0 +1,110 @@
+diff --git a/boards/LINUX.py b/boards/LINUX.py
+index 89dde192..90d7e284 100644
+--- a/boards/LINUX.py
++++ b/boards/LINUX.py
+@@ -17,7 +17,7 @@ import pinutils;
+ info = {
+  'name' : "Normal Linux Compile",
+  'default_console' : "EV_USBSERIAL",
+- 'variables' :  0, # 0 = resizable variables, rather than fixed
++ 'variables' : 2600, # 0 = resizable variables, rather than fixed
+  'binary_name' : 'espruino',
+  'build' : {
+    'libraries' : [
+@@ -32,7 +32,7 @@ info = {
+    'makefile' : [
+ #     'DEFINES+=-DFLASH_64BITS_ALIGNMENT=1', For testing 64 bit flash writes
+      'DEFINES+=-DUSE_FONT_6X8 -DGRAPHICS_PALETTED_IMAGES',
+-     'DEFINES+=-DSPIFLASH_BASE=0 -DSPIFLASH_LENGTH=FLASH_SAVED_CODE_LENGTH', # For Testing Flash Strings
++     #'DEFINES+=-DSPIFLASH_BASE=0 -DSPIFLASH_LENGTH=FLASH_SAVED_CODE_LENGTH', # For Testing Flash Strings
+      'LINUX=1',
+    ]
+  }
+@@ -42,7 +42,7 @@ chip = {
+   'family' : "LINUX",
+   'package' : "",
+   'ram' : 0,
+-  'flash' : 256, # size of file used to fake flash memory (kb)
++  'saved_code' : { 'address' : 0x10066000, 'page_size' : 4096, 'pages' : 16, 'flash_available' : 512 }, 'flash' : 512, # size of file used to fake flash memory (kb)
+   'speed' : -1,
+   'usart' : 6,
+   'spi' : 3,
+diff --git a/src/jsdevices.c b/src/jsdevices.c
+index 39c14e9b..f9965edf 100644
+--- a/src/jsdevices.c
++++ b/src/jsdevices.c
+@@ -423,7 +423,9 @@ void jshPushIOCharEvent(
+   // See if we need to handle this in the IRQ
+   if (jshPushIOCharEventHandler(channel, charData)) return;
+   // Check if we can push into existing buffer (we must have at least 2 in the queue to avoid dropping chars though!)
++#ifndef LINUX
+   if (jshPushIOCharEventAppend(channel, charData)) return;
++#endif
+ 
+   IOEvent evt;
+   evt.flags = channel;
+diff --git a/src/jsflash.c b/src/jsflash.c
+index 9d393564..d1dec510 100644
+--- a/src/jsflash.c
++++ b/src/jsflash.c
+@@ -346,7 +346,7 @@ bool jsfCompact() {
+       DBG("Already fully compacted\n");
+       return true;
+     }
+-    if (allocated+1024 < jsuGetFreeStack()) {
++    if (allocated+1024 < 6000) {
+       DBG("Compacting - all data fits in RAM for 0x%08x (%d bytes)\n", addr, allocated);
+       return jsfCompactInternal(addr, allocated);
+     } else {
+@@ -539,6 +539,7 @@ JsVar *jsfReadFile(JsfFileName name, int offset, int length) {
+     return jsvNewFlashString((char*)(size_t)addr, (size_t)length);
+   }
+ #endif
++  if (mappedAddr) return jsvNewNativeString((char*)mappedAddr, (size_t)length);
+ #ifdef LINUX
+   // linux fakes flash with a file, so we can't just return a pointer to it!
+   uint32_t alignedSize = jsfAlignAddress((uint32_t)length);
+diff --git a/src/jsutils.c b/src/jsutils.c
+index c59e270d..2794c075 100644
+--- a/src/jsutils.c
++++ b/src/jsutils.c
+@@ -344,7 +344,14 @@ NO_INLINE void jsExceptionHere_flash(JsExceptionType type, const char *ffmt, ...
+ 
+ #endif
+ 
++#ifdef LINUX
++#include <execinfo.h>
++#endif
+ NO_INLINE void jsAssertFail(const char *file, int line, const char *expr) {
++#ifdef LINUX
++  { void *b[40]; int n = backtrace(b, 40); backtrace_symbols_fd(b, n, 2); }
++#endif
++
+   static bool inAssertFail = false;
+   bool wasInAssertFail = inAssertFail;
+   inAssertFail = true;
+diff --git a/targets/linux/jshardware.c b/targets/linux/jshardware.c
+index c9901cdc..f7f84d87 100644
+--- a/targets/linux/jshardware.c
++++ b/targets/linux/jshardware.c
+@@ -739,7 +739,7 @@ void jshUSARTSetup(IOEventFlags device, JshUSARTInfo *inf) {
+ /** Kick a device into action (if required). For instance we may need
+  * to set up interrupts */
+ void jshUSARTKick(IOEventFlags device) {
+-  assert(DEVICE_IS_USART(device) || DEVICE_IS_SPI(device));
++  // nur am PC: Aufruf aus dem Eingabe-Thread, hier ohne Bedeutung
+   // all done by the idle loop
+ }
+ 
+@@ -957,9 +957,8 @@ void jshFlashWrite(void *buf, uint32_t addr, uint32_t len) {
+ }
+ 
+ // No - we can't memory-map the flash memory under Linux (well, we could but for testing it's handy not to)
+-size_t jshFlashGetMemMapAddress(size_t ptr) {
+-  return 0;
+-}
++#include <sys/mman.h>
++size_t jshFlashGetMemMapAddress(size_t ptr) { static char *m = 0; if (!m) { FILE *f = fopen(FAKE_FLASH_FILENAME, "r+b"); if (!f) return 0; m = mmap(0, FAKE_FLASH_BLOCKSIZE*FAKE_FLASH_BLOCKS, PROT_READ, MAP_SHARED, fileno(f), 0); fclose(f); if (m == MAP_FAILED) { m = 0; return 0; } } return (size_t)(m + (ptr - FLASH_START)); }
+ 
+ unsigned int jshSetSystemClock(JsVar *options) {
+   return 0;

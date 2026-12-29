@@ -27,6 +27,8 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 | Check-in, Schlafwert, Stress, Body Battery (ADAPT) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
 | Bereitschaft, Vorschläge, Liste der Anpassungen (ADAPT) | ja | nein |
 | Tagebuch, eigene Lebensmittel, Rezepte, Pläne, Vorrat, Einkaufsliste (FUEL) | ja | in der Sicherung des Kontos |
+| Schritte, Schlaf, Ruhepuls, Puls im Training (RØK Band) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
+| Pulsverlauf je Stunde, Schlüssel und Einstellungen des Armbands (RØK Band) | ja | nein |
 | Programme, Cover, Sammlungen, Verlauf (STUDIO) | ja | in der Sicherung des Kontos |
 | Techniken, Kategorien, Systeme, Videolinks (COMBAT) | ja | in der Sicherung des Kontos |
 | Vorschaubilder zu Videolinks (COMBAT) | ja | nein |

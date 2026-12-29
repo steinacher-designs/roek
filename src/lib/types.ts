@@ -131,7 +131,7 @@ export interface Session extends Row {
   /** Auf diese Dauer in Minuten gekürzt */
   shortened?: number | null
   /** Zusatzwerte der Uhr. Sätze und Gewichte bleiben davon unberührt. */
-  watch?: { source: string; externalId: string; avgHr?: number | null; maxHr?: number | null; kcal?: number | null } | null
+  watch?: { source: string; externalId: string; avgHr?: number | null; maxHr?: number | null; kcal?: number | null; /** Puls je 30 Sekunden vom RØK Band, 0 = nicht messbar */ hr?: number[] } | null
   /** Kennung nach dem Senden an Strava, verhindert den Rückimport */
   stravaId?: string | null
   /** Gemeinsames Training mit dem Duo */
@@ -263,7 +263,7 @@ export interface Settings extends Row {
   /** Kleines Profilbild neben der Begrüßung */
   avatarHome: boolean
   /** Freiwillige Erweiterungen, standardmäßig aus */
-  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean; studio?: boolean; combat?: boolean }
+  ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean; studio?: boolean; combat?: boolean; /** RØK Band, standardmäßig aus */ band?: boolean }
   /** RØK COMBAT. Technikbuch für Kampfsport, standardmäßig aus. */
   combat?: CombatCfg | null
   /** RØK STUDIO. Programme, Cover und Sammlungen, standardmäßig aus. */
