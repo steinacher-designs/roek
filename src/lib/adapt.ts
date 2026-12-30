@@ -4,6 +4,7 @@ import { fromMask, recovery, type Rec } from './recovery'
 import { fitLoad, type LoadCtx } from './smart'
 import { isWork } from './calc'
 import { deloading, stalled } from './deload'
+import { allOf, choose } from './sources'
 import { addDays, dayKey, diffDays, fromKey, hm, kg, num, plural, unitFor } from './format'
 
 /* RØK ADAPT. Feste, nachvollziehbare Regeln auf dem Gerät, keine Vorhersage und keine Diagnose.
@@ -14,27 +15,34 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / (l.length || 1)
 export const median = (l: number[]) => { const s = [...l].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
 /** Übliche Schwankung, unempfindlich gegen einzelne Ausreißer */
-const spread = (l: number[], m: number) => median(l.map(v => Math.abs(v - m))) * 1.4826
+export const spread = (l: number[], m: number) => median(l.map(v => Math.abs(v - m))) * 1.4826
 
 /* ---------- Daten eines Kontos je Tag ---------- */
-export interface Input { sessions: Session[]; activities: Activity[]; body: BodyEntry[]; maxHr?: number | null }
-export interface DayLoad { strength: number; endurance: number; min: number }
+export interface Input { sessions: Session[]; activities: Activity[]; body: BodyEntry[]; maxHr?: number | null; /** Mit RØK Band zählt auch Bewegung im Alltag */ move?: boolean }
+export interface DayLoad { strength: number; endurance: number; min: number; /** Herz und Kreislauf beim Krafttraining, nur mit gemessenem Pulsverlauf */ cv: number; /** Alltag */ move: number }
 export interface Index { by: Map<string, Map<string, BodyEntry>>; load: Map<string, DayLoad>; first: string | null; input: Input }
 /** Nur diese Bereiche gelten als Messwert. Alles andere ist ein Übertragungsfehler. */
 const OK: Record<string, [number, number]> = { sleep: [2, 15], 'c:sleep': [2, 15], score: [1, 100], hrv: [5, 300], rhr: [28, 120], stress: [1, 100], bb: [5, 100] }
 /** Belastung einer Ausdauereinheit in der Größenordnung eines Arbeitssatzes */
 export function cardio(a: Activity, maxHr?: number | null) { const z = a.hrZones; const hard = z?.some(Boolean) ? (z[0] * 0.6 + z[1] * 0.8 + z[2] + z[3] * 1.35 + z[4] * 1.6) / z.reduce((x, y) => x + y, 0) : a.avgHr && maxHr ? clamp(a.avgHr / maxHr / 0.76, 0.6, 1.4) ** 2 : 1; return Math.min(30, ((a.moving ?? a.duration) / 3600) * 9 * hard) }
+/** Pulsverlauf in 30-Sekunden-Schritten. Zählt halb, weil die Sätze selbst schon als Belastung zählen. */
+export function pulseLoad(hr: number[] | undefined, maxHr?: number | null) { if (!hr?.length || !maxHr) return 0; const w = [0, 0.8, 1, 1.35, 1.6]; return hr.reduce((n, v) => { const z = zoneOfPulse(v, maxHr); return n + (z >= 0 ? w[z] : 0) }, 0) * 0.5 * 9 * 0.5 / 60 }
+/** Zone 0 bis 4 ab 50 % des Maximalpulses, -1 darunter oder ohne Messwert */
+export const zoneOfPulse = (v: number, maxHr: number) => { const p = v / maxHr; return !v || p < 0.5 ? -1 : p < 0.6 ? 0 : p < 0.7 ? 1 : p < 0.8 ? 2 : p < 0.9 ? 3 : 4 }
+/** Nur was über den eigenen üblichen Schritten liegt, höchstens so viel wie sechs Arbeitssätze */
+export const everyday = (steps: number, usual: number) => clamp((steps - usual) / 2000, 0, 6)
 export function index(input: Input, cfg: AdaptCfg, stravaOk = false): Index {
   const use = { ...input, activities: cfg.endurance ? input.activities.filter(a => !a.maybe && (a.source !== 'strava' || (stravaOk && cfg.strava)) && (a.source !== 'garmin' || cfg.garmin)) : [] }
-  const by: Index['by'] = new Map(); for (const b of input.body) { if (b.src === 'garmin' && !cfg.garmin) continue; const r = OK[b.key]; if (r && (b.value < r[0] || b.value > r[1])) continue; let m = by.get(b.key); if (!m) by.set(b.key, m = new Map()); m.set(b.date, b) }
-  const load: Index['load'] = new Map(); const at = (d: string) => { let x = load.get(d); if (!x) load.set(d, x = { strength: 0, endurance: 0, min: 0 }); return x }
-  for (const s of use.sessions) { if (s.status !== 'done') continue; const n = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.done && isWork(x)).reduce((q, x) => q + (x.type === 'F' || x.rir === 0 ? 1.25 : (x.rir ?? 2) >= 4 ? 0.7 : 1), 0), 0); const x = at(dayKey(s.startedAt)); x.strength += n; x.min += s.duration / 60 }
+  const by: Index['by'] = new Map(); for (const b0 of input.body) { let b = b0; if (b.src === 'garmin' && !cfg.garmin) { const all = allOf(b); delete all.garmin; const c = choose(b.key, all); if (!c) continue; b = { ...b, ...c } } const r = OK[b.key]; if (r && (b.value < r[0] || b.value > r[1])) continue; let m = by.get(b.key); if (!m) by.set(b.key, m = new Map()); m.set(b.date, b) }
+  const load: Index['load'] = new Map(); const at = (d: string) => { let x = load.get(d); if (!x) load.set(d, x = { strength: 0, endurance: 0, min: 0, cv: 0, move: 0 }); return x }
+  for (const s of use.sessions) { if (s.status !== 'done') continue; const n = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.done && isWork(x)).reduce((q, x) => q + (x.type === 'F' || x.rir === 0 ? 1.25 : (x.rir ?? 2) >= 4 ? 0.7 : 1), 0), 0); const x = at(dayKey(s.startedAt)); x.strength += n; x.min += s.duration / 60; x.cv += pulseLoad(s.watch?.hr, input.maxHr) }
   for (const a of use.activities) { const x = at(a.day); x.endurance += cardio(a, input.maxHr); x.min += (a.moving ?? a.duration) / 60 }
+  if (input.move) { const m = by.get('steps'); const v = m && [...m.values()].map(b => b.value); if (m && v && v.length >= MIN_BASE) { const c = median(v); for (const [d, b] of m) { const p = everyday(b.value, c); if (p > 0) at(d).move += p } } }
   return { by, load, first: [...load.keys()].sort()[0] ?? null, input: use }
 }
-const val = (ix: Index, k: string, d: string) => ix.by.get(k)?.get(d)?.value ?? null
-const history = (ix: Index, k: string, d: string, n = BASE_DAYS) => { const m = ix.by.get(k); const out: number[] = []; if (m) for (let i = 1; i <= n; i++) { const v = m.get(addDays(d, -i))?.value; if (v != null) out.push(v) } return out }
-const total = (ix: Index, d: string) => { const l = ix.load.get(d); return l ? l.strength + l.endurance : 0 }
+export const val = (ix: Index, k: string, d: string) => ix.by.get(k)?.get(d)?.value ?? null
+export const history = (ix: Index, k: string, d: string, n = BASE_DAYS) => { const m = ix.by.get(k); const out: number[] = []; if (m) for (let i = 1; i <= n; i++) { const v = m.get(addDays(d, -i))?.value; if (v != null) out.push(v) } return out }
+export const total = (ix: Index, d: string) => { const l = ix.load.get(d); return l ? l.strength + l.endurance + l.cv + l.move : 0 }
 /** Belastung der letzten drei Tage, ältere zählen weniger */
 const recent = (ix: Index, d: string) => total(ix, addDays(d, -1)) + total(ix, addDays(d, -2)) * 0.6 + total(ix, addDays(d, -3)) * 0.35
 
@@ -99,11 +107,17 @@ export function explainReady(r: Ready): string {
 export const muscles = (ix: Index, day: string, k?: Learned | null, now = day === dayKey() ? Date.now() : fromKey(day).getTime() + 12 * 36e5): Rec[] => recovery(ix.input.sessions, ix.input.activities, ix.input.body, { now, maxHr: ix.input.maxHr, slow: k?.slow })
 
 /* ---------- Aus eigenen Trainings lernen ---------- */
-/** Verschiebungen bleiben klein, brauchen mehrere Trainings und lassen sich jederzeit nachrechnen. Es sind Zusammenhänge, keine Ursachen. */
-export function learn(ix: Index, cfg: AdaptCfg, day = dayKey()): Learned {
-  const out: Learned = { offset: 0, weight: {}, slow: {}, n: 0, insights: [] }; const from = fromKey(addDays(day, -180)).getTime(); const until = fromKey(day).getTime()
+/** Kraftleistung je Tag, verglichen mit den drei Trainings davor */
+export function performance(ix: Index, day = dayKey()): { l: Session[]; perf: Map<string, number[]> } {
+  const from = fromKey(addDays(day, -180)).getTime(); const until = fromKey(day).getTime()
   const l = ix.input.sessions.filter(s => s.status === 'done' && s.sport === 'strength' && !s.deload && !s.adapt?.ease).sort((a, b) => a.startedAt - b.startedAt); const ids = new Set(l.filter(s => s.startedAt >= from).flatMap(s => s.exercises.map(e => e.exerciseId))); const perf = new Map<string, number[]>()
   for (const id of ids) { const p = exercisePoints(l, id).filter(x => x.e1rm); p.forEach((x, i) => { if (i < 3 || x.at < from || x.at >= until) return; const prev = p.slice(i - 3, i); if (x.at - prev[2].at > 30 * 864e5) return; const d = dayKey(x.at); perf.set(d, [...(perf.get(d) ?? []), x.e1rm! / mean(prev.map(q => q.e1rm!)) - 1]) }) }
+  return { l, perf }
+}
+/** Verschiebungen bleiben klein, brauchen mehrere Trainings und lassen sich jederzeit nachrechnen. Es sind Zusammenhänge, keine Ursachen. */
+export function learn(ix: Index, cfg: AdaptCfg, day = dayKey()): Learned {
+  const out: Learned = { offset: 0, weight: {}, slow: {}, n: 0, insights: [] }
+  const { l, perf } = performance(ix, day)
   const rows = [...perf].map(([d, v]) => { const s = l.filter(x => dayKey(x.startedAt) === d); const all = s.flatMap(x => x.exercises.flatMap(e => e.sets.filter(isWork))); const done = all.length ? all.filter(x => x.done).length / all.length : 1; const rating = s.find(x => x.rating)?.rating; return { d, p: clamp(mean(v), -0.12, 0.12) * 100 + (rating ? (rating - 3) * 0.5 : 0) - (done < 0.6 ? 2 : 0), r: readiness(ix, d, cfg) } }).filter(x => x.r.factors.length).sort((a, b) => a.d.localeCompare(b.d))
   const scored = rows.filter(x => x.r.score != null).slice(-24); out.n = scored.length
   if (scored.length >= 8) out.offset = Math.round(clamp(mean(scored.map(x => clamp(x.p / 3, -1, 1) - clamp((x.r.score! - 70) / 30, -1, 1))) * 4, -5, 5) * 10) / 10

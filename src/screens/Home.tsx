@@ -14,6 +14,7 @@ import { db, patchSettings } from '../lib/db'
 import { extOn, pending, social, socialOn } from '../lib/social'
 import { flag, remote } from '../lib/remote'
 import { may } from '../lib/consent'
+import { vitalCfg } from '../lib/vital'
 import { HomeNotices } from './Feedback'
 import { AdaptCard } from '../ui/adapt'
 import { adaptOn } from '../lib/adaptday'
@@ -25,7 +26,7 @@ import { SportIcon, Wordmark } from '../ui/brand'
 import { actualText, describe, photo, startSession, targetText } from '../ui/parts'
 import { PercentSheet, PlateSheet } from '../ui/tools'
 
-const FuelCard = lazy(() => import('../fuel/Card'))
+const FuelCard = lazy(() => import('../fuel/Card')); const BandCard = lazy(() => import('../band/Card'))
 export const DASH: [string, string][] = [['sessions', 'Einheiten'], ['time', 'Trainingszeit'], ['km', 'Ausdauer in km'], ['volume', 'Arbeitsvolumen'], ['strength', 'Krafttrainings'], ['endurance', 'Ausdauereinheiten'], ['streak', 'Serie voller Wochen'], ['weight', 'Körpergewicht'], ['last', 'Letztes Training'], ['goal', 'Nächstes Ziel'], ['record', 'Letzter Rekord']]
 const FIG = ['sessions', 'time', 'km', 'volume', 'strength', 'endurance', 'streak', 'weight']
 
@@ -56,7 +57,7 @@ export default function Home() {
 
     {fuel === 'top' && <div className="-mt-4 mb-4">{Fuel({ at: 'top' })}</div>}
     {s ? <Card><div className="photo rounded-[25px] rounded-b-[16px] px-5 pt-5 pb-14" style={photo(s.sport, s.name, s.color)}><span className="text-[15px]">{s.pausedAt ? 'Pausiert' : 'Läuft gerade'}</span></div><div className="px-5 -mt-7 pb-5 relative z-10"><h1 className="text-[44px] leading-none font-medium tracking-[-.045em]">{s.name}.</h1><LiveClock s={s} /><Btn className="w-full mt-5" onClick={() => go('/session')}><Play size={16} fill="currentColor" strokeWidth={0} />Training fortsetzen</Btn></div></Card> : <div key={sel} className={pick ? 'swap' : ''}><DayCard day={sel} today={today} /></div>}
-    {Fuel({ at: 'mid' })}<AdaptCard />{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <HomeNotices />}
+    {Fuel({ at: 'mid' })}<AdaptCard />{d.settings.ext.band && flag('band') && vitalCfg(d.settings).home && <Suspense fallback={null}><BandCard /></Suspense>}{flag('recaps') && <RecapHint />}<DeloadHint />{!DEMO && <HomeNotices />}
 
     {!!figs.length && <div className="mt-7 grid gap-x-4 gap-y-6 px-1" style={{ gridTemplateColumns: `repeat(${Math.min(3, figs.length)}, 1fr)` }}>{figs.map(k => <div key={k}><div className="text-[27px] leading-none tracking-[-.04em] font-medium">{fig[k][0]}</div><div className="sub mt-1.5">{fig[k][1]}</div></div>)}</div>}
     {!!lines.length && <Rows className="mt-7">{lines.map(k => k === 'last' ? last ? <Row key={k} label={last.name} sub={`Letztes Training, ${ago(last.startedAt)}`} value={`${hm(last.duration)} h`} chevron onClick={() => go('exercises' in last ? `/log/${last.id}` : `/aktivitaet/${last.id}`)} /> : <Row key={k} label="Noch keine Trainings" />

@@ -123,6 +123,8 @@ export interface Session extends Row {
   notes?: string; rating?: number | null
   locationId?: string | null; bodyWeight?: number | null
   rest?: RestTimer | null
+  /** Aktive Kalorien, beim Speichern festgehalten */
+  energy?: { kcal: number; src: 'est' | 'hr' | 'watch' | 'own' } | null
   focus?: string | null
   /** Geführter Abschnitt vor oder nach dem Krafttraining */
   flow?: Flow | null; warm?: RoutineLog | null; cool?: RoutineLog | null; coolId?: string | null
@@ -146,7 +148,7 @@ export interface Activity extends Row {
   sport: Sport; name: string; startedAt: number; day: string
   distance?: number | null; duration: number; moving?: number | null
   avgSpeed?: number | null; maxSpeed?: number | null
-  avgHr?: number | null; maxHr?: number | null; hrZones?: number[] | null
+  avgHr?: number | null; maxHr?: number | null; hrZones?: number[] | null; /** Puls nachträglich vom Armband zugeordnet */ hrSrc?: 'band' | null
   elevation?: number | null; watts?: number | null; maxWatts?: number | null; cadence?: number | null; kcal?: number | null
   laps?: { distance: number; duration: number; avgHr?: number | null }[]
   splits?: { distance: number; duration: number }[]
@@ -200,7 +202,7 @@ export interface Award extends Row {
   key: string; name: string; detail: string; value: string; symbol: string
   serial: number; date: number; sessionId?: string | null; pr?: string | null; benchmarkId?: string | null
 }
-export interface BodyEntry extends Row { key: string; date: string; value: number; src?: string }
+export interface BodyEntry extends Row { key: string; date: string; value: number; src?: string; /** Werte aller Quellen, wenn es mehrere gibt. value und src sind die gewählte. */ all?: Record<string, number> }
 
 export interface AdaptCfg { at: number; check: boolean; suggest: boolean; sleep: boolean; endurance: boolean; recovery: boolean; garmin: boolean; strava: boolean; remind: string | null }
 
@@ -264,6 +266,10 @@ export interface Settings extends Row {
   avatarHome: boolean
   /** Freiwillige Erweiterungen, standardmäßig aus */
   ext: { duo: boolean; battle: boolean; foryou: boolean; photos: boolean; adapt?: boolean; fuel?: boolean; studio?: boolean; combat?: boolean; /** RØK Band, standardmäßig aus */ band?: boolean }
+  /** Kalorienverbrauch, standardmäßig aus */
+  energy?: import('./energy').EnergyCfg | null
+  /** Erholung, Belastung, Schlaf und Tagebuch in RØK Band */
+  vital?: import('./vital').VitalCfg | null
   /** RØK COMBAT. Technikbuch für Kampfsport, standardmäßig aus. */
   combat?: CombatCfg | null
   /** RØK STUDIO. Programme, Cover und Sammlungen, standardmäßig aus. */
@@ -294,7 +300,7 @@ export interface FuelPrefs {
 export interface FuelCfg {
   at: number; parts: Record<FuelPart, boolean>; goals: { from: string; train: FuelGoal; rest: FuelGoal | null }[]; auto: boolean
   show: { fib: boolean; sug: boolean; water: boolean }; glass: number; meals: FuelMeal[]; home: 'top' | 'mid' | 'end' | 'off'
-  wrapped: boolean; insights: boolean; active: boolean; prefs: FuelPrefs; fav: string[]; hide: string[]; prices: Record<string, number>; trainAt: string
+  wrapped: boolean; insights: boolean; active: boolean; /** Gegessen und verbraucht gegenüberstellen */ balance?: boolean; /** Tagesziel um Training erhöhen, nur auf ausdrücklichen Wunsch */ burn?: boolean; prefs: FuelPrefs; fav: string[]; hide: string[]; prices: Record<string, number>; trainAt: string
 }
 export interface FoodUnit { name: string; g: number }
 export interface Food extends Row {

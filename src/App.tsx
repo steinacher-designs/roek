@@ -36,7 +36,7 @@ const TemplateView = lazy(LATER.TemplateView); const TemplateEdit = lazy(LATER.T
 const FUEL = () => import('./fuel'); const Fuel = lazy(FUEL)
 const STUDIO = () => import('./studio'); const Studio = lazy(STUDIO); const StudioHost = lazy(() => import('./studio/Host'))
 const COMBAT = () => import('./combat'); const Combat = lazy(COMBAT)
-const Band = lazy(() => import('./band')); const BandHost = lazy(() => import('./band/Host'))
+const Burn = lazy(() => import('./screens/Burn')); const Band = lazy(() => import('./band')); const BandHost = lazy(() => import('./band/Host'))
 const Feedback = lazy(() => import('./screens/Feedback')); const Inbox = lazy(() => import('./screens/Feedback').then(m => ({ default: m.Inbox })))
 const Off = () => <Page><Header title="Derzeit nicht verfügbar" /><Empty title="Diese Funktion ist gerade ausgeschaltet">Deine bisherigen Daten bleiben erhalten.</Empty></Page>
 const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.LetterHost })))
@@ -44,7 +44,7 @@ const LetterHost = lazy(() => import('./ui/letter').then(m => ({ default: m.Lett
 const preload = () => { const l = Object.values(LATER); const next = () => { const f = l.shift(); if (f) void f().catch(() => {}).then(() => setTimeout(next, 30)) }; setTimeout(next, 3600) }
 
 const TABS = [['/', 'Home', House], ['/training', 'Training', Dumbbell], ['/plan', 'Plan', CalendarDays], ['/analyse', 'Analyse', ChartNoAxesColumn], ['/profil', 'Profil', UserRound]] as const
-const tabOf = (p: string) => (p === '/' || p.startsWith('/duo') || p === '/adapt' || (/^\/(fuel|studio)/.test(p) && !p.endsWith('/einstellungen')) ? 0 : /^\/(training|vorlage|teilen|routine|uebung|session|log|scanner|combat)/.test(p) && p !== '/combat/einstellungen' ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
+const tabOf = (p: string) => (p === '/' || p.startsWith('/duo') || p === '/adapt' || (p.startsWith('/band') && p !== '/band/geraet' && p !== '/band/einstellungen') || (/^\/(fuel|studio)/.test(p) && !p.endsWith('/einstellungen')) ? 0 : /^\/(training|vorlage|teilen|routine|uebung|session|log|scanner|combat)/.test(p) && p !== '/combat/einstellungen' ? 1 : p.startsWith('/plan') ? 2 : /^\/(analyse|jahr|rueckblick|aktivitaet)/.test(p) ? 3 : 4)
 
 const Screen = memo(function Screen({ path }: { path: string }) {
   const [, a = '', id = '', x = ''] = path.split('?')[0].split('/').map(decodeURIComponent)
@@ -68,6 +68,7 @@ const Screen = memo(function Screen({ path }: { path: string }) {
     case 'adapt': return flag('adapt') ? <Adapt page={id} /> : <Off />
     case 'fuel': return flag('fuel') ? <Fuel page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
     case 'studio': return flag('studio') ? <Studio page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
+    case 'verbrauch': return flag('energy') ? <Burn page={id} /> : <Off />
     case 'band': return flag('band') ? <Band page={id.split('?')[0]} /> : <Off />
     case 'combat': return flag('combat') ? <Combat page={id} id={x} x={path.split('?')[0].split('/')[4] ?? ''} /> : <Off />
     case 'fotos': return <Photos />

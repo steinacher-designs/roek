@@ -35,15 +35,33 @@ Genaue Variante, Fassung der Herstellersoftware, Sensorkennung, Bild, Lesbarkeit
 
 | Funktion | Stand | Grund |
 |---|---|---|
-| Uhr, Datum, vier Ziffernblätter, Akku, Schritte, Wecker, Pausentimer, Trainingsmodus, Helligkeit, Stealth | gebaut | |
+| Uhr, Datum, vier Zifferblätter, Akku, Schritte, Wecker mit Zeitfenster, Pausentimer, Trainingsmodus, Helligkeit, Stealth | gebaut | |
 | Puls und Ruhepuls | gebaut, vorläufig | Hängt vom unbekannten Sensor ab. Bei unklarem Signal zeigt das Armband keinen Wert. |
 | Schlafdauer | gebaut, vorläufig | Aus Ruhe und Tragezeit geschätzt. Langes ruhiges Liegen kann als Schlaf zählen. |
 | Armheben | gebaut | Wird einmal angelernt, weil die Einbaulage unbekannt ist. Kostet Akku. |
 | Benachrichtigungen vom iPhone | nicht gebaut | Dafür müsste sich das Armband mit den iPhone-Benachrichtigungen koppeln. Die kleine Espruino-Fassung bietet das nicht. Vibriert wird bei Pause, Wecker und Suche. |
 | Sätze selbst erkennen, Wiederholungen zählen, Übungen erkennen | nicht gebaut | Das Armband liefert 15 grobe Bewegungswerte je Sekunde und keine Drehung. Ohne Aufnahmen am echten Gerät wäre jede Zahl geraten. |
-| HRV, Stress | nicht gebaut | Braucht den Abstand einzelner Herzschläge auf wenige Millisekunden genau. 25 Messungen je Sekunde reichen dafür nicht. |
+| HRV | gebaut, Versuch, anfangs aus | Studien mit guten Lichtsensoren zeigen, dass 25 Messungen je Sekunde mit Zwischenwertberechnung genügen [7, 8]. Ob der Sensor des F07 sauber genug misst, ist offen. Gemessen wird nur nachts, unruhige Minuten liefern keinen Wert. Vor dem Verwenden mit einem Brustgurt vergleichen. |
+| Stress | nicht gebaut | Ohne geprüfte HRV wäre der Wert geraten. RØK zeigt Stress, wenn Garmin ihn liefert. |
+| Nickerchen | gebaut, mit Rückfrage | Ruhige Zeit mit niedrigem Puls am Tag. Ob es Schlaf war, bestätigst du. |
 | Schlafphasen | nicht gebaut | Aus Bewegung und Puls alleine nur eine Vermutung. |
-| Eigener Erholungswert | nicht gebaut | RØK ADAPT rechnet schon nachvollziehbar aus Schlaf, Ruhepuls und Belastung. Die Werte des Armbands fließen dort ein. |
+| Erholung, Belastung, Schlafwertung | gebaut, in RØK | Gerechnet wird am Handy. Das Armband zeigt das Ergebnis im Zifferblatt „Heute“. |
+
+## Vergleich mit WHOOP
+
+WHOOP nutzt eigene Sensoren und geschützte Rechenwege. RØK bildet die Idee nach, nicht die Zahlen. Werte beider Systeme lassen sich nicht direkt vergleichen.
+
+| WHOOP | RØK Band |
+|---|---|
+| Recovery | Erholung aus eigenen Vergleichswerten, dieselbe Zahl wie in ADAPT |
+| Strain mit Tagesziel | Belastung 0 bis 20 aus Sätzen, Ausdauer, Puls und Alltag, mit passendem Bereich |
+| Schlafbedarf, Schlafdefizit, Regelmäßigkeit, Wertung | vorhanden |
+| Schlafphasen | nicht vorhanden |
+| Wecker nach Vibration | bis zu 30 Minuten früher, sobald du dich bewegst. Keine Erkennung von Schlafphasen. |
+| Health Monitor | Ruhepuls, Schritte, aktive Minuten, Schlaf, HRV als Versuch, jeweils mit eigenem Bereich |
+| Blutsauerstoff, Hauttemperatur, Atemfrequenz, EKG, Blutdruck | nicht möglich, dafür fehlen Sensoren |
+| Stress Monitor | nur mit Werten von Garmin |
+| Tagebuch mit Auswertung | vorhanden, ab 21 Einträgen |
 
 ## Falls das Aufspielen nicht möglich ist
 Dann bleibt die Herstellersoftware drauf. Ihre Bluetooth-Schnittstelle ist nicht öffentlich beschrieben. Mit den Bildern aus nRF Connect lässt sich sehen, welche Dienste sie anbietet. Schritte und Puls wären eventuell lesbar, ein eigener Trainingsmodus nicht.
@@ -55,3 +73,5 @@ Dann bleibt die Herstellersoftware drauf. Ihre Bluetooth-Schnittstelle ist nicht
 4. forum.espruino.com/conversations/364591
 5. fccid.io/2AONX-F07
 6. Register des Bewegungssensors: Linux-Kernel, `bmc150-accel-core.c`
+7. Choi und Shin 2017, Abtastrate bei Lichtmessung und HRV, Physiological Measurement
+8. Béres und Hejjel 2021, Mindestabtastrate mit Zwischenwertberechnung, Biomedical Signal Processing and Control

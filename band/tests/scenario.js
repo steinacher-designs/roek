@@ -26,7 +26,7 @@ function scenario(RB) {
   a.link(true); say({ t: 'hi' }); run(50); SNAP('koppeln'); say({ t: 'pair', c: '3322', k: 'abcdef0123456789' }); run(50); SNAP('gekoppelt'); say({ t: 'time', s: T0 / 1000, z: 60 }); run(9000); say({ t: 'cfg', c: { to: 900, hr: 0 } })
   d = Math.floor((T0 / 1000 + 3600) / 86400); for (i = 0; i < 90; i++) days[d + '/' + i] = i < 84 ? [0, i % 11 ? 1 : 6, i % 2 ? 0 : 52 + i % 5] : [90, 40, 0]
   tap(); for (i = 0; i < 4; i++) { SNAP('blatt-' + i); say({ t: 'cfg', c: { face: (i + 1) % 4 } }); run(20) }
-  say({ t: 'cfg', c: { goal: 8000 } }); walk = true; run(330000); walk = false; tap(); run(30); SNAP('schritte'); tap(); SNAP('puls'); hold(); run(100); SNAP('puls-misst'); run(16000); SNAP('puls-wert'); run(40000)
+  say({ t: 'cfg', c: { goal: 8000 } }); walk = true; run(330000); walk = false; tap(); run(30); SNAP('heute-leer'); say({ t: 'day', k: d, r: 78, s: 8.4 }); run(20); SNAP('heute'); say({ t: 'cfg', c: { face: 2 } }); for (i = 0; i < 7; i++) tap(); SNAP('blatt-heute'); say({ t: 'cfg', c: { face: 0 } }); tap(); tap(); SNAP('schritte'); tap(); SNAP('puls'); hold(); run(100); SNAP('puls-misst'); run(16000); SNAP('puls-wert'); run(40000)
   tap(); SNAP('schlaf'); tap(); SNAP('training-frei'); tap(); SNAP('pause'); tap(); SNAP('einstellungen'); hold(); for (i = 0; i < 9; i++) { SNAP('menue-' + i); tap() }
   for (i = 0; i < 8; i++) tap(); hold(); run(500)
   say({ t: 'wo', id: 'p1', b: Math.floor(now / 1000), n: 5 }); ['Bankdr\xFCcken|W|1/1|40 kg|8 Wdh.|60', 'Bankdr\xFCcken|A|1/2|82,5 kg|8-10 Wdh.|90', 'Bankdr\xFCcken|A|2/2|82,5 kg|8-10 Wdh.|90', 'Rum\xE4nisches Kreuzheben|A|1/1|100 kg|6 Wdh.|120', 'Plank|A|1/1||45 s|0'].forEach(function (x, i) { say({ t: 'ws', i: i, x: x }) })

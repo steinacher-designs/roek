@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 root = pathlib.Path(__file__).resolve().parents[2]
 src = root / 'node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2'
 TEXT = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '`^~{}|\\<>[]$#@"&;=_*') + 'ÄÖÜäöüßéø·×°–Ø'.replace('–', '\xad')
-FONTS = {'x': (300, 52, '0123456789-'), 'l': (300, 33, '0123456789:,-.'), 'k': (300, 25, '0123456789:,-.'), 'm': (500, 15, TEXT), 's': (450, 12.5, TEXT)}
+FONTS = {'x': (300, 52, '0123456789-'), 'l': (300, 33, '0123456789:,-.'), 'k': (300, 23, '0123456789:,-.'), 'm': (450, 13.5, TEXT), 's': (450, 12, TEXT)}
 def face(w, size):
     f = instantiateVariableFont(TTFont(src), {'wght': w}); f.flavor = None; b = io.BytesIO(); f.save(b); b.seek(0); return ImageFont.truetype(b, size)
 def pack(img):

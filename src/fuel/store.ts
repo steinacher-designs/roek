@@ -8,6 +8,7 @@ import { flag } from '../lib/remote'
 import { may } from '../lib/consent'
 import { download, toCsv } from '../lib/backup'
 import { expectedDuration } from '../lib/stats'
+import { activityBurn, burnIndex, dayBurn, energyCfg, personOf, strengthBurn, unique, type DayBurn } from '../lib/energy'
 import { fuelOf, goalOn, grams, KEYS, NONE, sum, total, trainsOn } from './core'
 import { fromOwn, INGS, LIB, LIBMAP, type Recipe } from './recipes'
 import type { Train } from './planner'
@@ -24,7 +25,19 @@ export function useDay(day: string) {
 }
 export const useRange = (from: string, to: string) => useLiveQuery(() => db.foodlog.where('day').between(from, to, true, true).toArray(), [from, to])
 export const eatenSum = (l: FoodLog[]) => sum(l.filter(e => !e.plan && e.kind !== 'free').map(total))
-export const goalFor = (c: FuelCfg, day: string, d: Pick<Data, 'plan' | 'sessions' | 'activities'>): FuelGoal => goalOn(c, day, trainsOn(day, d))
+export const energyOn = (s: Settings) => energyCfg(s).on && flag('energy')
+type Goaled = Pick<Data, 'plan' | 'sessions' | 'activities' | 'settings' | 'body' | 'bodyWeight'>
+/** Verbrauch durch Training an einem Tag. Für geplante Tage zählt die letzte Einheit mit derselben Vorlage. */
+export function trainBurn(day: string, d: Goaled, today = dayKey()): number {
+  const p = personOf(d.settings, d.body, d.bodyWeight); const S = d.sessions.filter(s => dayKey(s.startedAt) === day); const done = S.reduce((n, s) => n + ((s.energy ?? strengthBurn(s, p))?.kcal ?? 0), 0) + unique(S, d.activities.filter(a => a.day === day)).reduce((n, a) => n + (activityBurn(a, p)?.kcal ?? 0), 0)
+  if (done || day < today) return done; const e = d.plan.filter(x => x.date === day && !x.rest && !x.skipped && x.templateId).map(x => d.sessions.filter(s => s.templateId === x.templateId).sort((a, b) => b.startedAt - a.startedAt)[0]).filter(x => !!x); return e.reduce((n, s) => n + ((s.energy ?? strengthBurn(s, p))?.kcal ?? 0), 0)
+}
+/** Auf Wunsch steigt das Ziel um den Verbrauch im Training. Es sinkt dadurch nie. */
+export function goalFor(c: FuelCfg, day: string, d: Goaled): FuelGoal {
+  const g = goalOn(c, day, trainsOn(day, d)); if (!c.burn || g.kcal == null || !energyOn(d.settings)) return g; const add = Math.round(Math.min(1000, trainBurn(day, d)) / 10) * 10; return add ? { ...g, kcal: g.kcal + add, c: g.c == null ? null : g.c + Math.round(add / 4) } : g
+}
+/** Verbrauch eines ganzen Tages, sofern Kalorienverbrauch eingeschaltet ist */
+export const burnOf = (day: string, d: Data): DayBurn | null => (energyOn(d.settings) ? dayBurn(day, burnIndex(d), personOf(d.settings, d.body, d.bodyWeight)) : null)
 
 /* ---------- Einträge ---------- */
 export const patchDay = async (day: string, p: Partial<FoodDay>) => { const o = await db.fooddays.get(day); await db.fooddays.put({ water: 0, ...o, ...p, id: day }) }

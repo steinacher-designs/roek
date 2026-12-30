@@ -1,39 +1,37 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useActive } from '../lib/active'
-import { isWork } from '../lib/calc'
-import { may } from '../lib/consent'
-import { useData } from '../lib/data'
+import { series } from '../lib/adapt'
 import { db } from '../lib/db'
-import { addDays, dateShort, dayKey, fromKey, hm, num, plural, weekStart } from '../lib/format'
-import { adaptOn } from '../lib/adaptday'
-import { BarC, LineC } from '../ui/charts'
-import { need } from '../ui/consent'
-import { Btn, Card, Empty, Header, Page, Row, Rows, Section, Seg } from '../ui/kit'
-import { back, go, useStore } from '../ui/store'
-import { Demo } from './index'
+import { addDays, dateShort } from '../lib/format'
+import { allOf, correct, NAMES } from '../lib/sources'
+import { normals, type Normal } from '../lib/vital'
+import { LineC } from '../ui/charts'
+import { Btn, Card, NumRow, Row, Rows, Section, Sheet } from '../ui/kit'
+import { useStore } from '../ui/store'
+import { Curve, Hair } from '../ui/vital'
+import { points, SPAN, SpanSeg, type Span } from './Recovery'
 import { band } from './store'
+import { Frame, Hero, useDay } from './Today'
 
-const SPAN = { '7': 7, '30': 30, '90': 91 } as const; const mean = (l: number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null)
-/** Aktivität, Schlaf, Puls und Belastung. Gezeigt wird nur, was gemessen wurde. */
+type Pulse = { date: string; pulse: (number | null)[] }
+const WORD = { in: 'Im üblichen Bereich', low: 'Unter deinem üblichen Bereich', high: 'Über deinem üblichen Bereich' }
+/** Körperwerte mit persönlichem Normalbereich. Gezeigt wird nur, was eine Quelle wirklich geliefert hat. */
 export function Values() {
-  const d = useData(); const b = useStore(band); const demo = b.demo && b.phase === 'on'; const live = !!useActive(); const [span, setSpan] = useState<keyof typeof SPAN>('7'); const n = SPAN[span]; const today = dayKey(); const from = addDays(today, 1 - n)
-  const last = useLiveQuery(async () => (await db.meta.where('id').startsWith('bandday:').toArray()).sort((x, y) => (x.id < y.id ? 1 : -1))[0], [])
-  const all = useMemo(() => (demo ? b.days.flatMap(x => (['steps', 'sleep', 'rhr'] as const).flatMap(key => (x[key] == null ? [] : [{ key, date: x.date, value: x[key]! }]))) : d.body.filter(x => x.key === 'steps' || x.key === 'sleep' || x.key === 'rhr')), [demo, b.days, d.body])
-  const inR = (key: string, a = from, z = today) => all.filter(x => x.key === key && x.date >= a && x.date <= z); const now = { steps: inR('steps'), sleep: inR('sleep'), rhr: inR('rhr') }; const pf = addDays(from, -n); const pt = addDays(from, -1)
-  const day = demo ? b.days.filter(x => x.pulse.some(Boolean)).slice(-1)[0] : last ? { date: last.id.slice(8), ...(last.value as { pulse: (number | null)[]; from: string | null; to: string | null }) } : null
-  const load = useMemo(() => { const m = new Map<string, { k: string; label: string; n: number }>(); for (let i = 0; i < n; i++) { const x = addDays(from, i); const g = n === 7 ? x : weekStart(x); if (!m.has(g)) m.set(g, { k: n === 7 ? fromKey(x).toLocaleDateString('de-DE', { weekday: 'short' }) : dateShort(g), label: n === 7 ? dateShort(x) : `Woche ab ${dateShort(g)}`, n: 0 }) } for (const s of d.sessions) { const x = dayKey(s.startedAt); if (x < from || x > today) continue; const o = m.get(n === 7 ? x : weekStart(x)); if (o) o.n += s.exercises.reduce((k, e) => k + e.sets.filter(y => y.done && isWork(y)).length, 0) } return [...m.values()] }, [d.sessions, from, n, today])
-  const cmp = (k: 'steps' | 'sleep' | 'rhr', fmt: (v: number) => string) => { const a = mean(now[k].map(x => x.value)); const p = inR(k, pf, pt); const q = p.length >= Math.min(4, n / 2) ? mean(p.map(x => x.value)) : null; return a == null ? null : <p className="sub mt-2 px-1">Im Schnitt {fmt(a)}{q != null ? `, davor ${fmt(q)}` : ''}. {plural(now[k].length, 'Tag', 'Tage')} mit Messwerten.</p> }
-  const pts = (l: { date: string; value: number }[]) => l.map(x => ({ x: fromKey(x.date).getTime(), y: Math.round(x.value * 100) / 100 })).sort((x, y) => x.x - y.x); const one = (l: { value: number }[], fmt: (v: number) => string, data: { x: number; y: number }[], h = 180) => (l.length > 1 ? <LineC data={data} fmt={fmt} height={h} /> : <p className="py-5 text-center">{fmt(l[0].value)}</p>)
-  const steps = (v: number) => num(v, 0); const sleep = (v: number) => `${hm(v * 3600)} h`; const bpm = (v: number) => `${num(v, 0)} bpm`; const any = all.length > 0 || !!day
-  if (!demo && !may('health')) return <Page docked={live}><Header title="Werte" onBack={() => back('/band')} /><Empty title="Noch keine Einwilligung"><p>Schlaf, Puls und Schritte sind Gesundheitswerte. RØK übernimmt sie nur, wenn du zustimmst.</p><Btn sm className="mt-5" onClick={() => void need('health')}>Ansehen</Btn></Empty></Page>
-  return <Page docked={live}><Header title="Werte" onBack={() => back('/band')} right={demo ? <Demo /> : undefined} />
-    {!any ? <Empty title="Noch keine Messwerte"><p>Nach dem ersten Abgleich mit dem Armband stehen hier Schritte, Schlaf und Puls.</p></Empty> : <>
-      <Seg label="Zeitraum" value={span} set={setSpan} options={[['7', 'Woche'], ['30', 'Monat'], ['90', '3 Monate']]} />
-      {!!now.steps.length && <Section title="Schritte"><Card className="px-4 pt-3 pb-3">{n === 7 ? <BarC data={now.steps.sort((x, y) => (x.date < y.date ? -1 : 1)).map(x => ({ k: fromKey(x.date).toLocaleDateString('de-DE', { weekday: 'short' }), label: dateShort(x.date), n: x.value }))} fmt={steps} series={[{ key: 'n', name: 'Schritte', color: 'var(--accent)' }]} /> : one(now.steps, steps, pts(now.steps))}</Card>{cmp('steps', steps)}</Section>}
-      {!!now.sleep.length && <Section title="Schlafdauer"><Card className="px-4 pt-3 pb-3">{one(now.sleep, sleep, pts(now.sleep))}</Card>{cmp('sleep', sleep)}</Section>}
-      {!!now.rhr.length && <Section title="Ruhepuls"><Card className="px-4 pt-3 pb-3">{one(now.rhr, bpm, pts(now.rhr))}</Card>{cmp('rhr', bpm)}</Section>}
-      {day && <Section title="Pulsverlauf"><Card className="px-4 pt-3 pb-3"><BarC height={160} data={day.pulse.map((p, h) => ({ k: String(h), label: `${h} bis ${h + 1} Uhr`, n: p ?? undefined }))} fmt={bpm} series={[{ key: 'n', name: 'Puls', color: '#c08066' }]} /></Card><p className="sub mt-2 px-1">{dateShort(day.date)}, Durchschnitt je Stunde.{day.from ? ` Schlaf von ${day.from} bis ${day.to}.` : ''} Lücken bedeuten, dass nicht sicher gemessen werden konnte.</p></Section>}</>}
-    {load.some(x => x.n) && <Section title="Trainingsbelastung"><Card className="px-4 pt-3 pb-3"><BarC height={150} data={load} fmt={v => plural(v, 'Arbeitssatz', 'Arbeitssätze')} series={[{ key: 'n', name: 'Arbeitssätze', color: 'var(--accent)' }]} /></Card><p className="sub mt-2 px-1">Arbeitssätze aus deinem Trainingsbuch.</p></Section>}
-    <Section title="Regeneration"><Rows><Row label="Bereitschaft in ADAPT" sub={adaptOn(d.settings) ? 'Aus Schlaf, Ruhepuls, Belastung und deinen Angaben' : 'ADAPT ist ausgeschaltet'} chevron onClick={() => go(adaptOn(d.settings) ? '/adapt' : '/adapt/einstellungen')} /></Rows><p className="sub mt-2 px-1 leading-relaxed">ADAPT zeigt zu jeder Einschätzung, welche Werte eingeflossen sind und welche fehlen.{demo ? ' Demodaten zählen dort nicht mit.' : ''}</p></Section></Page>
+  const { d, x } = useDay(); const b = useStore(band); const [sel, setSel] = useState<string | null>(null); const l = useMemo(() => normals(x.ix, x.day), [x.ix, x.day]); const cur = l.find(n => n.key === sel); const live = b.phase === 'on' && b.pulse && Date.now() - b.pulse.at < 6e4 ? b.pulse.v : null
+  const last = useLiveQuery(async () => (await db.meta.where('id').startsWith('bandday:').toArray()).sort((p, q) => (p.id < q.id ? 1 : -1))[0], []); const day: Pulse | null = x.demo ? b.days.filter(q => q.pulse.some(Boolean)).slice(-1)[0] ?? null : last ? { date: last.id.slice(8), pulse: (last.value as Pulse).pulse } : null
+  const srcOf = (k: string, at: string | null) => (x.demo ? 'Demodaten' : at ? NAMES[d.body.find(q => q.id === `${k}:${at}`)?.src ?? ''] ?? null : null); const odd = l.filter(n => n.state === 'low' || n.state === 'high')
+  return <Frame title="Körperwerte" demo={x.demo}>
+    {live && <Hero v={live} label="Puls jetzt" sub="Schläge pro Minute, vom Armband" />}
+    {!l.length && !day && !live ? <p className="mt-4 px-1 leading-relaxed text-[var(--ink-2)]">Noch keine Messwerte. Nach dem ersten Abgleich mit dem Armband, Garmin oder Apple Health stehen sie hier.</p> : <>
+      {!!l.length && <Card className={`rows ${live ? 'mt-7' : 'mt-1'}`}>{l.map(n => <button key={n.key} className="press w-full text-left px-[18px] py-3.5 block" onClick={() => setSel(n.key)}><span className="flex justify-between items-baseline gap-3"><span>{n.label}</span><span className="text-[21px] tracking-[-.03em]">{n.v == null ? '–' : n.fmt(n.v)}</span></span><span className="block mt-2.5"><Hair v={n.n >= 14 || n.v != null ? n.v : null} min={Math.max(0, n.lo - (n.hi - n.lo))} max={n.hi + (n.hi - n.lo)} band={n.n >= 14 ? [n.lo, n.hi] : null} tone={n.state === 'low' || n.state === 'high' ? '#c0ab83' : undefined} /></span><span className="sub flex justify-between gap-3 mt-1.5"><span>{n.state ? WORD[n.state] : n.v == null ? 'Heute nicht gemessen' : n.n < 14 ? `Bereich ab 14 Werten, bisher ${n.n}` : 'Heute bis jetzt'}</span><span>{srcOf(n.key, n.day)}</span></span></button>)}</Card>}
+      {odd.length >= 2 && <p className="mt-4 px-1 leading-relaxed text-[15px]">{odd.length} Werte liegen heute außerhalb dessen, was für dich üblich ist. Das kann viele harmlose Gründe haben. Wenn du dich krank fühlst, schon dich und hol dir ärztlichen Rat.</p>}
+      {day && day.pulse.some(Boolean) && <Section title="Pulsverlauf"><Card className="px-[18px] pt-4 pb-3.5"><Curve hr={day.pulse} label={`Puls am ${dateShort(day.date)}`} /></Card><p className="sub mt-2 px-1">{dateShort(day.date)} von 0 bis 24 Uhr, Durchschnitt je Stunde. Lücken bedeuten, dass nicht sicher gemessen werden konnte.</p></Section>}</>}
+    <p className="sub mt-6 px-1 leading-relaxed">Dein üblicher Bereich entsteht aus deinen letzten 45 Tagen. Stress, Blutsauerstoff und Hauttemperatur kann das Armband nicht verlässlich messen. Stress erscheint, wenn Garmin ihn liefert. Das Armband ist kein Medizinprodukt.</p>
+    {cur && <Detail n={cur} x={x} onClose={() => setSel(null)} />}</Frame>
+}
+const UNIT: Record<string, string> = { rhr: 'bpm', hrv: 'ms', sleep: 'h', steps: '', amin: 'min' }
+function Detail({ n, x, onClose }: { n: Normal; x: ReturnType<typeof useDay>['x']; onClose: () => void }) {
+  const [span, setSpan] = useState<Span>('30'); const { d } = useDay(); const at = n.day ?? x.day; const e = d.body.find(q => q.id === `${n.key}:${at}`); const all = Object.entries(allOf(e)); const l = points(series(x.ix, n.key, addDays(x.day, 1 - SPAN[span]), x.day, x.cfg, x.k))
+  return <Sheet title={n.label} sub={n.n >= 14 ? `Üblich: ${n.fmt(n.lo)} bis ${n.fmt(n.hi)}` : undefined} onClose={onClose}>{l.length > 1 ? <LineC data={l} fmt={n.fmt} height={180} /> : <p className="sub py-3">Noch zu wenig Werte für einen Verlauf.</p>}<div className="-mt-4"><SpanSeg v={span} set={setSpan} /></div>
+    {!x.demo && <><Rows className="mt-5">{all.map(([s, v]) => <Row key={s} label={NAMES[s] ?? s} sub={s === e?.src && all.length > 1 ? 'Dieser Wert zählt' : undefined} value={n.fmt(v!)} />)}{n.key in UNIT && <NumRow label={n.day === x.day || !n.day ? 'Für heute korrigieren' : `${dateShort(at)} korrigieren`} unit={UNIT[n.key]} step={n.key === 'sleep' ? 0.25 : 1} mode={n.key === 'sleep' ? undefined : 'int'} value={e?.src === 'own' ? e.value : null} set={v => void correct(n.key, at, v)} />}</Rows>{e?.src === 'own' && <Btn kind="soft" className="w-full mt-3" onClick={() => void correct(n.key, at, null)}>Korrektur zurücknehmen</Btn>}</>}</Sheet>
 }

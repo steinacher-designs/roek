@@ -9,6 +9,7 @@ import { deloadWeek } from './deload'
 import { dayKey, uid } from './format'
 import { flag, remote } from './remote'
 import { may } from './consent'
+import { maxHrOf } from './energy'
 import { DEFAULT_ADAPT, index, learn, muscles, propose, readiness, type Change, type Learned, type Proposal } from './adapt'
 
 /* Übernommene Anpassungen eines Tages. Sie liegen neben Vorlage und Plan und lassen sich zurücknehmen. */
@@ -25,10 +26,10 @@ let cache: { s: unknown; a: unknown; b: unknown; c: string; k: Learned } | null 
 export function useAdapt(d: Data, pick?: { template?: Template | null; entry?: PlanEntry | null }) {
   const cfg = d.settings.adapt ?? DEFAULT_ADAPT; const on = adaptOn(d.settings); const day = dayKey(); const c = JSON.stringify(cfg) + stravaOk(); const log = useLiveQuery(read, []) ?? []
   const base = useMemo(() => {
-    if (!on) return null; const ix = index({ sessions: d.sessions, activities: d.activities, body: d.body, maxHr: d.settings.maxHr }, cfg, stravaOk())
+    if (!on) return null; const ix = index({ sessions: d.sessions, activities: d.activities, body: d.body, maxHr: maxHrOf(d.settings), move: !!d.settings.ext.band && flag('band') }, cfg, stravaOk())
     const k = cache && cache.s === d.sessions && cache.a === d.activities && cache.b === d.body && cache.c === c + day ? cache.k : learn(ix, cfg, day); cache = { s: d.sessions, a: d.activities, b: d.body, c: c + day, k }
     return { ix, k, ready: readiness(ix, day, cfg, k), rec: muscles(ix, day, k) }
-  }, [on, d.sessions, d.activities, d.body, d.settings.maxHr, c, day]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [on, d.sessions, d.activities, d.body, d.settings.maxHr, d.settings.energy?.born, d.settings.ext.band, c, day]) // eslint-disable-line react-hooks/exhaustive-deps
   const entry = pick ? pick.entry ?? null : d.plan.filter(p => p.date === day && !p.rest && planState(p) === 'open').sort((a, b) => a.order - b.order)[0] ?? null
   const template = pick?.template ?? d.templates.find(t => t.id === entry?.templateId) ?? null
   const proposal = useMemo(() => (base && cfg.suggest ? propose(base.ix, base.ready, base.rec, d, { template, entry }, day) : null), [base, cfg.suggest, d.plan, d.templates, d.exercises, d.settings, d.location, template, entry?.id, day]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,8 +68,11 @@ export async function forgetAdapt(o: { garmin: boolean }) {
   await db.meta.delete(KEY); await db.sessions.filter(s => !!s.adapt).modify(s => { s.adapt = s.adapt?.ease ? { id: '', score: null, ease: true } : null }); cache = null
   const s = await db.settings.get('main'); if (s) await patchSettings({ adapt: null, ext: { ...s.ext, adapt: false } })
 }
-const HEALTH = ['c:sq', 'c:feel', 'c:mot', 'c:areas', 'c:pain', 'c:hurt', 'c:sleep', 'c:energy', 'c:sore', 'score', 'stress', 'bb', 'sleep', 'hrv', 'rhr', 'steps', 'kcal']
-export const hasHealth = async () => (await db.body.where('key').anyOf(HEALTH).count()) > 0
+/** Werte und Tagebuch aus RØK Band */
+export const VITAL = ['bed', 'wake', 'eff', 'amin', 'nap', 'j:coffee', 'j:alcohol', 'j:stress', 'j:food', 'j:water']
+const HEALTH = [...VITAL, 'c:sq', 'c:feel', 'c:mot', 'c:areas', 'c:pain', 'c:hurt', 'c:sleep', 'c:energy', 'c:sore', 'score', 'stress', 'bb', 'sleep', 'hrv', 'rhr', 'steps', 'kcal']
+const health = async () => [...(await db.body.where('key').anyOf(HEALTH).toArray()), ...(await db.body.where('key').startsWith('j:own:').toArray())]
+export const hasHealth = async () => (await health()).length > 0
 /** Alle Gesundheits- und Regenerationswerte löschen, auch in der Sicherung */
-export async function forgetHealth() { await forgetAdapt({ garmin: true }); for (const b of await db.body.where('key').anyOf(HEALTH).toArray()) await remove('body', b.id) }
+export async function forgetHealth() { await forgetAdapt({ garmin: true }); for (const b of await health()) await remove('body', b.id); await db.meta.where('id').startsWith('bandday:').delete() }
 export const painToday = (d: Pick<Data, 'body'>, day = dayKey()) => d.body.some(b => b.id === `c:pain:${day}` && b.value === 1)

@@ -1,6 +1,6 @@
 # RØK Band
 
-Eigene Software für das Fitnessarmband F07 und die freiwillige Verbindung mit RØK. Stand: 29. Dezember 2026, Bandsoftware 0.1.0.
+Eigene Software für das Fitnessarmband F07 und die freiwillige Verbindung mit RØK. Stand: 30. Dezember 2026, Bandsoftware 0.2.0.
 
 **Noch auf keinem echten Armband gelaufen.** Geprüft ist alles am Computer, siehe unten.
 

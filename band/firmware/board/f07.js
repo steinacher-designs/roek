@@ -79,9 +79,9 @@ var H = {
   load: rd, save: function (n, v) { if (v === null) S.erase(ST + n); else S.write(ST + n, v) },
   // Trainingsplan: ein Satz je 64 Byte. Zwei Plätze, damit eine Änderung den laufenden Plan nicht stört.
   planNew: function (f) { fw(null, (8 + f * 2) * 4096); fw(null, (9 + f * 2) * 4096) }, planSet: function (f, i, s) { if (i > 127) return; while (s.length < 64) s += '\0'; fw(s.substr(0, 64), (8 + f * 2) * 4096 + i * 64) }, plan: function (f, i) { if (i > 127) return null; var s = fr(64, (8 + f * 2) * 4096 + i * 64), e; if (s[0] === '\xff') return null; e = s.indexOf('\0'); return e < 0 ? s : s.substr(0, e) },
-  // Ein Tag: 288 Einträge zu 4 Byte, drei Tage je Seite, acht Seiten im Kreis. Am Ende der Seite steht, welche drei Tage es sind.
-  rec: function (k, i, r) { var t = Math.floor(k / 3), a = t % 8 * 4096; if (day3(a) !== t) { fw(null, t % 8 * 4096); fw(E.toString([t & 255, t >> 8, 0, 0]), a + 3456) } fw(E.toString([r[0] & 255, r[0] >> 8, r[1], r[2]]), a + k % 3 * 1152 + i * 4) },
-  get: function (k, i) { var t = Math.floor(k / 3), a = t % 8 * 4096, s; if (day3(a) !== t) return null; s = fr(4, a + k % 3 * 1152 + i * 4); if (s === '\xff\xff\xff\xff') return null; return [s.charCodeAt(0) | s.charCodeAt(1) << 8, s.charCodeAt(2), s.charCodeAt(3)] },
+  // Ein Tag: 288 Einträge zu 4 Byte (Schritte 10 Bit, Schlagschwankung 6 Bit in Schritten von 3 ms, Bewegung, Puls), drei Tage je Seite, acht Seiten im Kreis. Am Ende der Seite steht, welche drei Tage es sind.
+  rec: function (k, i, r) { var t = Math.floor(k / 3), a = t % 8 * 4096; if (day3(a) !== t) { fw(null, t % 8 * 4096); fw(E.toString([t & 255, t >> 8, 0, 0]), a + 3456) } fw(E.toString([r[0] & 255, r[0] >> 8 | RBR((r[3] || 0) / 3) << 2, r[1], r[2]]), a + k % 3 * 1152 + i * 4) },
+  get: function (k, i) { var t = Math.floor(k / 3), a = t % 8 * 4096, s; if (day3(a) !== t) return null; s = fr(4, a + k % 3 * 1152 + i * 4); if (s === '\xff\xff\xff\xff') return null; k = s.charCodeAt(1); return [s.charCodeAt(0) | (k & 3) << 8, s.charCodeAt(2), s.charCodeAt(3), (k >> 2) * 3] },
   // Puls des laufenden Trainings, immer vier Werte auf einmal
   hrNew: function () { fw(null, 12 * 4096) }, hrAdd: function (o, s) { fw(s, 12 * 4096 + o) }, hrGet: function () { var s = fr(480, 12 * 4096), e = s.indexOf('\xff'); return e < 0 ? s : s.substr(0, e) },
   batt: function () { var v = 4.2 / 0.18 * analogRead(PIN.BAT); return { p: Math.max(0, Math.min(100, Math.round((v - 3.5) / 0.0069))), c: !!PIN.CHG.read() } }, // prüfen: Kennlinie

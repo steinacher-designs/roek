@@ -5,7 +5,8 @@ import { db } from '../lib/db'
 import { addDays, dateLong, dateShort, dayKey, num, uid } from '../lib/format'
 import { Btn, Chips, Label, Row, Rows, Sheet, Text } from '../ui/kit'
 import { go, toast } from '../ui/store'
-import { burned, addEntries, changeAmount, copies, drop, eatenSum, goalFor, noteFood, patchDay, useDay, useFuel, useRecipes } from './store'
+import { round, type DayBurn } from '../lib/energy'
+import { burned, burnOf, addEntries, changeAmount, copies, drop, eatenSum, goalFor, noteFood, patchDay, useDay, useFuel, useRecipes } from './store'
 import { dayState, gr, hasGoal, kcal, mealsOn, sum, total, trainsOn, type Sum } from './core'
 import { AddFlow, Bar, BigNum, MACRO, macros, NutTable, Ring, unitsOf } from './ui'
 import { StillEat } from './Suggest'
@@ -14,7 +15,7 @@ import { need } from '../ui/consent'
 const title = (day: string) => { const t = dayKey(); return day === t ? 'Heute' : day === addDays(t, -1) ? 'Gestern' : day === addDays(t, 1) ? 'Morgen' : dateLong(day) }
 export function DayView({ day }: { day: string }) {
   const { d, cfg } = useFuel(); const { log, row, ready } = useDay(day); const [add, setAdd] = useState<string | null>(null); const [open, setOpen] = useState<string | null>(null); const [meal, setMeal] = useState<string | null>(null); const [all, setAll] = useState(false); const [ask, setAsk] = useState(false); const [dir, setDir] = useState(0); const pick = useRef<HTMLInputElement>(null)
-  const goal = useMemo(() => goalFor(cfg, day, d), [cfg, day, d.plan, d.sessions, d.activities]); const s = useMemo(() => eatenSum(log), [log]); const pl = useMemo(() => sum(log.filter(e => e.plan && e.kind !== 'free').map(total)), [log]); const st = dayState(cfg, log, row?.state); const act = cfg.active ? burned(day, d) : null; const training = trainsOn(day, d)
+  const goal = useMemo(() => goalFor(cfg, day, d), [cfg, day, d.plan, d.sessions, d.activities]); const s = useMemo(() => eatenSum(log), [log]); const pl = useMemo(() => sum(log.filter(e => e.plan && e.kind !== 'free').map(total)), [log]); const st = dayState(cfg, log, row?.state); const eb = useMemo(() => (cfg.active || cfg.balance ? burnOf(day, d) : null), [cfg.active, cfg.balance, day, d.sessions, d.activities, d.body, d.settings]); const act = cfg.active && !eb ? burned(day, d) : null; const training = trainsOn(day, d)
   const to = (n: number) => { setDir(n); go(`/fuel/tag/${addDays(day, n)}`, true) }; const g = useRef<{ x: number; y: number; on: boolean | null } | null>(null); const box = useRef<HTMLDivElement>(null); const moved = useRef(-1e9)
   const swipe = {
     // Nach dem Wischen kommt oft noch ein Klick, der nichts öffnen soll
@@ -34,6 +35,7 @@ export function DayView({ day }: { day: string }) {
       <div className="grid grid-cols-3 gap-4 mt-6 px-1">{(['p', 'c', 'f'] as const).map(k => <Bar key={k} label={{ p: 'Protein', c: 'Kohlenhydrate', f: 'Fett' }[k]} v={s.n[k]} goal={goal[k]} miss={s.missing.has(k)} color={MACRO[k]} />)}</div>
       {(cfg.show.fib || cfg.show.sug) && <div className="grid grid-cols-3 gap-4 mt-5 px-1">{cfg.show.fib && <Bar label="Ballaststoffe" v={s.n.fib} goal={goal.fib} miss={s.missing.has('fib')} color="rgba(233,232,225,.6)" />}{cfg.show.sug && <Bar label="Zucker" v={s.n.sug} goal={goal.sug} miss={s.missing.has('sug')} color="rgba(233,232,225,.6)" />}</div>}
       {cfg.show.water && <Water day={day} v={row?.water ?? 0} goal={goal.water} cfg={cfg} />}
+      {eb && (cfg.active || cfg.balance) && day <= dayKey() && <Burned b={eb} eaten={s.n.kcal} full={st === 'full'} bal={!!cfg.balance} />}
       {act && <Rows className="mt-4"><Row label={`${kcal(act.kcal)} kcal bei Aktivitäten`} sub={`${act.from.join(', ')}. Wird nicht mit deinem Ziel verrechnet.`} /></Rows>}
       {ready && !hasGoal(goal) && !cfg.goals.length && <Rows className="mt-4"><Row label="Tagesziele festlegen" sub="Freiwillig, FUEL geht auch ohne" chevron onClick={() => go('/fuel/ziele')} /></Rows>}
       <div className="mt-7 grid gap-2.5">{mealsOn(cfg).concat(cfg.meals.filter(m => !m.on && log.some(e => e.meal === m.id))).map(m => { const l = log.filter(e => e.meal === m.id); const t = sum(l.filter(e => e.kind !== 'free').map(total)); return <div key={m.id} className="glass overflow-hidden"><div className="flex items-center pl-[18px] pr-1.5 min-h-[58px]"><button className="flex-1 min-w-0 text-left press py-3" onClick={() => (l.length ? setMeal(m.id) : setAdd(m.id))}><span className="h3">{m.name}</span>{!!l.length && t.count > 0 && <span className="sub ml-2.5">{kcal(t.n.kcal)} kcal{t.missing.has('kcal') ? ' und mehr' : ''}</span>}</button><button className="press w-12 h-12 grid place-items-center rounded-full" aria-label={`Zu ${m.name} hinzufügen`} onClick={() => setAdd(m.id)}><Plus size={21} strokeWidth={1.6} /></button></div>
@@ -42,6 +44,11 @@ export function DayView({ day }: { day: string }) {
       <Rows className="mt-3"><Row label="Auswertung" onClick={() => go('/fuel/statistik')} />{day <= dayKey() && st !== 'none' && <Row label={st === 'full' ? 'Tag ist vollständig' : 'Tag als vollständig markieren'} sub={st === 'full' ? 'Zählt in der Auswertung' : 'Unvollständige Tage zählen nicht in den Durchschnitt'} value={st === 'full' ? <Check size={18} strokeWidth={1.8} /> : undefined} chevron={false} onClick={() => void patchDay(day, { state: st === 'full' ? 'open' : 'done' })} />}<CopyDay day={day} log={log} /></Rows>
     </div></div>
     {add && <AddFlow cfg={cfg} day={day} meal={add} onClose={() => setAdd(null)} />}{cur && <EntrySheet key={cur.id} e={cur} cfg={cfg} onClose={() => setOpen(null)} />}{meal && <MealSheet cfg={cfg} day={day} meal={meal} log={log.filter(e => e.meal === meal)} onClose={() => setMeal(null)} />}{all && <AllSheet s={s} onClose={() => setAll(false)} />}{ask && <StillEat day={day} onClose={() => setAsk(false)} />}</>
+}
+/** Gegessen und verbraucht. Der Unterschied erscheint nur bei vollständigen, vergangenen Tagen, sonst wäre er irreführend. */
+function Burned({ b, eaten, full, bal }: { b: DayBurn; eaten: number | null; full: boolean; bal: boolean }) {
+  const r = (v: number) => kcal(round(v)); const past = b.day < dayKey(); const dif = bal && past && full && b.total != null && eaten != null ? eaten - b.total : null
+  return <Rows className="mt-4"><Row label="Verbraucht" sub={`Davon ${r(b.active)} aktiv, geschätzt`} value={b.total == null ? `${r(b.active)} kcal` : `${r(b.total)} kcal`} chevron onClick={() => go('/verbrauch')} />{bal && <Row label="Energiebilanz" sub={dif != null ? 'Gegessen minus verbraucht' : b.total == null ? 'Dafür fehlen Angaben für den Grundumsatz' : past ? 'Erscheint, wenn der Tag vollständig eingetragen ist' : 'Erscheint, wenn der Tag vorbei ist'} value={dif == null ? undefined : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${r(Math.abs(dif))} kcal`} />}</Rows>
 }
 const AllSheet = ({ s, onClose }: { s: Sum; onClose: () => void }) => <Sheet title="Nährwerte des Tages" onClose={onClose}><NutTable n={s.n} missing={s.missing} />{s.missing.size > 0 && s.count > 0 && <p className="sub mt-3 leading-relaxed">„Mindestens“ heißt: Bei manchen Einträgen fehlt diese Angabe.</p>}</Sheet>
 export function Entry({ e, open }: { e: FoodLog; open: () => void }) {

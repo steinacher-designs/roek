@@ -42,6 +42,15 @@ describe('Pulsmessung', () => {
   it('liefert bei reinem Rauschen und ohne Signal keinen Wert', () => { let n = 0; for (let i = 0; i < 40; i++) n += run(() => 0.5 + rnd() * 0.004, 60).length; expect(n / (40 * 27)).toBeLessThan(0.02); expect(run(() => 0.5)).toEqual([]) })
 })
 
+describe('Schlagschwankung, Versuch', () => {
+  const E = {}; const H = { g: {}, conv: () => 0 }; const n = () => 0; const { RBBeat } = makeCore(H, E, n, n, n, n) as unknown as { RBBeat: new () => { push: (v: number, t: number) => void; end: () => [number, number] | null; bad: number } }
+  const gauss = (() => { let s = 11; const u = () => (s = (s * 16807) % 2147483647) / 2147483647; return () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()) })()
+  /** Künstlicher Lichtpuls mit bekannten Schlagabständen. jitter: Ungenauigkeit des Taktgebers in ms */
+  const run = (rr: number, sd: number, noise: number, jitter = 0, bad = 0) => { const at = [0]; const iv: number[] = []; while (at[at.length - 1] < 62000) { const x = rr + gauss() * sd; iv.push(x); at.push(at[at.length - 1] + x) } let q = 0; for (let i = 1; i < iv.length; i++) q += (iv[i] - iv[i - 1]) ** 2; const true_ = Math.sqrt(q / (iv.length - 1)); const b = new RBBeat(); let k = 0; for (let t = 0; t < 60000; t += 40) { const tt = t + Math.abs(gauss()) * jitter; while (at[k + 1] <= tt) k++; const p = tt - at[k]; b.push(0.5 + 0.004 * Math.exp(-(((p - 180) / 90) ** 2)) + 0.0012 * Math.exp(-(((p - 420) / 110) ** 2)) + gauss() * noise, tt) } b.bad = bad; return { true_, r: b.end() } }
+  it('trifft bekannte Werte auf wenige Millisekunden', () => { for (const [rr, sd] of [[1100, 40], [1000, 25], [900, 60]]) { const { true_, r } = run(rr, sd, 0.00005, 2); expect(r).not.toBeNull(); expect(Math.abs(r![1] - true_)).toBeLessThan(true_ * 0.2 + 4); expect(Math.abs(r![0] - 60000 / rr)).toBeLessThanOrEqual(2) } })
+  it('ohne sauberes Signal oder mit Bewegung gibt es keinen Wert', () => { expect(run(1000, 30, 0.004).r).toBeNull(); expect(run(1000, 30, 0.00005, 2, 9).r).toBeNull(); const b = new RBBeat(); for (let i = 0; i < 1500; i++) b.push(0.5, i * 40); expect(b.end()).toBeNull() })
+})
+
 describe('Tageswerte', () => {
   beforeEach(async () => { await db.body.clear(); await db.meta.clear() })
   const quiet = (i: number): FiveMin => [0, 0, i % 2 ? 0 : 55]; const busy = (): FiveMin => [40, 40, 80]; const k = 20000
@@ -49,10 +58,15 @@ describe('Tageswerte', () => {
     const before = Array.from({ length: 288 }, (_, i) => (i >= 276 ? quiet(i) : busy())); const day = Array.from({ length: 288 }, (_, i) => (i < 72 ? quiet(i) : i < 200 ? busy() : null)); const v = dayValues(k, day, before)
     expect(v.sleep).toBeGreaterThan(6.4); expect(v.sleep).toBeLessThan(7.6); expect(v.rhr).toBe(55); expect(v.steps).toBe(128 * 40); expect(v.pulse[23]).toBeNull(); expect(v.pulse[3]).toBe(55)
   })
+  it('Zeiten, Ruhe, aktive Minuten und Nickerchen', () => {
+    const before = Array.from({ length: 288 }, (_, i) => (i >= 276 ? quiet(i) : busy())); const day = Array.from({ length: 288 }, (_, i): FiveMin => (i < 72 ? [0, 0, i % 2 ? 0 : 55, i % 6 === 0 ? 48 : 0] : i >= 168 && i < 175 ? [0, 1, 58] : i >= 200 && i < 206 ? [520, 90, 110] : busy())); const v = dayValues(k, day, before)
+    expect(v.nap).toMatchObject({ from: '14:00', h: 0.58 }); expect(v.amin).toBe(30); expect(v.hrv).toBe(48); expect(v.bed! / 60).toBeGreaterThan(4.5); expect(v.wake! / 60).toBeLessThan(12.6); expect(v.eff).toBeGreaterThan(90)
+    expect(dayValues(k, day.map(x => (x && x[2] === 58 ? [0, 1, 80] : x)) as FiveMin[], before).nap).toBeNull()
+  })
   it('ohne getragenes Armband entstehen keine Werte', () => { const n = Array.from({ length: 288 }, () => null); expect(dayValues(k, n, n)).toMatchObject({ steps: null, sleep: null, rhr: null }); const table = Array.from({ length: 288 }, () => [0, 0, 0] as FiveMin); expect(dayValues(k, table, table)).toMatchObject({ sleep: null, rhr: null }) })
   it('Werte anderer Geräte werden nie überschrieben', async () => {
     await db.body.bulkPut([{ id: 'sleep:2024-10-04', key: 'sleep', date: '2024-10-04', value: 8, src: 'garmin' }, { id: 'steps:2024-10-04', key: 'steps', date: '2024-10-04', value: 1, src: 'band' }] as never[]); const day = { date: '2024-10-04', steps: 900, sleep: 6, from: '23:00', to: '05:00', rhr: 52, pulse: [60], worn: 900 }; await keepDays([day])
-    expect((await db.body.get('sleep:2024-10-04'))!.value).toBe(8); expect((await db.body.get('steps:2024-10-04'))!.value).toBe(900); expect(await db.body.get('rhr:2024-10-04')).toMatchObject({ value: 52, src: 'band' })
+    expect((await db.body.get('sleep:2024-10-04'))).toMatchObject({ value: 8, src: 'garmin', all: { garmin: 8, band: 6 } }); expect((await db.body.get('steps:2024-10-04'))!.value).toBe(900); expect(await db.body.get('rhr:2024-10-04')).toMatchObject({ value: 52, src: 'band' })
   })
   it('Rückblick: nur Werte vom Armband und erst ab sieben Tagen', () => { const l = (n: number, src: string) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, key: 'steps', date: `2026-11-${String(i + 1).padStart(2, '0')}`, value: 8000, src })) as never[]; const r = { from: '2026-11-01', to: '2026-11-30' }; expect(everyday(l(6, 'band'), r)).toBeNull(); expect(everyday(l(20, 'garmin'), r)).toBeNull(); expect(everyday(l(9, 'band'), r)).toMatchObject({ kind: 'list', items: [['Schritte', '8.000']] }) })
 })

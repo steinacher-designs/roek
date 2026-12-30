@@ -37,3 +37,22 @@ function RBPulse(H) {
     return RBR((c + v) / 2)
   }
 }
+
+/** Versuch: Abstände der Herzschläge aus Lichtwerten mit Zeitstempel, für die Schwankung von Schlag zu Schlag (RMSSD).
+   Der Scheitel wird zwischen den Messpunkten berechnet. Studien mit guten Sensoren zeigen, dass 25 Werte je Sekunde so genügen.
+   Ob der Sensor des F07 dafür sauber genug misst, ist offen. Unruhige Minuten liefern deshalb keinen Wert. */
+function RBBeat() {
+  var dc = null, a = 0, b = 0, y1 = 0, y2 = 0, t1 = 0, t2 = 0, top = 0, n = 0, pt = 0, pi = 0, sum = 0, m = 0, miss = 0, tot = 0, cnt = 0
+  this.bad = 0
+  this.push = function (v, t) {
+    var d, p, q; if (dc === null) dc = v; dc += (v - dc) * 0.06; a += (v - dc - a) * 0.5; b += (a - b) * 0.5; n++; top *= 0.996
+    if (n > 50 && y1 > 0 && y1 >= y2 && y1 > b && y1 > top * 0.55 && t1 - pt > 300) {
+      if (y1 > top) top = y1; d = y2 - 2 * y1 + b; p = t1 + (d ? 0.5 * (y2 - b) / d : 0) * (t - t2) / 2
+      if (pt) { q = p - pt; if (q > 1600 || (pi && (q > pi * 1.3 || q < pi * 0.7))) { miss++; pi = miss > 3 ? 0 : pi; if (q <= 1600 && !pi) pi = q } else { if (pi) { sum += (q - pi) * (q - pi); m++ } pi = q; tot += q; cnt++ } }
+      pt = p
+    } else if (n <= 50 && b > top) top = b
+    y2 = y1; y1 = b; t2 = t1; t1 = t
+  }
+  /** [Puls, RMSSD in ms] oder null */
+  this.end = function () { if (cnt < 35 || miss * 8 > cnt || this.bad > 3) return null; var h = RBR(60000 * cnt / tot), r = Math.sqrt(sum / m); return h < 38 || h > 110 || r < 5 || r > 189 ? null : [h, RBR(r)] }
+}

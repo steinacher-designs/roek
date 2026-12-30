@@ -10,6 +10,8 @@ Espruino 2v05 (klein)         RØK im Browser
                    └──── Bluetooth ───┘
 ```
 
+Erholung, Belastung und Schlafwertung rechnet nur RØK (`src/lib/vital.ts`, `src/lib/adapt.ts`). Das Armband bekommt das Ergebnis.
+
 `firmware/core` kennt keine Bauteile. Derselbe Code läuft im Armband, im Simulator und in RØK bei der Auswertung. So rechnen alle drei gleich.
 
 ## Ohne Handy
@@ -23,7 +25,7 @@ Das Armband speichert je fünf Minuten Schritte, Bewegung und Puls, gut drei Woc
 5. Nach dem Training ordnet RØK den Puls über Kennung oder Uhrzeit zu.
 
 ## Tageswerte in RØK
-Schritte, Schlaf und Ruhepuls liegen dort, wo auch die Werte von Garmin und Apple Health liegen. Werte anderer Geräte werden nie überschrieben. Gespeichert wird nur mit Einwilligung zu Gesundheitsdaten. Werte aus dem Simulator sind gekennzeichnet und werden nicht gespeichert.
+Schritte, Schlaf und Ruhepuls liegen dort, wo auch die Werte von Garmin und Apple Health liegen. Welche Quelle an einem Tag zählt, entscheidet `src/lib/sources.ts`. Die übrigen Werte bleiben als Vergleich erhalten. Gespeichert wird nur mit Einwilligung zu Gesundheitsdaten. Werte aus dem Simulator sind gekennzeichnet und werden nicht gespeichert.
 
 ## Speicherplan am Armband
 Kleine Dateien (Schriften, Einstellungen, wartende Trainings) liegen im Dateispeicher von Espruino, 64 KB. Der feste Bereich in Bank 2 ab 0x4b000 hat 27 Seiten zu 4 KB:
@@ -50,6 +52,7 @@ Bluetooth-Dienst Nordic UART, eine JSON-Zeile je Nachricht. Beim ersten Mal zeig
 | `wo`, `ws`, `pos`, `end` | Plan, Satz, Stelle und Pause, Ende |
 | `ak`, `gw`, `dw` | bestätigter Satz erhalten, Trainings holen, löschen |
 | `get`, `up` | Tageswerte holen, Update |
+| `day` | Erholung und Belastung von heute fürs Zifferblatt |
 
 | Armband an Handy | |
 |---|---|

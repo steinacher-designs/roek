@@ -1,6 +1,7 @@
 import { db } from './db'
 import { ingest, type Incoming, type IngestResult } from './cloud'
 import { dayKey } from './format'
+import { putBody } from './sources'
 import { may } from './consent'
 
 /** Werte aus Apple Health. Gleicher Aufbau für den Dateiimport heute und die spätere iPhone-App. */
@@ -10,9 +11,8 @@ export interface HealthBridge { available: () => Promise<boolean>; request: () =
 export const bridge = (): HealthBridge | null => (globalThis as { RoekHealth?: HealthBridge }).RoekHealth ?? null
 
 export async function storeHealth(s: HealthSnapshot): Promise<IngestResult & { values: number }> {
-  // Direkt von Garmin gelieferte Tage nicht durch Apple-Werte ersetzen
-  const have = new Map((await db.body.bulkGet(s.values.map(v => `${v.key}:${v.date}`))).filter(x => !!x).map(x => [x!.id, x!.src]))
-  const l = !may('health') ? [] : s.values.filter(v => have.get(`${v.key}:${v.date}`) !== 'garmin'); if (l.length) await db.body.bulkPut(l.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'apple' })))
+  // Liefern mehrere Geräte denselben Tag, entscheidet sources.ts
+  const l = !may('health') ? [] : s.values; await putBody(l, 'apple')
   await db.meta.put({ id: 'last:apple', value: Date.now() }); return { ...(await ingest(s.workouts, 'apple')), values: l.length }
 }
 export async function syncNative(): Promise<(IngestResult & { values: number }) | null> { const b = bridge(); if (!b || !(await b.available())) return null; const last = (await db.meta.get('last:apple'))?.value as number | undefined; return storeHealth(await b.read(last ? last - 3 * 864e5 : Date.now() - 90 * 864e5)) }

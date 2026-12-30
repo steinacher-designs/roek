@@ -1,14 +1,15 @@
 import { createBand, VERSION } from './device.js'
 import { BandClient } from '../link/client.js'
-const $ = id => document.getElementById(id); const FACE = ['Klar', 'Linie', 'Zeiger', 'Werte']; const SETS = [['Bankdrücken', 'W', '1/1', '40 kg', '8 Wdh.', 60], ['Bankdrücken', 'A', '1/3', '82,5 kg', '8-10 Wdh.', 90], ['Bankdrücken', 'A', '2/3', '82,5 kg', '8-10 Wdh.', 90], ['Bankdrücken', 'A', '3/3', '80 kg', '8-10 Wdh.', 120], ['Rumänisches Kreuzheben', 'A', '1/2', '100 kg', '6 Wdh.', 120], ['Rumänisches Kreuzheben', 'A', '2/2', '100 kg', '6 Wdh.', 90], ['Plank', 'A', '1/1', '', '45 s', 0]].map(([name, kind, of, weight, reps, rest]) => ({ name, kind, of, weight, reps, rest }))
+import { PRODUCT_URL } from './product.js'
+const $ = id => document.getElementById(id); const FACE = ['Ruhe', 'Linie', 'Heute', 'Groß']; const SETS = [['Bankdrücken', 'W', '1/1', '40 kg', '8 Wdh.', 60], ['Bankdrücken', 'A', '1/3', '82,5 kg', '8-10 Wdh.', 90], ['Bankdrücken', 'A', '2/3', '82,5 kg', '8-10 Wdh.', 90], ['Bankdrücken', 'A', '3/3', '80 kg', '8-10 Wdh.', 120], ['Rumänisches Kreuzheben', 'A', '1/2', '100 kg', '6 Wdh.', 120], ['Rumänisches Kreuzheben', 'A', '2/2', '100 kg', '6 Wdh.', 90], ['Plank', 'A', '1/1', '', '45 s', 0]].map(([name, kind, of, weight, reps, rest]) => ({ name, kind, of, weight, reps, rest }))
 const KEY = 'roek-band-sim'; const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {} } catch { return {} } }; const keep = p => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...p })) } catch { /* ohne Speicher geht es auch */ } }
 let band, client, live = false, cfg = {}, run = null, buzzT, sp = 1
-$('ver').textContent = VERSION
+$('ver').textContent = VERSION; $('product').src = PRODUCT_URL
 const chips = (id, opts, value, set) => { const b = $(id); b.replaceChildren(...opts.map(([v, l]) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = l; x.setAttribute('aria-pressed', String(v === value)); x.onclick = () => set(v); return x })) }
 const note = t => { $('note').textContent = t }
 function boot(quick) {
   band?.stop(); live = false; run = null; const box = $('band')
-  band = createBand({ canvas: $('lcd'), store: load().band, onSave: s => keep({ band: s }), quick, timeKnown: !!load().key, onText: t => setTimeout(() => client.rx(t), 15), onReboot: () => boot(false), onScreen: (on, l) => { $('lcd').style.opacity = on ? l : 1 },
+  band = createBand({ canvas: $('lcd'), store: load().band, onSave: s => keep({ band: s }), quick, timeKnown: !!load().key, onText: t => setTimeout(() => client.rx(t), 15), onReboot: () => boot(false), onScreen: (on, l) => { $('lcd').style.opacity = on ? l : 0 },
     onVibrate: p => { clearTimeout(buzzT); let i = 0; const f = () => { if (i >= p.length || i > 20) { delete box.dataset.buzz; return } if (i % 2) delete box.dataset.buzz; else box.dataset.buzz = ''; buzzT = setTimeout(f, p[i++]) }; f(); navigator.vibrate?.(p) } })
   band.speed(sp); client = new BandClient({ key: load().key, write: t => new Promise(r => setTimeout(() => { band.rx(t); r() }, 4)), on: heard }); draw()
 }
@@ -16,7 +17,7 @@ function heard(t, v) {
   if (t === 'pair') { $('pair').hidden = false; $('code').value = ''; $('code').focus({ preventScroll: true }); note('Das Armband zeigt einen vierstelligen Code.') }
   if (t === 'locked') { live = false; note('Das Armband ist schon mit einem anderen Handy gekoppelt. Trenne es dort im Menü.') }
   if (t === 'status') { cfg = v.c2 } if (t === 'config') cfg = v
-  if (t === 'ready') { live = true; $('pair').hidden = true; note(''); if (run) void sendRun() ; else void client.workouts() }
+  if (t === 'ready') { live = true; $('pair').hidden = true; note(''); if (run) void sendRun() ; else void client.workouts(); const t = new Date(band.now()); void client.today(Math.floor((t - t.getTimezoneOffset() * 6e4) / 864e5), 78, 8.4) }
   if (t === 'set' && run && v.w === run.id) { const now = band.now(); done(v.i, now, true) }
   if (t === 'workout') note(`Vom Armband übertragen: ${v.hr.length ? v.hr.length + ' Pulswerte (Demodaten)' : 'Training ohne Puls'}.`)
   draw()

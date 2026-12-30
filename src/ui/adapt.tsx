@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useData } from '../lib/data'
 import { useActive } from '../lib/active'
 import { db } from '../lib/db'
-import { explainReady, ZONE, type Ready, type Zone } from '../lib/adapt'
+import { explainReady, ZONE, type Factor, type Ready, type Zone } from '../lib/adapt'
 import { useAdapt } from '../lib/adaptday'
 import { ago, dateShort, dayKey } from '../lib/format'
 import { CheckInSheet } from './checkin'
@@ -29,3 +29,5 @@ export function AdaptCard() {
     <p className="sub px-[18px] pb-3.5 pt-1 !text-[12.5px]">{syncText(sync)}</p></div>{check && <CheckInSheet onClose={() => setCheck(false)} />}</>
 }
 export const dayText = (day: string) => (day === dayKey() ? 'Heute' : dateShort(day))
+/** Ein Einflusswert mit Richtung und eigenem Vergleich */
+export const Bar = ({ f }: { f: Factor }) => <div className="px-[18px] py-3"><div className="flex justify-between gap-3"><span>{f.label}</span><span className="sub">{f.s <= -0.3 ? 'zieht nach unten' : f.s >= 0.3 ? 'hebt an' : 'üblich'}</span></div><div className="relative h-[4px] rounded-full bg-white/[.08] mt-2.5" aria-hidden><span className="absolute left-1/2 top-[-3px] w-px h-[10px] bg-white/25" /><span className="absolute h-full rounded-full" style={{ background: f.s < 0 ? TONE.tired : TONE.ready, width: `${Math.abs(f.s) * 50}%`, ...(f.s < 0 ? { right: '50%' } : { left: '50%' }) }} /></div><p className="sub mt-2">{f.text}{f.own ? ', deine Angabe' : ''}</p></div>

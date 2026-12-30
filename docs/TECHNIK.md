@@ -27,8 +27,10 @@ RØK ist eine Web-App ohne eigenen Anwendungsserver. Sie speichert lokal in Inde
 | Check-in, Schlafwert, Stress, Body Battery (ADAPT) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
 | Bereitschaft, Vorschläge, Liste der Anpassungen (ADAPT) | ja | nein |
 | Tagebuch, eigene Lebensmittel, Rezepte, Pläne, Vorrat, Einkaufsliste (FUEL) | ja | in der Sicherung des Kontos |
-| Schritte, Schlaf, Ruhepuls, Puls im Training (RØK Band) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
+| Schritte, Schlaf, Ruhepuls, HRV, Puls im Training und Tagebuch (RØK Band) | nach Einwilligung | nach Einwilligung, in der Sicherung des Kontos |
 | Pulsverlauf je Stunde, Schlüssel und Einstellungen des Armbands (RØK Band) | ja | nein |
+| Geburtsjahr, Geschlecht, Verbrauch je Training (Kalorien) | ja | in der Sicherung des Kontos |
+| Erholung, Belastung, Schlafwertung (RØK Band) | werden berechnet, nicht gespeichert | nein |
 | Programme, Cover, Sammlungen, Verlauf (STUDIO) | ja | in der Sicherung des Kontos |
 | Techniken, Kategorien, Systeme, Videolinks (COMBAT) | ja | in der Sicherung des Kontos |
 | Vorschaubilder zu Videolinks (COMBAT) | ja | nein |
@@ -51,6 +53,13 @@ Beim Öffnen ruft die App einmal Freischaltungen, Nachrichten und veröffentlich
 - **Druckschrift:** Tesseract mit deutschen Sprachdaten, vollständig in der App enthalten.
 - **Handschrift:** Das Modell `trocr-small-handwritten` (rund 65 MB) wird bei der ersten Nutzung von huggingface.co geladen und im Browser gespeichert. Die Berechnung läuft in einem Web Worker (`src/lib/scan/trocr.worker.ts`). Bilder verlassen das Gerät nicht.
 - Unsichere Werte sind markiert. Gespeichert wird erst nach der Kontrolle.
+
+## Verbrauch und Tageswerte
+
+- `src/lib/energy.ts`: Kalorienverbrauch aus veröffentlichten Formeln. Grundumsatz nach Mifflin und St Jeor, Krafttraining mit 3,5 bis 6 MET nach dem Compendium 2024, Laufen und Gehen nach Strecke, Alltag aus Schritten oder eigener Angabe.
+- `src/lib/sources.ts`: Je Tag und Messgröße gilt ein Wert. Reihenfolge: eigene Korrektur, Garmin, Apple Health, RØK Band. Die übrigen bleiben als Vergleich in `all`.
+- `src/lib/vital.ts`: Belastung (0 bis 20), Schlafbedarf und Schlafwertung, übliche Bereiche, Zusammenhänge im Tagebuch. Die Erholung kommt immer aus `src/lib/adapt.ts`, damit RØK Band und ADAPT dieselbe Zahl zeigen.
+- Fehlende Messwerte bleiben leer und zählen nie als null.
 
 ## Verbindungen
 

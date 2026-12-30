@@ -1,6 +1,9 @@
 import type { Activity, BodyEntry, Session, Settings } from './types'
 import { epley, isWork, sessionStats } from './calc'
 import { addDays, dayKey, diffDays, fromKey, hm, kg, num, pace, plural, toDisp, unitFor, weekStart } from './format'
+import { DEFAULT_ADAPT, index, readiness, total } from './adapt'
+import { maxHrOf } from './energy'
+import { scale } from './vital'
 import { bestTime, exercisePoints, records, MOBILITY } from './stats'
 
 /* Rückblicke entstehen ausschließlich aus den eigenen Einträgen. Was fehlt, bekommt keine Seite. */
@@ -23,7 +26,7 @@ export type Slide = { id: string; cat?: RecapCat } & (
   | { kind: 'covers'; title: string; imgs: HTMLCanvasElement[]; line: string }
   | { kind: 'overview'; title: string; rows: [string, string][]; name: string }
   | { kind: 'outro'; lines: string[]; name: string; small: string })
-export interface RecapSrc { sessions: Session[]; activities: Activity[]; /** Tageswerte. Verwendet werden nur die vom RØK Band. */ body?: BodyEntry[]; settings: Pick<Settings, 'name' | 'bwVolume' | 'recapSeen'> }
+export interface RecapSrc { sessions: Session[]; activities: Activity[]; /** Tageswerte. Verwendet werden nur die vom RØK Band. */ body?: BodyEntry[]; settings: Pick<Settings, 'name' | 'bwVolume' | 'recapSeen'> & Partial<Pick<Settings, 'energy' | 'adapt' | 'ext' | 'maxHr'>> }
 export interface RecapInfo { key: string; kind: 'year' | 'month'; year: number; month: number; from: string; to: string; preliminary: boolean; title: string; count: number }
 export const MONTHS = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 const WD = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
@@ -64,7 +67,7 @@ export function buildRecap(r: RecapInfo, src: RecapSrc, o: { share?: boolean; hi
   const prs = records(ses0).filter(p => inR(dayKey(p.at))); const starts = [...S, ...A].map(x => new Date(x.startedAt)); const up = E.reduce((n, a) => n + (a.elevation ?? 0), 0)
   const used = new Map<string, { n: number; sets: number }>(); S.forEach(s => s.exercises.forEach(e => { const k = e.sets.filter(x => x.done && isWork(x)).length; if (k) { const u = used.get(e.name) ?? { n: 0, sets: 0 }; used.set(e.name, { n: u.n + 1, sets: u.sets + k }) } })); const top = [...used].sort((a, b) => b[1].n - a[1].n || b[1].sets - a[1].sets)
   // Werte vom Armband sind Gesundheitsdaten und kommen nie in ein Bild zum Teilen
-  const daily = o.share ? null : everyday(src.body ?? [], r)
+  const daily = o.share ? null : everyday(src.body ?? [], r); const effort = o.share ? null : body2(src, S, A, r)
   const change = strongest(S, r); const out: Slide[] = []; const add = (s: Slide | null | false | undefined) => { if (s && !(s.cat && hide.has(s.cat))) out.push(s) }
   const split = [S.length ? plural(S.length, 'Krafttraining', 'Krafttrainings') : null, run.length ? plural(run.length, 'Lauf', 'Läufe') : null, ride.length ? plural(ride.length, 'Radfahrt', 'Radfahrten') : null, A.length - run.length - ride.length ? `${A.length - run.length - ride.length} weitere` : null].filter(Boolean).join(', ')
   const rec = (p: (typeof prs)[0]) => (p.kind === 'weight' ? kg(p.value, unitFor(p.exerciseId)) : `${p.value} Wdh.`)
@@ -78,7 +81,7 @@ export function buildRecap(r: RecapInfo, src: RecapSrc, o: { share?: boolean; hi
     else if (dist > 0) { const l = [...E].filter(a => a.distance).sort((a, b) => b.distance! - a.distance!)[0]; add({ id: 'longest', cat: 'distance', kind: 'fact', title: 'Deine weiteste Strecke.', big: `${num(l.distance! / 1000, 1)} km`, line: `${l.name} am ${fromKey(l.day).getDate()}. ${MONTHS[r.month]}` }) }
     if (prs.length) add({ id: 'records', cat: 'records', kind: 'list', title: prs.length === 1 ? 'Ein neuer Rekord.' : `${prs.length} neue Rekorde.`, items: bestPr.slice(0, 5).map(p => [p.name, rec(p)] as [string, string]), line: '' }); else if (top[0] && top[0][1].n > 2) add({ id: 'top', kind: 'fact', title: 'Am häufigsten dabei.', big: top[0][0], line: `${top[0][1].n} Mal trainiert, ${top[0][1].sets} Arbeitssätze` })
     if (P.length >= 2) { const pT = P.reduce((n, x) => n + (x.s ?? x.a)!.duration, 0); const pV = P.reduce((n, x) => n + (x.s ? sessionStats(x.s, bw).workVolume : 0), 0); const pD = P.reduce((n, x) => n + (x.a?.distance ?? 0), 0) / 1000; const rows: [string, string, string][] = [['Einheiten', num(P.length, 0), num(total, 0)]]; if (!hide.has('time')) rows.push(['Stunden', hm(pT), hm(time)]); if (pV && vol && !hide.has('weight')) rows.push(['Tonnen bewegt', num(pV / 1000, 1), num(vol / 1000, 1)]); if (pD && dist && !hide.has('distance')) rows.push(['Kilometer', num(pD, 0), num(dist, 0)]); add({ id: 'versus', kind: 'versus', title: `${MONTHS[(r.month + 11) % 12]} und ${MONTHS[r.month]}.`, rows }) }
-    add(daily)
+    add(daily); add(effort)
     add({ id: 'overview', kind: 'overview', title: `${MONTHS[r.month]} ${r.year}`, name, rows: ([['Einheiten', num(total, 0)], !hide.has('time') && ['Stunden', hm(time)], vol && !hide.has('weight') && ['Tonnen', num(vol / 1000, 1)], dist && !hide.has('distance') && ['Kilometer', num(dist, 0)], prs.length && !hide.has('records') && ['Rekorde', num(prs.length, 0)]] as ([string, string] | false | 0)[]).filter((x): x is [string, string] => !!x) })
     return out.length > 6 ? out.filter(s => s.id !== 'time' || out.length <= 6) : out
   }
@@ -96,18 +99,29 @@ export function buildRecap(r: RecapInfo, src: RecapSrc, o: { share?: boolean; hi
   const b5 = bestTime(run, 5000); if (!S.length && b5) add({ id: 'fast', cat: 'time', kind: 'fact', title: 'Deine schnellsten 5 km.', big: `${Math.floor(b5.sec / 60)}:${String(Math.round(b5.sec % 60)).padStart(2, '0')}`, line: pace(b5.sec / 5) })
   if (total >= 8) { const wd = WD.map((_, i) => starts.filter(x => (x.getDay() + 6) % 7 === i).length); const hr = Array.from({ length: 24 }, (_, h) => starts.filter(x => x.getHours() === h).length); const d = wd.indexOf(Math.max(...wd)); const h = hr.indexOf(Math.max(...hr)); add({ id: 'rhythm', cat: 'rhythm', kind: 'rhythm', title: 'Dein Rhythmus.', hours: hr, big: WD[d], line: `${plural(wd[d], 'Einheit', 'Einheiten')} an diesem Tag. Am liebsten startest du gegen ${hourText(h)}.` }) }
   const wk = weeks(r, [...S.map(s => dayKey(s.startedAt)), ...A.map(a => a.day)]); if (wk.len >= 3) add({ id: 'weeks', kind: 'weeks', title: 'Consistency.', on: wk.on, from: wk.from, len: wk.len, big: `${wk.len} Wochen`, line: `am Stück aktiv. Insgesamt in ${wk.on.filter(Boolean).length} Wochen dieses Jahres.` })
-  add(daily)
+  add(daily); add(effort)
   add(fact(S, E, starts, hide))
   const ty = typeOf(S, E, starts, wk); if (ty && total >= 10) add({ id: 'type', kind: 'type', title: 'Dein Trainingstyp.', ...ty })
   add({ id: 'overview', kind: 'overview', title: String(r.year), name, rows: ([['Einheiten', num(total, 0)], !hide.has('time') && ['Stunden', num(time / 3600, 0)], vol && !hide.has('weight') && ['Tonnen bewegt', num(vol / 1000, 0)], dist >= 1 && !hide.has('distance') && ['Kilometer', num(dist, 0)], prs.length && !hide.has('records') && ['Rekorde', num(prs.length, 0)], wk.len >= 2 && ['Wochen am Stück', num(wk.len, 0)], top[0] && ['Häufigste Übung', top[0][0]]] as ([string, string] | false | 0 | undefined)[]).filter((x): x is [string, string] => !!x) })
   add({ id: 'outro', kind: 'outro', lines: ['SEE YOU', 'NEXT', 'YEAR.'], name, small: r.preliminary ? 'Bis 31. Dezember wächst dieser Rückblick noch mit.' : String(r.year) })
   return out
 }
-/** Durchschnitt der Tage mit Messwerten vom RØK Band. Unter sieben Tagen gibt es keine Seite. */
+/** Belastung, Erholung und Verbrauch. Nur mit eingeschalteten Erweiterungen, nie zum Teilen. */
+export function body2(src: RecapSrc, S: Session[], A: Activity[], r: Pick<RecapInfo, 'from' | 'to'>): Slide | null {
+  const items: [string, string][] = []; const st = src.settings
+  if (st.ext?.band && src.body?.length) {
+    const cfg = st.adapt ?? DEFAULT_ADAPT; const ix = index({ sessions: src.sessions, activities: src.activities, body: src.body, maxHr: maxHrOf({ maxHr: st.maxHr ?? null, energy: st.energy }), move: true }, cfg); const days = Array.from({ length: diffDays(r.to, r.from) + 1 }, (_, i) => addDays(r.from, i)).filter(k => k <= dayKey()); const v = days.map(k => readiness(ix, k, cfg).score).filter((x): x is number => x != null); const l = days.map(k => scale(total(ix, k))).filter(x => x > 0)
+    if (v.length >= 7) items.push(['Erholung', num(v.reduce((a, b) => a + b, 0) / v.length, 0)]); if (l.length >= 5) items.push(['Belastung an aktiven Tagen', num(l.reduce((a, b) => a + b, 0) / l.length, 1)])
+  }
+  const kcal = st.energy?.on ? S.reduce((n, s) => n + (s.energy?.kcal ?? 0), 0) + A.reduce((n, a) => n + (a.kcal ?? 0), 0) : 0; if (kcal >= 500) items.push(['Kalorien im Training', `rund ${num(Math.round(kcal / 100) * 100, 0)}`])
+  return items.length ? { id: 'body', kind: 'list', title: 'Dein Aufwand.', items, line: 'Im Schnitt je Tag, Kalorien insgesamt und geschätzt' } : null
+}
+/** Durchschnitt der Tage mit Messwerten vom RØK Band, mit Vergleich zum Zeitraum davor. Unter sieben Tagen gibt es keine Seite. */
 export function everyday(body: BodyEntry[], r: Pick<RecapInfo, 'from' | 'to'>): Slide | null {
-  const l = body.filter(b => b.src === 'band' && b.date >= r.from && b.date <= r.to); const avg = (k: string) => { const v = l.filter(b => b.key === k); return v.length >= 7 ? v.reduce((n, b) => n + b.value, 0) / v.length : null }
-  const steps = avg('steps'); const sleep = avg('sleep'); const rhr = avg('rhr'); const items = [steps != null && ['Schritte', num(steps, 0)], sleep != null && ['Schlaf', `${hm(sleep * 3600)} h`], rhr != null && ['Ruhepuls', `${num(rhr, 0)} bpm`]].filter((x): x is [string, string] => !!x)
-  return items.length ? { id: 'daily', kind: 'list', title: 'Abseits vom Training.', items, line: `Im Schnitt, aus ${new Set(l.map(b => b.date)).size} Tagen mit dem Armband` } : null
+  const mine = body.filter(b => b.src === 'band' || b.all?.band != null); const n = diffDays(r.to, r.from) + 1; const at = (k: string, a: string, z: string) => mine.filter(b => b.key === k && b.date >= a && b.date <= z)
+  const avg = (k: string, a: string, z: string) => { const v = at(k, a, z); return v.length >= 7 ? v.reduce((q, b) => q + b.value, 0) / v.length : null }; const F: [string, string, number, (v: number) => string, (v: number) => string][] = [['steps', 'Schritte', 300, v => num(v, 0), v => num(v, 0)], ['sleep', 'Schlaf', 0.17, v => `${hm(v * 3600)} h`, v => `${num(v * 60, 0)} min`], ['rhr', 'Ruhepuls', 1, v => `${num(v, 0)} bpm`, v => num(v, 0)], ['amin', 'Aktive Minuten', 5, v => num(v, 0), v => num(v, 0)]]
+  const items = F.flatMap(([k, l, min, f, g]): [string, string][] => { const v = avg(k, r.from, r.to); if (v == null) return []; const p = avg(k, addDays(r.from, -n), addDays(r.from, -1)); const d = p == null ? 0 : v - p; return [[l, `${f(v)}${Math.abs(d) >= min ? `, ${g(Math.abs(d))} ${d > 0 ? 'mehr' : 'weniger'}` : ''}`]] })
+  return items.length ? { id: 'daily', kind: 'list', title: 'Abseits vom Training.', items, line: `Im Schnitt, aus ${new Set(mine.filter(b => b.date >= r.from && b.date <= r.to).map(b => b.date)).size} Tagen mit dem Armband${items.some(x => /mehr|weniger/.test(x[1])) ? ', verglichen mit dem Zeitraum davor' : ''}` } : null
 }
 function strongest(S: Session[], r: RecapInfo): { name: string; from: number; to: number; unit: string; pct: number; line: string } | null {
   const ids = new Map<string, string>(); S.forEach(s => s.exercises.forEach(e => { if (e.kind === 'weight') ids.set(e.exerciseId, e.name) })); let b: ReturnType<typeof strongest> = null; const min = r.kind === 'year' ? 5 : 3

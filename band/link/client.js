@@ -30,6 +30,8 @@ export class BandClient {
   async pair(code) { const key = newKey(); const a = this.ask({ t: 'pair', c: String(code), k: key }, 'st'); await a.catch(() => { throw new Error('Der Code stimmt nicht. Bitte verbinde das Armband noch einmal.') }); this.key = key; return key }
   config(c) { return this.send({ t: 'cfg', c }) }
   status() { return this.ask({ t: 'st' }, 'st') }
+  /** Erholung und Belastung des Tages. -1 heißt: noch kein Wert. */
+  today(k, recovery, strain) { return this.send({ t: 'day', k, r: recovery ?? -1, s: strain ?? -1 }) }
   find() { return this.send({ t: 'find' }) }
   forget() { this.key = null; return this.send({ t: 'forget' }) }
   /** Ganzen Plan übertragen. Danach kommt das Armband auch ohne Handy zurecht. */

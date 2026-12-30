@@ -1,9 +1,9 @@
-import { Apple, BellRing, BookOpen, Brush, Cable, ChefHat, ChartNoAxesColumn, CircleUserRound, Dumbbell, Flame, Gauge, HeartHandshake, Hourglass, MessageSquareText, RefreshCw, Rocket, ScanLine, Scale, ShieldCheck, Sparkles, Swords, Trophy, Wrench, type LucideIcon } from 'lucide-react'
+import { Apple, BellRing, BookOpen, Brush, Cable, ChefHat, ChartNoAxesColumn, CircleUserRound, Dumbbell, Flame, Gauge, HeartHandshake, Hourglass, MessageSquareText, RefreshCw, Rocket, ScanLine, Scale, ShieldCheck, Sparkles, Swords, Trophy, Watch, Wrench, type LucideIcon } from 'lucide-react'
 import type { FlagKey } from './lib/remote'
 
 /* Zentrale Liste aller Versionen, die neueste zuerst. Grundlage für die Anzeige „Was ist neu?“ und den Versionsverlauf.
    Der oberste Eintrag gehört zur Version in package.json oder zur letzten davor, wenn QUIET in lib/news.ts gesetzt ist. Das prüft tests/news.test.ts. Aufbau: docs/TECHNIK.md. */
-export type Ext = 'duo' | 'battle' | 'foryou' | 'adapt' | 'fuel' | 'studio' | 'combat'
+export type Ext = 'duo' | 'battle' | 'foryou' | 'adapt' | 'fuel' | 'studio' | 'combat' | 'band'
 export interface Feature {
   icon: LucideIcon; title: string; text: string
   /** Ziel von „Ausprobieren“. Bei Erweiterungen führt off zur Seite mit dem Schalter, eingeschaltet wird nie von selbst. */
@@ -17,6 +17,11 @@ const ext = (e: Ext, on: string, off: string): Feature['to'] => ({ on, off, ext:
 const SHARED = '/einstellungen/erweiterungen'
 
 export const RELEASES: Release[] = [
+  { v: '2.11.0', date: '2026-12-30',
+    neu: [
+      { icon: Watch, title: 'RØK Band', text: 'Erholung, Belastung und Schlaf auf einen Blick. Rechnet mit einem Armband oder mit Werten von Garmin und Apple Health.', to: ext('band', '/band', '/band/einstellungen'), shots: ['band-1', 'band-2', 'band-3'] },
+      { icon: Flame, title: 'Kalorienverbrauch', text: 'Geschätzt für jedes Training und den ganzen Tag, auch ohne Uhr. Auf Wunsch neben deinen gegessenen Kalorien in FUEL.', to: { on: '/verbrauch/einstellungen', flag: 'energy' }, shots: ['kalorien-1', 'kalorien-2'] }],
+    better: ['Kommen Schritte oder Schlaf von mehreren Geräten, zählt RØK jeden Tag nur einmal und zeigt die Quelle.', 'Der Check-in nennt, woher dein Schlafwert stammt.', 'Der Rückblick zeigt auf Wunsch auch Erholung, Belastung und Verbrauch.'] },
   { v: '2.10.0', date: '2026-12-27',
     neu: [{ icon: Sparkles, title: 'Neuerungen im Überblick', text: 'Nach jedem Update siehst du kurz, was dazugekommen ist. Alle Versionen findest du unter Über RØK.', to: { on: '/einstellungen/neuerungen' } }],
     better: ['Version, Updates und Versionsverlauf liegen gemeinsam unter Über RØK.'] },

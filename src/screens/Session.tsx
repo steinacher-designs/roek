@@ -19,6 +19,9 @@ import { LivePanel } from '../ui/live'
 import { ask, closePad, confirmDelete, go, pad, toast, useNow, usePadId } from '../ui/store'
 import { Btn, Card, Header, IconBtn, Num, Page, Row, Seg, Sheet, Swipe, Text } from '../ui/kit'
 import { RestDock } from '../ui/rest'
+import { LiveBurn } from '../ui/burn'
+import { energyCfg, personOf, strengthBurn } from '../lib/energy'
+import { flag } from '../lib/remote'
 import { calm } from '../ui/motion'
 import { fmtSet, PercentSheet, PlateSheet, RefSheet, SetLine, warmupsFor } from '../ui/tools'
 import { Picker } from '../ui/picker'
@@ -29,6 +32,8 @@ type Open = { t: 'type' | 'plates'; sx: string; set: string } | { t: 'menu' | 't
 
 async function finishSession(): Promise<Session | null> {
   const s = await active.finish(); if (!s) return null
+  // Verbrauch mit dem heutigen Gewicht festhalten, damit er später gleich bleibt
+  const set = await db.settings.get('main'); if (set && energyCfg(set).on && flag('energy')) { const w = (await db.body.where('key').equals('weight').sortBy('date')).pop(); const rhr = await db.body.where('key').equals('rhr').toArray(); s.energy = strengthBurn(s, personOf(set, rhr, w?.value)); await db.sessions.update(s.id, { energy: s.energy }) }
   await linkPlan({ planId: s.planId, day: dayKey(s.startedAt), templateId: s.templateId, sport: s.sport, sessionId: s.id })
   reveal.show(await checkAwards())
   const st = await db.settings.get('main')
@@ -87,7 +92,7 @@ function Strength({ s }: { s: Session }) {
   const add = (ex: Exercise) => { const n = makeExercise(ex, d); active.update(x => { x.exercises.push(n); x.focus = n.id }); close() }
   return <Page docked>
     <Header left={<button className="pill press" aria-label="Training minimieren" onClick={() => go('/')}><ChevronDown size={21} strokeWidth={1.7} /></button>} title={<span className="text-[21px] tracking-[-.03em]">{s.name}.</span>} right={<button className="pill press !px-4 gap-2" onClick={() => (s.pausedAt ? active.resume() : active.pause())} aria-label={s.pausedAt ? 'Training fortsetzen' : 'Training pausieren'}>{s.pausedAt ? <Play size={14} fill="currentColor" strokeWidth={0} /> : <Pause size={14} fill="currentColor" strokeWidth={0} className="opacity-60" />}<Clock s={s} /></button>} />
-    <div className="flex items-center justify-between mb-2.5 mt-1 px-1"><span className="sub">{s.pausedAt ? 'Training pausiert' : `${finEx} von ${plural(s.exercises.length, 'Übung', 'Übungen')}, ${plural(doneSets, 'Satz', 'Sätze')} erledigt`}</span><IconBtn label="Mehr zum Training" className="-mr-2 -my-2" onClick={() => setO({ t: 'more' })}><Ellipsis size={20} strokeWidth={1.6} /></IconBtn></div>
+    <div className="flex items-center justify-between mb-2.5 mt-1 px-1"><span className="sub">{s.pausedAt ? 'Training pausiert' : `${finEx} von ${plural(s.exercises.length, 'Übung', 'Übungen')}, ${plural(doneSets, 'Satz', 'Sätze')} erledigt`}<LiveBurn s={s} prefix=", rund " /></span><IconBtn label="Mehr zum Training" className="-mr-2 -my-2" onClick={() => setO({ t: 'more' })}><Ellipsis size={20} strokeWidth={1.6} /></IconBtn></div>
     {s.live && <LivePanel s={s} />}
     {!s.exercises.length && <Card className="px-6 py-8"><p className="h3">Womit beginnst du?</p><p className="sub mt-1">Füge die erste Übung hinzu. Als Vorlage speichern geht am Ende.</p></Card>}
     <div className="grid gap-2.5">{s.exercises.map((e, i) => <div key={e.id} className={e.superset && s.exercises[i - 1]?.superset === e.superset ? '-mt-[7px]' : ''} ref={n => { if (n) refs.current.set(e.id, n); else refs.current.delete(e.id) }}>

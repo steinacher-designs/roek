@@ -8,6 +8,9 @@ import { may } from '../lib/consent'
 import { db } from '../lib/db'
 import { ghosts, ghostSet } from '../lib/stats'
 import type { Data } from '../lib/data'
+import { maxHrOf, personOf, strengthBurn } from '../lib/energy'
+import { dropSource, putBody } from '../lib/sources'
+import { zones } from '../lib/vital'
 import type { BodyEntry, Session } from '../lib/types'
 import { store, toast } from '../ui/store'
 import { dayNo, dayValues, matchSession, pulseStats, shortId, signature, steps, type DayValues, type Step } from './plan'
@@ -15,7 +18,7 @@ import { dayNo, dayValues, matchSession, pulseStats, shortId, signature, steps, 
 /* Verbindung zum RØK Band. Was hier als verbunden gilt, hat das Armband selbst bestätigt.
    Werte des Simulators sind gekennzeichnet und werden nie gespeichert. */
 export type Phase = 'off' | 'connecting' | 'code' | 'on'
-export interface Saved { key: string | null; name: string | null; last: number | null; ver: string | null; battery: number | null; free: BandWorkout[]; deviceId?: string | null }
+export interface Saved { key: string | null; name: string | null; last: number | null; ver: string | null; battery: number | null; free: BandWorkout[]; deviceId?: string | null; /** Wecker am Armband, für die Schlafenszeit */ al?: string | null; ad?: number }
 export interface BandState { phase: Phase; demo: boolean; status: BandStatus | null; cfg: BandConfig | null; pulse: { v: number; at: number } | null; syncing: number | null; updating: number | null; error: string | null; days: DayValues[] }
 const EMPTY: BandState = { phase: 'off', demo: false, status: null, cfg: null, pulse: null, syncing: null, updating: null, error: null, days: [] }
 export const band = store<BandState>(EMPTY)
@@ -56,15 +59,17 @@ let simKey: (k: string) => void = () => {}
 export async function pair(code: string) { if (!client) return; try { const k = await client.pair(code); if (band.get().demo) simKey(k); else await save({ key: k }) } catch (e) { const demo = band.get().demo; disconnect(); patch({ error: say(e), demo }) } }
 /** Trennen und vergessen. Auf dem Armband verschwindet die Kopplung nur, wenn es gerade verbunden ist. */
 export async function forget() { const real = !band.get().demo; if (client?.ready) await client.forget(); await new Promise(r => setTimeout(r, 300)); if (!real) { try { localStorage.removeItem(SIM) } catch { /* gesperrt */ } } disconnect(); sent = null; if (real) { await db.meta.delete('bandplan'); await save({ key: null, name: null, last: null, ver: null, battery: null, deviceId: null }) } }
-export const setConfig = (c: Partial<BandConfig>) => { if (!client?.ready) return; patch({ cfg: { ...band.get().cfg!, ...c } }); void client.config(c) }
+export const setConfig = (c: Partial<BandConfig>) => { if (!client?.ready) return; const n = { ...band.get().cfg!, ...c }; patch({ cfg: n }); if (!band.get().demo) void save({ al: n.al, ad: n.ad }); void client.config(c) }
+/** Erholung und Belastung fürs Zifferblatt. Gerechnet wird nur am Handy. */
+export const sendToday = (recovery: number | null, strain: number | null) => { if (client?.ready) void client.today(dayNo(), recovery, strain) }
 export const find = () => client?.find()
 
 /* ---------- Meldungen des Armbands ---------- */
 async function heard(t: string, v: any, demo: boolean) { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (t === 'pair') patch({ phase: 'code' })
   else if (t === 'locked') { disconnect(); patch({ error: 'Das Armband ist mit einem anderen Gerät gekoppelt. Öffne dort oder am Armband „Trennen“ und versuche es noch einmal.' }) }
-  else if (t === 'status') { patch({ status: v, cfg: v.c2 }); if (!demo) await save({ ver: v.v, battery: v.b }) }
-  else if (t === 'config') patch({ cfg: v })
+  else if (t === 'status') { patch({ status: v, cfg: v.c2 }); if (!demo) await save({ ver: v.v, battery: v.b, al: v.c2?.al, ad: v.c2?.ad }) }
+  else if (t === 'config') { patch({ cfg: v }); if (!demo) await save({ al: v.al, ad: v.ad }) }
   else if (t === 'ready') { patch({ phase: 'on' }); fresh = true; if (sent && client) client.plan = sent.id
     // Zuerst treffen die Sätze ein, die ohne Handy bestätigt wurden, dann folgt der aktuelle Stand
     setTimeout(() => { void follow(active.get()); void client?.workouts() }, 500); if (!active.get()) void sync() }
@@ -101,8 +106,15 @@ function fromBand(m: { w: string; i: number; at: number }) {
 }
 async function keepWorkout(w: BandWorkout, demo: boolean) { if (demo || !may('health')) return; if (!(await attach(w))) await save({ free: [...saved.get().free.filter(x => x.id !== w.id), w].slice(-10) }) }
 async function attach(w: BandWorkout): Promise<boolean> {
-  const l = await db.sessions.where('startedAt').between(w.start * 1000 - 6 * 36e5, w.end * 1000 + 36e5).filter(s => s.status === 'done').toArray(); const s = matchSession(w, l); if (!s) return false
-  if (!s.watch || s.watch.source === 'band') { const p = pulseStats(w.hr); await db.sessions.update(s.id, { watch: { source: 'band', externalId: w.id, avgHr: p.avgHr, maxHr: p.maxHr, kcal: null, hr: p.avgHr ? w.hr : undefined } }) } return true
+  const l = await db.sessions.where('startedAt').between(w.start * 1000 - 6 * 36e5, w.end * 1000 + 36e5).filter(s => s.status === 'done').toArray(); const s = matchSession(w, l); if (!s) return attachActivity(w)
+  if (!s.watch || s.watch.source === 'band') { const p = pulseStats(w.hr); await db.sessions.update(s.id, { watch: { source: 'band', externalId: w.id, avgHr: p.avgHr, maxHr: p.maxHr, kcal: null, hr: p.avgHr ? w.hr : undefined } })
+    // Mit Puls wird der Verbrauch neu geschätzt. Eigene Angaben bleiben.
+    if (data && s.energy && s.energy.src !== 'own' && p.avgHr) { const x = await db.sessions.get(s.id); const b = x && strengthBurn({ ...x, energy: null }, personOf(data.settings, data.body, data.bodyWeight)); if (b) await db.sessions.update(s.id, { energy: b }) } } return true
+}
+/** Ausdauereinheiten ohne eigenen Puls bekommen den vom Armband. Werte einer Uhr bleiben unangetastet. */
+async function attachActivity(w: BandWorkout): Promise<boolean> {
+  const l = await db.activities.where('startedAt').between(w.start * 1000 - 6 * 36e5, w.end * 1000 + 36e5).toArray(); const a = matchSession(w, l.map(x => ({ ...x, endedAt: x.startedAt + x.duration * 1000 }))); if (!a) return false; if (a.avgHr) return true
+  const p = pulseStats(w.hr); if (p.avgHr) await db.activities.update(a.id, { avgHr: p.avgHr, maxHr: p.maxHr, hrZones: (data && zones(w.hr, maxHrOf(data.settings))?.map(x => x * 60)) || null, hrSrc: 'band' }); return true
 }
 /** Noch nicht zugeordnete Aufzeichnungen erneut prüfen, etwa nachdem ein Training abgeschlossen wurde */
 export async function matchFree() { const l = saved.get().free; if (!l.length) return; const left: BandWorkout[] = []; for (const w of l) if (!(await attach(w))) left.push(w); if (left.length !== l.length) await save({ free: left }) }
@@ -110,7 +122,7 @@ export const dropFree = (id: string) => save({ free: saved.get().free.filter(x =
 
 /* ---------- Tageswerte ---------- */
 export async function sync() {
-  const c = client; if (!c?.ready || band.get().syncing != null) return; const demo = band.get().demo; const today = dayNo(); const last = saved.get().last; const from = demo || !last ? today - 6 : Math.max(today - 20, dayNo(last) - 1); patch({ syncing: 0, error: null })
+  const c = client; if (!c?.ready || band.get().syncing != null) return; const demo = band.get().demo; const today = dayNo(); const last = saved.get().last; const from = demo ? today - 20 : !last ? today - 6 : Math.max(today - 20, dayNo(last) - 1); patch({ syncing: 0, error: null })
   try {
     const st = await c.status(); const raw = new Map<number, FiveMin[]>(); for (let k = from - 1; k <= today; k++) { raw.set(k, await c.day(k)); patch({ syncing: (k - from + 2) / (today - from + 2) }) }
     const days = Array.from({ length: today - from + 1 }, (_, i) => dayValues(from + i, raw.get(from + i)!, raw.get(from + i - 1)!)); days[days.length - 1].steps = st.s
@@ -118,15 +130,19 @@ export async function sync() {
     if (demo) patch({ days }); else { if (may('health')) await keepDays(days); const at = Date.now(); await save({ last: at, battery: st.b, ver: st.v }); await db.meta.bulkPut([{ id: 'on:band', value: true }, { id: 'last:band', value: at }]); await matchFree() }
   } catch (e) { patch({ error: say(e) }) } finally { patch({ syncing: null }) }
 }
-/** Werte landen dort, wo auch Uhren ihre Werte ablegen. Angaben anderer Geräte bleiben unangetastet. */
+/** Tageswerte als Zeilen, wie sie auch von Uhren kommen. Fehlendes bleibt weg und wird nie zu null. */
+export const rowsOf = (days: DayValues[]) => days.flatMap(d => ([['steps', d.steps], ['sleep', d.sleep], ['rhr', d.rhr], ['bed', d.bed], ['wake', d.wake], ['eff', d.eff], ['amin', d.amin], ['hrv', d.hrv]] as const).flatMap(([key, value]) => (value == null ? [] : [{ key, date: d.date, value }])))
+export const demoBody = (days: DayValues[]): BodyEntry[] => rowsOf(days).map(x => ({ ...x, id: `${x.key}:${x.date}`, src: 'band' }))
+/** Werte landen dort, wo auch Uhren ihre Werte ablegen. Welche Quelle gilt, entscheidet sources.ts. */
 export async function keepDays(days: DayValues[]) {
-  const l: BodyEntry[] = days.flatMap(d => ([['steps', d.steps], ['sleep', d.sleep], ['rhr', d.rhr]] as const).flatMap(([key, value]) => (value == null ? [] : [{ id: `${key}:${d.date}`, key, date: d.date, value, src: 'band' }]))); const old = await db.body.bulkGet(l.map(x => x.id))
-  const put = l.filter((x, i) => (!old[i] || old[i]!.src === 'band') && old[i]?.value !== x.value); if (put.length) await db.body.bulkPut(put)
-  for (const d of days) if (d.pulse.some(Boolean)) await db.meta.put({ id: `bandday:${d.date}`, value: { pulse: d.pulse, from: d.from, to: d.to } }); const cut = dayKeyBefore(60); await db.meta.where('id').between('bandday:', `bandday:${cut}`).delete()
+  await putBody(rowsOf(days), 'band')
+  for (const d of days) if (d.pulse.some(Boolean)) await db.meta.put({ id: `bandday:${d.date}`, value: { pulse: d.pulse, from: d.from, to: d.to, nap: d.nap ?? null } }); const cut = dayKeyBefore(60); await db.meta.where('id').between('bandday:', `bandday:${cut}`).delete()
 }
+/** Wecker für morgen, falls einer gestellt ist. 0 ist Montag. */
+export const alarmFor = (day: string) => { const b = band.get(); const x = b.demo ? b.cfg : saved.get(); const wd = (new Date(`${day}T12:00`).getDay() + 6) % 7; return x?.al && ((x.ad ?? 127) >> wd) & 1 ? x.al : null }
 const dayKeyBefore = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10)
 
 /* ---------- Software des Armbands ---------- */
 export async function updateBand() { if (!client?.ready || active.get()) return; const b = (await import('../../band/firmware/build/bundle.json')).default; patch({ updating: 0, error: null }); try { await client.update(b.files['rb.app'], b.check, updating => patch({ updating })); toast('Software übertragen. Das Armband startet neu.') } catch (e) { patch({ error: say(e) }) } finally { patch({ updating: null }) } }
 /** Alles vom Armband löschen, was RØK gespeichert hat. Trainings selbst bleiben. */
-export async function wipeBand() { for (const x of await db.body.filter(b => b.src === 'band').toArray()) await db.body.delete(x.id); await db.meta.where('id').startsWith('bandday:').delete(); await db.meta.bulkDelete(['on:band', 'last:band']); for (const s of await db.sessions.filter(x => x.watch?.source === 'band').toArray()) await db.sessions.update(s.id, { watch: null }); await forget(); await save({ free: [] }) }
+export async function wipeBand() { await dropSource('band'); await db.meta.where('id').startsWith('bandday:').delete(); await db.meta.bulkDelete(['on:band', 'last:band']); for (const s of await db.sessions.filter(x => x.watch?.source === 'band').toArray()) await db.sessions.update(s.id, { watch: null, energy: s.energy?.src === 'hr' ? null : s.energy }); for (const a of await db.activities.filter(x => x.hrSrc === 'band').toArray()) await db.activities.update(a.id, { avgHr: null, maxHr: null, hrZones: null, hrSrc: null }); await forget(); await save({ free: [] }) }

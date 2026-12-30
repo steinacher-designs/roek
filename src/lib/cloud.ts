@@ -11,6 +11,7 @@ import { isWork } from './calc'
 import { findDuplicate, linkPlan, matchActivity, unlinkPlan } from './plan'
 import { parseFile, sportOf, kindOf, isStrength, derive, thin } from './importers'
 import type { TrackPoint } from './types'
+import { putBody } from './sources'
 
 const env = import.meta.env
 export const cloudConfig = (s: Pick<Settings, 'supabaseUrl' | 'supabaseKey'>) => { if (env.VITE_DEMO === '1') return null; const url = (s.supabaseUrl || env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, ''); const key = (s.supabaseKey || env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim(); return url && key ? { url, key } : null }
@@ -267,13 +268,13 @@ export async function syncProvider(s: Settings, p: Provider, history = false): P
 export async function syncHealth(s: Settings, full = false, weeks = full ? 4 : 1): Promise<number> {
   if (!may('health')) return 0
   const to = dayKey(); let n = 0
-  for (let i = weeks - 1; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b, more: !!s.ext.adapt && !!s.adapt?.garmin }); if (r.values.length) await db.body.bulkPut(r.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' }))); n += r.values.length }
+  for (let i = weeks - 1; i >= 0; i--) { const b = addDays(to, -i * 7); const r = await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin', { action: 'health', from: addDays(b, -6), to: b, more: !!s.ext.adapt && !!s.adapt?.garmin }); await putBody(r.values, 'garmin'); n += r.values.length }
   return n
 }
 /** Garmin über das Partnerprogramm: Garmin hat die Daten schon an das Backend geschickt, hier werden sie nur abgeholt */
 export async function syncPartner(s: Settings): Promise<number> {
   let n = 0; for (let page = 0; page < 60; page++) { const r = await call<{ activities: Incoming[]; more: boolean }>(s, 'garmin-partner', { action: 'sync', page }); n += (await ingest(r.activities, 'garmin')).added.length; if (!r.more) break }
-  const h = !may('health') ? { values: [] } : await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin-partner', { action: 'health', more: !!s.ext.adapt && !!s.adapt?.garmin }); if (h.values.length) await db.body.bulkPut(h.values.map(v => ({ ...v, id: `${v.key}:${v.date}`, src: 'garmin' })))
+  const h = !may('health') ? { values: [] } : await call<{ values: { key: string; date: string; value: number }[] }>(s, 'garmin-partner', { action: 'health', more: !!s.ext.adapt && !!s.adapt?.garmin }); await putBody(h.values, 'garmin')
   await db.meta.bulkPut([{ id: 'last:garmin', value: Date.now() }, { id: 'on:garmin-partner', value: true }]); return n
 }
 export async function loadTrack(s: Settings, a: Activity): Promise<boolean> {

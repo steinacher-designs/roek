@@ -30,5 +30,5 @@ it('koppeln, abgleichen, trainieren, Verbindung verlieren, nachmelden, zuordnen,
   s.demo.pulse = 128; await w(240000)
   const f = active.get()!; await active.discard?.(); await db.sessions.put({ ...f, status: 'done', endedAt: Date.now(), duration: (Date.now() - f.startedAt) / 1000 }); await w(6000); await S.matchFree(); await w(100)
   const d = (await db.sessions.get(f.id))!; expect(d.watch).toMatchObject({ source: 'band' }); expect(Math.abs(d.watch!.maxHr! - 128)).toBeLessThanOrEqual(3); expect(S.saved.get().free).toEqual([]); expect(mem.wl ?? '[]').toBe('[]')
-  await Promise.all([S.wipeBand(), w(2000)]); expect((await db.body.toArray()).length).toBe(0); expect((await db.sessions.get(f.id))!.watch).toBeNull(); expect(S.saved.get().key).toBeNull(); expect(s.app.dbg().cfg.key).toBeNull(); stop(); s.stop()
+  let gone = false; void S.wipeBand().then(() => { gone = true }); for (let i = 0; i < 400 && !gone; i++) { await w(50); await new Promise(r => setImmediate(r)) } expect(gone).toBe(true); expect((await db.body.toArray()).length).toBe(0); expect((await db.sessions.get(f.id))!.watch).toBeNull(); expect(S.saved.get().key).toBeNull(); expect(s.app.dbg().cfg.key).toBeNull(); stop(); s.stop()
 })
