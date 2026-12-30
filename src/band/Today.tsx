@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useActive } from '../lib/active'
 import { may } from '../lib/consent'
@@ -10,8 +10,9 @@ import { useVital } from '../lib/usevital'
 import { advice, bedtime, clockOf, night, sleepScore, vitalCfg, type VitalCfg } from '../lib/vital'
 import { need } from '../ui/consent'
 import { syncText, TONE, useSynced } from '../ui/adapt'
-import { Btn, Empty, Header, Page, Row, Rows, ToggleRow } from '../ui/kit'
-import { back, go, useStore } from '../ui/store'
+import { Btn, Empty, Header, Page, Row, Rows, Sheet, Text, ToggleRow } from '../ui/kit'
+import { back, DEMO, go, toast, useStore } from '../ui/store'
+import { pinOk } from './pin'
 import { Hair } from '../ui/vital'
 import type { Data } from '../lib/data'
 import { alarmFor, band, demoBody } from './store'
@@ -40,5 +41,10 @@ export function Today() {
     <Rows className="mt-6">{bed && <Row label={`Schlafen ab ${clockOf(bed.at)}`} sub={`Für ${hm(bed.need.total * 3600)} h bis ${clockOf(bed.wake)}`} chevron onClick={() => go('/band/schlaf')} />}<Row label="Körperwerte" sub="Puls, Schritte und deine üblichen Bereiche" chevron onClick={() => go('/band/werte')} /><Row label="Tagebuch" sub={x.v.journal ? (jr ? 'Heute ausgefüllt' : 'Heute noch offen') : 'Ausgeschaltet'} chevron onClick={() => go('/band/journal')} /></Rows>
     <p className="sub mt-4 px-1">{x.demo ? 'Schlaf, Puls und Schritte sind Demodaten vom Simulator.' : `${syncText(sync)}.${b.phase === 'on' ? ' Armband verbunden.' : ''}`}</p></Frame>
 }
-/** Was gezeigt wird, solange die Erweiterung aus ist */
-export const Intro = ({ set }: { set: (v: boolean) => void }) => <Page><Header title="RØK Band" onBack={() => back('/einstellungen/erweiterungen')} /><Rows><ToggleRow label="RØK Band" sub="Ausgeschaltet verschwindet alles, deine Werte bleiben" on={false} set={set} /></Rows><p className="sub mt-4 px-1 leading-relaxed">Erholung, Belastung und Schlaf auf einen Blick, dazu Übung, Satz und Pause am Handgelenk. Die Werte kommen vom Armband mit der RØK-Software. Ohne Armband rechnet RØK mit dem, was Garmin oder Apple Health liefert.</p></Page>
+/** Was gezeigt wird, solange die Erweiterung aus ist. Beim ersten Einschalten wird der PIN von der Verpackung verlangt, nur die Demo ist frei. */
+export function Intro() {
+  const { settings: st } = useData(); const [ask, setAsk] = useState(false); const [pin, setPin] = useState(''); const [bad, setBad] = useState(false); const [busy, setBusy] = useState(false); const on = () => patchSettings({ bandPin: st.bandPin || !DEMO, ext: { ...st.ext, band: true } })
+  const check = async () => { setBusy(true); const ok = await pinOk(pin).catch(() => false); setBusy(false); if (!ok) return setBad(true); await on(); toast('RØK Band ist eingeschaltet') }
+  return <Page><Header title="RØK Band" onBack={() => back('/einstellungen/erweiterungen')} /><Rows><ToggleRow label="RØK Band" sub={DEMO || st.bandPin ? 'Ausgeschaltet verschwindet alles, deine Werte bleiben' : 'Mit dem PIN von der Verpackung'} on={false} set={() => (DEMO || st.bandPin ? void on() : setAsk(true))} /></Rows><p className="sub mt-4 px-1 leading-relaxed">Erholung, Belastung und Schlaf auf einen Blick, dazu Übung, Satz und Pause am Handgelenk.{DEMO ? '' : ' Zum Einschalten brauchst du einmal den PIN, der auf der Verpackung deines Armbands steht.'}</p>
+    {ask && <Sheet title="PIN eingeben" sub="Steht auf der Verpackung deines Armbands" onClose={() => { setAsk(false); setBad(false); setPin('') }} footer={<Btn className="w-full" disabled={!pin.trim() || busy} onClick={() => void check()}>Einschalten</Btn>}><form onSubmit={e => { e.preventDefault(); if (pin.trim() && !busy) void check() }}><Text label="PIN" placeholder="PIN" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} maxLength={24} value={pin} set={v => { setPin(v); setBad(false) }} /></form>{bad && <p role="alert" className="mt-3 px-1">Dieser PIN stimmt nicht.</p>}</Sheet>}</Page>
+}

@@ -19,7 +19,7 @@ const SHARED = '/einstellungen/erweiterungen'
 export const RELEASES: Release[] = [
   { v: '2.11.0', date: '2026-12-30',
     neu: [
-      { icon: Watch, title: 'RØK Band', text: 'Erholung, Belastung und Schlaf auf einen Blick. Rechnet mit einem Armband oder mit Werten von Garmin und Apple Health.', to: ext('band', '/band', '/band/einstellungen'), shots: ['band-1', 'band-2', 'band-3'] },
+      { icon: Watch, title: 'RØK Band', text: 'Erholung, Belastung und Schlaf auf einen Blick. Zum Einschalten brauchst du den PIN von der Verpackung deines Armbands.', to: ext('band', '/band', '/band/einstellungen'), shots: ['band-1', 'band-2', 'band-3'] },
       { icon: Flame, title: 'Kalorienverbrauch', text: 'Geschätzt für jedes Training und den ganzen Tag, auch ohne Uhr. Auf Wunsch neben deinen gegessenen Kalorien in FUEL.', to: { on: '/verbrauch/einstellungen', flag: 'energy' }, shots: ['kalorien-1', 'kalorien-2'] }],
     better: ['Kommen Schritte oder Schlaf von mehreren Geräten, zählt RØK jeden Tag nur einmal und zeigt die Quelle.', 'Der Check-in nennt, woher dein Schlafwert stammt.', 'Der Rückblick zeigt auf Wunsch auch Erholung, Belastung und Verbrauch.'] },
   { v: '2.10.0', date: '2026-12-27',

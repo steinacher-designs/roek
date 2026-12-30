@@ -18,7 +18,7 @@ import { Values } from './Values'
 import { vitalCfg } from '../lib/vital'
 
 /** Seiten des RØK Bands. Werden erst geladen, wenn man sie öffnet. */
-export default function Band({ page }: { page: string }) { useEffect(() => { void loadBand() }, []); const d = useData(); const on = !!d.settings.ext.band; if (page === 'simulator') return <SimPage />; if (!on) return <Intro set={v => void patchSettings({ ext: { ...d.settings.ext, band: v } })} />; return page === 'werte' ? <Values /> : page === 'erholung' ? <Recovery /> : page === 'belastung' ? <Load /> : page === 'schlaf' ? <Sleep /> : page === 'journal' ? <Journal /> : page === 'geraet' || page === 'einstellungen' ? <Main /> : <Today /> }
+export default function Band({ page }: { page: string }) { useEffect(() => { void loadBand() }, []); const d = useData(); const on = !!d.settings.ext.band; if (!on) return <Intro />; if (page === 'simulator') return <SimPage />; return page === 'werte' ? <Values /> : page === 'erholung' ? <Recovery /> : page === 'belastung' ? <Load /> : page === 'schlaf' ? <Sleep /> : page === 'journal' ? <Journal /> : page === 'geraet' || page === 'einstellungen' ? <Main /> : <Today /> }
 const DAYS: [string, string][] = [['0', 'Mo'], ['1', 'Di'], ['2', 'Mi'], ['3', 'Do'], ['4', 'Fr'], ['5', 'Sa'], ['6', 'So']]
 
 function Main() {

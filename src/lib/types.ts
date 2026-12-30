@@ -269,7 +269,7 @@ export interface Settings extends Row {
   /** Kalorienverbrauch, standardmäßig aus */
   energy?: import('./energy').EnergyCfg | null
   /** Erholung, Belastung, Schlaf und Tagebuch in RØK Band */
-  vital?: import('./vital').VitalCfg | null
+  /** PIN des Armbands wurde einmal richtig eingegeben */ bandPin?: boolean; vital?: import('./vital').VitalCfg | null
   /** RØK COMBAT. Technikbuch für Kampfsport, standardmäßig aus. */
   combat?: CombatCfg | null
   /** RØK STUDIO. Programme, Cover und Sammlungen, standardmäßig aus. */
