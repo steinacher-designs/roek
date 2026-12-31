@@ -130,6 +130,8 @@ export async function sync() {
     if (demo) patch({ days }); else { if (may('health')) await keepDays(days); const at = Date.now(); await save({ last: at, battery: st.b, ver: st.v }); await db.meta.bulkPut([{ id: 'on:band', value: true }, { id: 'last:band', value: at }]); await matchFree() }
   } catch (e) { patch({ error: say(e) }) } finally { patch({ syncing: null }) }
 }
+/** Im Hintergrund auffrischen, solange die Verbindung steht. Nie während eines Trainings. */
+export const freshen = (min = 15) => { const b = band.get(); if (b.phase === 'on' && !b.demo && !active.get() && !document.hidden && Date.now() - (saved.get().last ?? 0) > min * 6e4) void sync() }
 /** Tageswerte als Zeilen, wie sie auch von Uhren kommen. Fehlendes bleibt weg und wird nie zu null. */
 export const rowsOf = (days: DayValues[]) => days.flatMap(d => ([['steps', d.steps], ['sleep', d.sleep], ['rhr', d.rhr], ['bed', d.bed], ['wake', d.wake], ['eff', d.eff], ['amin', d.amin], ['hrv', d.hrv]] as const).flatMap(([key, value]) => (value == null ? [] : [{ key, date: d.date, value }])))
 export const demoBody = (days: DayValues[]): BodyEntry[] => rowsOf(days).map(x => ({ ...x, id: `${x.key}:${x.date}`, src: 'band' }))
@@ -146,3 +148,5 @@ const dayKeyBefore = (n: number) => new Date(Date.now() - n * 864e5).toISOString
 export async function updateBand() { if (!client?.ready || active.get()) return; const b = (await import('../../band/firmware/build/bundle.json')).default; patch({ updating: 0, error: null }); try { await client.update(b.files['rb.app'], b.check, updating => patch({ updating })); toast('Software übertragen. Das Armband startet neu.') } catch (e) { patch({ error: say(e) }) } finally { patch({ updating: null }) } }
 /** Alles vom Armband löschen, was RØK gespeichert hat. Trainings selbst bleiben. */
 export async function wipeBand() { await dropSource('band'); await db.meta.where('id').startsWith('bandday:').delete(); await db.meta.bulkDelete(['on:band', 'last:band']); for (const s of await db.sessions.filter(x => x.watch?.source === 'band').toArray()) await db.sessions.update(s.id, { watch: null, energy: s.energy?.src === 'hr' ? null : s.energy }); for (const a of await db.activities.filter(x => x.hrSrc === 'band').toArray()) await db.activities.update(a.id, { avgHr: null, maxHr: null, hrZones: null, hrSrc: null }); await forget(); await save({ free: [] }) }
+/** Technische Kennung des Armbands bleibt im Hintergrund */
+export const label = (name: string | null) => (!name || /^(ROEK|Espruino|F07)/i.test(name) ? 'RØK Band' : name)

@@ -155,8 +155,8 @@ function ToastView({ t }: { t: Toast }) {
 }
 /** Auswahl aus einer Liste */
 export function PickRow<T extends string>({ label, value, options, set, sub }: { label: string; value: T; options: [T, string][]; set: (v: T) => void; sub?: ReactNode }) {
-  const [o, so] = useState(false)
-  return <><Row label={label} sub={sub} value={options.find(x => x[0] === value)?.[1] ?? '–'} chevron onClick={() => so(true)} />{o && <Sheet title={label} onClose={() => so(false)}><div className="rows -mx-[18px]">{options.map(([v, l]) => <button key={v} className="row" onClick={() => { set(v); so(false) }}><span className="flex-1">{l}</span>{v === value && <span className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />}</button>)}</div></Sheet>}</>
+  const [o, so] = useState<false | 'page' | 'over'>(false)
+  return <><Row label={label} sub={sub} value={options.find(x => x[0] === value)?.[1] ?? '–'} chevron onClick={() => so(document.querySelector('.sheet:not([data-leaving])') ? 'over' : 'page')} />{o && <Sheet over={o === 'over'} title={label} onClose={() => so(false)}><div className="rows -mx-[18px]">{options.map(([v, l]) => <button key={v} className="row" onClick={() => { set(v); so(false) }}><span className="flex-1">{l}</span>{v === value && <span className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} />}</button>)}</div></Sheet>}</>
 }
 /** Wischgeste nach links gibt eine Aktion frei */
 export function Swipe({ children, onDelete, label = 'Löschen' }: { children: ReactNode; onDelete: () => void; label?: string }) {

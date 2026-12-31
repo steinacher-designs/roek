@@ -14,7 +14,7 @@ export const mark = store<NewsMark | null>(null)
 export const cmp = (a: string, b: string) => { const x = a.split('.').map(Number); const y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return Math.sign(d) } return 0 }
 const later = (a?: string, b?: string) => (!a ? b : !b ? a : cmp(a, b) >= 0 ? a : b)
 /** Neueste Version mit Eintrag in releases.ts */
-export const NEWS = '2.11.0'
+export const NEWS = '2.11.1'
 /** Kleine Version danach, die bewusst ohne Vorstellung bleibt. Sonst null. */
 export const QUIET: string | null = null
 const NOW = NEWS

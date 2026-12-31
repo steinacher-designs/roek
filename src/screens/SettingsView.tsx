@@ -1,3 +1,4 @@
+import { flag } from '../lib/remote'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { DndContext, closestCenter } from '@dnd-kit/core'
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -84,10 +85,11 @@ function Design() {
 const Slide = ({ label, value, min, max, unit, set }: { label: string; value: number; min: number; max: number; unit: string; set: (v: number) => void }) => <label className="block"><span className="flex justify-between"><span>{label}</span><span className="mono text-[var(--ink-2)]">{value} {unit}</span></span><input type="range" min={min} max={max} value={value} onChange={e => set(+e.target.value)} /></label>
 const UP: Record<UpState, string> = { idle: '', checking: 'Suche nach Updates', current: 'Du bist auf dem neuesten Stand.', loading: 'Update wird heruntergeladen.', ready: 'Update bereit.', offline: 'Keine Internetverbindung.', failed: 'Aktualisierung fehlgeschlagen. Deine Version läuft normal weiter.', applying: 'RØK startet neu.', none: 'Updates gibt es in der veröffentlichten App.' }
 function Updates() {
+  const band = !!useData().settings.ext.band && flag('band')
   const u = useStore(updates); const live = !!useActive(); const busy = u.state === 'checking' || u.state === 'loading' || u.state === 'applying'; const ready = u.state === 'ready'
   return <><Card className="px-5 py-5"><Wordmark height={17} /><p className="mt-4 text-[17px]">Version {__APP_VERSION__}</p><p className="sub mt-1">Zuletzt geprüft: {u.checked ? `${dayKey(u.checked) === dayKey() ? 'Heute' : ago(u.checked)[0].toUpperCase() + ago(u.checked).slice(1)}, ${new Date(u.checked).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr` : 'noch nie'}</p><p className="mt-4 min-h-[21px] text-[var(--sand-ink)]" role="status">{UP[u.state]}</p><Btn className="w-full mt-4" kind={ready ? 'main' : 'soft'} disabled={busy || (ready && live)} onClick={() => void (ready ? apply() : check(true))}>{ready ? 'Jetzt aktualisieren' : 'Nach Updates suchen'}</Btn></Card>
     <Rows className="mt-3"><Row icon={<Sparkles size={18} strokeWidth={1.6} />} label="Was ist neu?" sub="Alle Versionen" dot={unread(useStore(mark))} onClick={() => go('/einstellungen/neuerungen')} /></Rows>
-    <p className="sub mt-4 px-1">{ready && live ? 'Dein Training läuft noch. Das Update wartet bis zum nächsten Start.' : 'Updates kommen von selbst und werden beim nächsten Start übernommen. Deine Trainings, Pläne und Einstellungen bleiben dabei unverändert.'}</p></>
+    <p className="sub mt-4 px-1">{ready && live ? 'Dein Training läuft noch. Das Update wartet bis zum nächsten Start.' : 'Updates kommen von selbst und werden beim nächsten Start übernommen. Deine Trainings, Pläne und Einstellungen bleiben dabei unverändert.'}</p>{band && <Section title="Entwicklung"><Rows><Row label="Simulator für das RØK Band" sub="Mit künstlichen Messwerten" chevron onClick={() => go('/band/simulator')} /></Rows></Section>}</>
 }
 const NewsHistory = lazy(() => import('../ui/news').then(m => ({ default: m.NewsHistory })))
 function News() {

@@ -5,8 +5,8 @@ import { addDays, dayKey, diffDays, hm, num, plural } from './format'
 /* Erholung, Belastung, Schlaf und Tagebuch. Die Regeneration selbst kommt immer aus adapt.ts, damit es nur einen Wert gibt.
    Fehlende Tage bleiben leer und zählen nirgends als null. */
 export interface Habit { id: string; name: string }
-export interface VitalCfg { home: boolean; journal: boolean; items: string[]; own: Habit[]; /** Schlafbedarf in Stunden, null: aus der Empfehlung */ need: number | null; wake: string | null }
-export const DEFAULT_VITAL: VitalCfg = { home: true, journal: false, items: ['coffee', 'alcohol', 'stress'], own: [], need: null, wake: null }
+export interface VitalCfg { home: boolean; journal: boolean; /** Kurze Empfehlung auf der Bandseite */ tip: boolean; items: string[]; own: Habit[]; /** Schlafbedarf in Stunden, null: aus der Empfehlung */ need: number | null; wake: string | null }
+export const DEFAULT_VITAL: VitalCfg = { home: true, journal: false, tip: true, items: ['coffee', 'alcohol', 'stress'], own: [], need: null, wake: null }
 export const vitalCfg = (s: Pick<Settings, 'vital'>): VitalCfg => ({ ...DEFAULT_VITAL, ...s.vital })
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / (l.length || 1)
@@ -71,7 +71,7 @@ const MIN = 6
 export function links(ix: Index, body: BodyEntry[], c: VitalCfg, cfg: AdaptCfg, k?: Learned | null, day = dayKey()): { list: Link[]; need: number } {
   const from = addDays(day, -180); const perf = performance(ix, day).perf; const ready = new Map<string, number | null>(); const rd = (d: string) => { if (!ready.has(d)) ready.set(d, readiness(ix, d, cfg, k).score); return ready.get(d)! }; const out: Link[] = []; let need = 21
   const OUT: { id: string; label: string; min: number; get: (d: string) => number | null; say: (v: number) => string }[] = [
-    { id: 'sleep', label: 'Schlafdauer', min: 0.25, get: d => night(ix, d)?.h ?? null, say: v => `${num(Math.abs(v) * 60, 0)} min ${v < 0 ? 'weniger' : 'mehr'} Schlaf` }, { id: 'ready', label: 'Erholung', min: 4, get: rd, say: v => `die Erholung um ${num(Math.abs(v), 0)} Punkte ${v < 0 ? 'niedriger' : 'höher'}` },
+    { id: 'sleep', label: 'Schlafdauer', min: 0.25, get: d => night(ix, d)?.h ?? null, say: v => `${num(Math.abs(v) * 60, 0)} min ${v < 0 ? 'weniger' : 'mehr'} Schlaf` }, { id: 'ready', label: 'Regeneration', min: 4, get: rd, say: v => `die Regeneration um ${num(Math.abs(v), 0)} Punkte ${v < 0 ? 'niedriger' : 'höher'}` },
     { id: 'rhr', label: 'Ruhepuls', min: 1.5, get: d => val(ix, 'rhr', d), say: v => `der Ruhepuls um ${num(Math.abs(v), 0)} Schläge ${v < 0 ? 'niedriger' : 'höher'}` }, { id: 'hrv', label: 'HRV', min: 3, get: d => val(ix, 'hrv', d), say: v => `die HRV um ${num(Math.abs(v), 0)} ms ${v < 0 ? 'niedriger' : 'höher'}` },
     { id: 'perf', label: 'Kraftleistung', min: 1.5, get: d => { const p = perf.get(d); return p ? clamp(mean(p), -0.12, 0.12) * 100 : null }, say: v => `die Kraftleistung um ${num(Math.abs(v), 1)} % ${v < 0 ? 'niedriger' : 'höher'}` },
   ]
@@ -83,8 +83,8 @@ export function links(ix: Index, body: BodyEntry[], c: VitalCfg, cfg: AdaptCfg, 
   return { list: out.sort((a, b) => Number(a.flat) - Number(b.flat) || b.size - a.size), need }
 }
 /** Ein Satz für den Tag. Er folgt derselben Grenze wie der Vorschlag von ADAPT. */
-export function advice(r: Ready | null, s: Strain, today: { planned: string | null; done: boolean }): string {
-  if (!r || r.score == null) return 'Noch zu wenig Daten für eine Empfehlung.'; const t = s.target; const range = t ? ` Passend wären ${num(t[0], 0)} bis ${num(t[1], 0)}.` : ''
+export function advice(r: Ready | null, s: Strain, today: { planned: string | null; done: boolean }, brief = false): string {
+  if (!r || r.score == null) return 'Noch zu wenig Daten für eine Empfehlung.'; const t = s.target; const range = t && !brief ? ` Passend wären ${num(t[0], 0)} bis ${num(t[1], 0)}.` : ''
   if (t && s.score > t[1]) return 'Für heute ist es genug. Zeit für Erholung.'; if (today.done) return t && s.score >= t[0] ? 'Die Belastung passt zu deiner Erholung.' : `Heute war die Belastung niedriger als üblich.`
   return r.score >= 62 ? `${today.planned ? `${today.planned} wie geplant.` : 'Du bist bereit für ein normales Training.'}${range}` : r.score >= 48 ? `Etwas weniger Umfang tut heute gut.${range}` : r.score >= 32 ? `Heute lieber leicht trainieren.${range}` : 'Heute passt ein Ruhetag am besten.'
 }

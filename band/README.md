@@ -16,7 +16,7 @@ Eigene Software für das Fitnessarmband F07 und die freiwillige Verbindung mit R
 | `link/` | Verbindung zwischen Handy und Armband |
 | `tests/` | Prüfungen |
 
-In RØK liegt die Erweiterung unter `src/band/`. Sie ist standardmäßig aus und noch nicht veröffentlicht.
+In RØK liegt die Erweiterung unter `src/band/`. Sie ist standardmäßig aus. Die Hauptseite zeigt die Tageswerte, Details öffnen sich als Bottom Sheet. Den Simulator gibt es unter Profil, Über RØK.
 
 ## Bauen
 `npm ci`, dann `npm run band`. Erzeugt Firmware, Simulator und Einrichtungsseite aus demselben Quelltext.

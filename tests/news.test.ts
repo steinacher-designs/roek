@@ -17,7 +17,7 @@ describe('Release Notes', () => {
   it('Cache und Anzeige nutzen dieselbe Nummer', () => { const c = readFileSync('vite.config.ts', 'utf8'); expect(c).toContain('const version = pkg.version'); expect(c).toContain('cacheId: `roek-${version}`') })
 })
 
-const F = (title: string) => ({ icon: RELEASES[0].neu![0].icon, title, text: title })
+const F = (title: string) => ({ icon: RELEASES.find(r => r.neu?.length)!.neu![0].icon, title, text: title })
 const L: Release[] = [{ v: '3.2.0', date: '2027-03-01', neu: [F('A'), F('B')], fixed: ['f1'] }, { v: '3.10.0', date: '2027-05-01', neu: [F('A'), F('C')], better: ['b1', 'b2'] }, { v: '3.1.0', date: '2027-01-01', neu: [F('D'), F('E'), F('G')], better: ['b1', 'b3', 'b4'] }]
 describe('Zusammenfassung', () => {
   it('vergleicht Zahlen, nicht Text', () => { expect(cmp('2.10.0', '2.9.21')).toBe(1); expect(cmp('2.9.21', '2.9.21')).toBe(0); expect(cmp('1.9', '2.0.0')).toBe(-1) })
