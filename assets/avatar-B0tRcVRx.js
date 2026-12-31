@@ -1,0 +1,1 @@
+export{Ta as openPhoto}from"./App-D3jw9L8F.js";
