@@ -17,7 +17,7 @@ const ext = (e: Ext, on: string, off: string): Feature['to'] => ({ on, off, ext:
 const SHARED = '/einstellungen/erweiterungen'
 
 export const RELEASES: Release[] = [
-  { v: '2.11.0', date: '2026-12-30',
+  { v: '2.11.0', date: '2026-12-31',
     neu: [
       { icon: Watch, title: 'RØK Band', text: 'Erholung, Belastung und Schlaf auf einen Blick. Zum Einschalten brauchst du den PIN von der Verpackung deines Armbands.', to: ext('band', '/band', '/band/einstellungen'), shots: ['band-1', 'band-2', 'band-3'] },
       { icon: Flame, title: 'Kalorienverbrauch', text: 'Geschätzt für jedes Training und den ganzen Tag, auch ohne Uhr. Auf Wunsch neben deinen gegessenen Kalorien in FUEL.', to: { on: '/verbrauch/einstellungen', flag: 'energy' }, shots: ['kalorien-1', 'kalorien-2'] }],
